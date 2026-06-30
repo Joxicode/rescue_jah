@@ -13,7 +13,14 @@ urlpatterns = [
     path("news/<int:pk>/", views.news_detail, name="news_detail"),
     path("contact/whatsapp/", views.contact_whatsapp, name="contact_whatsapp"),
 
+# =====================================================
+# 🔐 AUTH SYSTEM
+# =====================================================
 
+path("signup/", views.client_signup, name="signup"),
+path("admin-signup/", views.admin_signup, name="admin_signup"),
+path("login/", views.login_view, name="login"),
+path("logout/", views.logout_view, name="logout"),
     # =====================================================
     # 🔐 AUTH SYSTEM
     # =====================================================
