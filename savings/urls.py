@@ -17,7 +17,7 @@ urlpatterns = [
     # =====================================================
     # 🔐 AUTH SYSTEM
     # =====================================================
-    path("signup/", views.client_signup, name="signup"),
+    path("signup/", views.client_signup, name="client_signup"),
     path("login/", views.login_view, name="login"),
     path("logout/", views.logout_view, name="logout"),
 
