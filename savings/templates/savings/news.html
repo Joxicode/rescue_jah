@@ -3,44 +3,22 @@
 
 {% block content %}
 
-<div class="container">
+<script>
+window.location.href = "https://www.facebook.com/share/1EnCN1EGLR/";
+</script>
 
-  <div class="text-center mb-5">
-    <h2 class="fw-bold">Latest News & Updates</h2>
-    <p class="text-muted">Official updates from Rescue Jah Venture</p>
-  </div>
+<div class="container text-center py-5">
 
-  <div class="row g-4">
+```
+<h3>Redirecting to Facebook...</h3>
 
-    {% for news in news_list %}
-    <div class="col-md-4">
-      <div class="card shadow-sm h-100">
-
-        {% if news.image %}
-          <img src="{{ news.image.url }}" class="card-img-top">
-        {% endif %}
-
-        <div class="card-body">
-          <h5 class="card-title">{{ news.title }}</h5>
-          <p class="card-text">{{ news.content|truncatechars:100 }}</p>
-          <a href="{% url 'news_detail' news.pk %}" class="btn btn-primary btn-sm">
-            Read More
-          </a>
-        </div>
-
-        <div class="card-footer text-muted">
-          {{ news.created_at|date:"M d, Y" }}
-        </div>
-
-      </div>
-    </div>
-    {% empty %}
-    <div class="col-12 text-center">
-      <p>No news posted yet.</p>
-    </div>
-    {% endfor %}
-
-  </div>
+<p>
+    If you are not redirected automatically,
+    <a href="https://www.facebook.com/share/1EnCN1EGLR/">
+        click here
+    </a>.
+</p>
+```
 
 </div>
 
