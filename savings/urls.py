@@ -113,6 +113,9 @@ path("secure-admin/user/<int:user_id>/delete/", views.admin_delete_user, name="a
     path("owner/send-notification/", views.owner_send_notification, name="owner_send_notification"),
 
 
+path("saving/<int:id>/approve/", views.approve_saving, name="approve_saving"),
+    path("saving/<int:id>/payout/", views.payout_saving, name="payout_saving"),
+    path("saving/<int:id>/reject/", views.reject_saving, name="reject_saving"),
     # =====================================================
     # 🔔 NOTIFICATIONS
     # =====================================================

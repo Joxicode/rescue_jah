@@ -579,6 +579,56 @@ def owner_dashboard(request):
         "total_savings": total_savings,
         "total_loans": total_loans,
     })
+
+
+from django.shortcuts import get_object_or_404, redirect
+from django.contrib.auth.decorators import login_required, user_passes_test
+from .models import Transaction
+
+
+def is_owner(user):
+    return user.is_superuser or user.is_staff
+
+
+# ✅ APPROVE SAVING
+@login_required
+@user_passes_test(is_owner)
+def approve_saving(request, id):
+    saving = get_object_or_404(Transaction, id=id, txn_type="saving")
+
+    saving.status = "approved"
+    saving.save()
+
+    return redirect("owner_dashboard")
+
+
+# ✅ PAYOUT SAVING
+@login_required
+@user_passes_test(is_owner)
+def payout_saving(request, id):
+    saving = get_object_or_404(Transaction, id=id, txn_type="saving")
+
+    # optional safety check
+    if saving.status != "approved":
+        return redirect("owner_dashboard")
+
+    saving.status = "paid"
+    saving.save()
+
+    return redirect("owner_dashboard")
+
+
+# ❌ REJECT SAVING
+@login_required
+@user_passes_test(is_owner)
+def reject_saving(request, id):
+    saving = get_object_or_404(Transaction, id=id, txn_type="saving")
+
+    saving.status = "rejected"
+    saving.save()
+
+    return redirect("owner_dashboard")
+
 # =====================================================
 # 💸 OWNER PAY CLIENT
 # =====================================================
