@@ -554,6 +554,11 @@ def owner_dashboard(request):
     withdrawals = WithdrawalRequest.objects.select_related("user").order_by("-id")
     notifications = Notification.objects.select_related("user").order_by("-id")
 
+    # 🔥 ADD THIS (THIS FIXES YOUR SAVINGS TABLE)
+    savings = Transaction.objects.select_related("user").filter(
+        txn_type="saving"
+    ).order_by("-id")
+
     total_savings = Transaction.objects.filter(
         txn_type="saving",
         status="approved"
@@ -566,6 +571,7 @@ def owner_dashboard(request):
     return render(request, "savings/owner_dashboard.html", {
         "users": users,
         "transactions": transactions,
+        "savings": savings,   # 🔥 THIS WAS MISSING
         "loans": loans,
         "withdrawals": withdrawals,
         "notifications": notifications,
@@ -573,8 +579,6 @@ def owner_dashboard(request):
         "total_savings": total_savings,
         "total_loans": total_loans,
     })
-
-
 # =====================================================
 # 💸 OWNER PAY CLIENT
 # =====================================================

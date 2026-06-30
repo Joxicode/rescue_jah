@@ -98,16 +98,8 @@ path(
     name="admin_view_user"
 ),
 
-path(
-    "secure-admin/user/<int:user_id>/block/",
-    views.admin_block_user,
-),
-
-path(
-    "secure-admin/user/<int:user_id>/delete/",
-    views.admin_delete_user,
-    name="admin_delete_user"
-),
+path("secure-admin/user/<int:user_id>/block/", views.admin_block_user, name="admin_block_user"),
+path("secure-admin/user/<int:user_id>/delete/", views.admin_delete_user, name="admin_delete_user"),
     # =====================================================
     # 👑 OWNER SYSTEM
     # =====================================================
