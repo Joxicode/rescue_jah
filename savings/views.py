@@ -543,44 +543,119 @@ def owner_logout(request):
 # =====================================================
 # 👑 OWNER DASHBOARD
 # =====================================================
+from django.contrib.auth.decorators import login_required, user_passes_test
+from django.db.models import Sum
+from decimal import Decimal
+from django.contrib.auth import get_user_model
+User = get_user_model()
+
 @login_required
 @user_passes_test(is_owner)
 def owner_dashboard(request):
 
     users = User.objects.all()
 
-    transactions = Transaction.objects.select_related("user").order_by("-id")
-    loans = LoanRequest.objects.select_related("user").order_by("-id")
-    withdrawals = WithdrawalRequest.objects.select_related("user").order_by("-id")
-    notifications = Notification.objects.select_related("user").order_by("-id")
+    transactions = Transaction.objects.select_related(
+        "user", "card"
+    ).order_by("-id")
 
-    # 🔥 ADD THIS (THIS FIXES YOUR SAVINGS TABLE)
-    savings = Transaction.objects.select_related("user").filter(
+    savings = Transaction.objects.select_related(
+        "user", "card"
+    ).filter(
         txn_type="saving"
     ).order_by("-id")
 
-    total_savings = Transaction.objects.filter(
-        txn_type="saving",
-        status="approved"
-    ).aggregate(total=Sum("amount"))["total"] or Decimal("0.00")
+    loans = LoanRequest.objects.select_related(
+        "user"
+    ).order_by("-id")
 
-    total_loans = LoanRequest.objects.filter(
-        status="approved"
-    ).aggregate(total=Sum("amount"))["total"] or Decimal("0.00")
+    withdrawals = WithdrawalRequest.objects.select_related(
+        "user"
+    ).order_by("-id")
 
-    return render(request, "savings/owner_dashboard.html", {
-        "users": users,
-        "transactions": transactions,
-        "savings": savings,   # 🔥 THIS WAS MISSING
-        "loans": loans,
-        "withdrawals": withdrawals,
-        "notifications": notifications,
-        "total_users": users.count(),
-        "total_savings": total_savings,
-        "total_loans": total_loans,
-    })
+    notifications = Notification.objects.select_related(
+        "user"
+    ).order_by("-id")
 
 
+    # ---------- STATS ----------
+
+    total_clients = users.filter(
+        role="client"
+    ).count()
+
+    total_admins = users.filter(
+        role="admin"
+    ).count()
+
+    total_savings = (
+        Transaction.objects.filter(
+            txn_type="saving",
+            status="approved"
+        ).aggregate(
+            total=Sum("amount")
+        )["total"]
+        or Decimal("0.00")
+    )
+
+    total_loans = (
+        LoanRequest.objects.filter(
+            status="approved"
+        ).aggregate(
+            total=Sum("amount")
+        )["total"]
+        or Decimal("0.00")
+    )
+
+    # NEW → TOTAL WITHDRAWALS
+    total_withdrawals = (
+        WithdrawalRequest.objects.filter(
+            status__in=["approved", "paid"]
+        ).aggregate(
+            total=Sum("amount")
+        )["total"]
+        or Decimal("0.00")
+    )
+
+    # NEW → TOTAL PAYOUT
+    total_payout = (
+        total_loans +
+        total_withdrawals
+    )
+
+    # FIX COMMISSION
+    total_commission = (
+        Transaction.objects.filter(
+            status="approved"
+        ).aggregate(
+            total=Sum("commission")
+        )["total"]
+        or Decimal("0.00")
+    )
+
+
+    return render(
+        request,
+        "savings/owner_dashboard.html",
+        {
+            "users": users,
+            "transactions": transactions,
+            "savings": savings,
+            "loans": loans,
+            "withdrawals": withdrawals,
+            "notifications": notifications,
+
+            "total_clients": total_clients,
+            "total_admins": total_admins,
+
+            "total_savings": total_savings,
+            "total_loans": total_loans,
+
+            "total_withdrawals": total_withdrawals,
+            "total_payout": total_payout,
+            "total_commission": total_commission,
+        },
+    )
 from django.shortcuts import get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required, user_passes_test
 from .models import Transaction

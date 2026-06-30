@@ -30,21 +30,80 @@ body{
     align-items:center;
 }
 
-/* STATS */
+/* SMALL STATS — SINGLE LINE */
 .grid{
     display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
-    gap:15px;
-    padding:20px;
+    grid-template-columns:repeat(7,minmax(110px,1fr));
+    gap:8px;
+
+    padding:12px 16px;
+    overflow-x:auto;
 }
 
 .card{
     background:#fff;
-    padding:15px;
-    border-radius:14px;
-    box-shadow:0 5px 15px rgba(0,0,0,.05);
+
+    padding:10px 8px;
+
+    min-width:110px;
+
+    border-radius:10px;
+
+    box-shadow:0 2px 8px rgba(0,0,0,.06);
+
+    text-align:center;
+
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
 }
 
+.card h4{
+    margin:0;
+
+    font-size:11px;
+
+    color:#64748b;
+
+    font-weight:700;
+
+    white-space:nowrap;
+
+    overflow:hidden;
+
+    text-overflow:ellipsis;
+}
+
+.card h2{
+    margin-top:6px;
+
+    font-size:15px;
+
+    color:var(--green);
+
+    line-height:1.1;
+
+    overflow:hidden;
+
+    text-overflow:ellipsis;
+
+    white-space:nowrap;
+}
+
+/* MOBILE */
+@media(max-width:900px){
+
+.grid{
+display:flex;
+overflow-x:auto;
+padding-bottom:8px;
+}
+
+.card{
+flex:0 0 120px;
+}
+
+}
 /* SECTION */
 .section{
     margin:20px;
@@ -169,6 +228,84 @@ img.thumb{
     object-fit:cover;
     border-radius:8px;
 }
+
+/* SCREENSHOT */
+
+.shot-box{
+display:flex;
+align-items:center;
+gap:8px;
+}
+
+.thumb{
+width:60px;
+height:60px;
+object-fit:cover;
+border-radius:8px;
+border:1px solid #ddd;
+}
+
+.shot-actions{
+display:flex;
+flex-direction:column;
+gap:5px;
+}
+
+.mini-btn{
+padding:5px 8px;
+border-radius:6px;
+font-size:11px;
+color:white;
+text-decoration:none;
+text-align:center;
+font-weight:600;
+min-width:70px;
+}
+
+.mini-btn.green{
+background:#16a34a;
+}
+
+.mini-btn.blue{
+background:#3b82f6;
+}
+
+.thumb:hover{
+transform:scale(1.05);
+transition:.2s;
+}
+
+/* PLAN BADGES */
+
+.plan-badge{
+display:inline-block;
+
+padding:6px 10px;
+
+border-radius:999px;
+
+font-size:12px;
+
+font-weight:700;
+
+color:white;
+
+min-width:75px;
+
+text-align:center;
+}
+
+.plan-badge.daily{
+background:#3b82f6;
+}
+
+.plan-badge.weekly{
+background:#f59e0b;
+}
+
+.plan-badge.monthly{
+background:#16a34a;
+}
 </style>
 </head>
 
@@ -182,13 +319,43 @@ img.thumb{
 
 <!-- STATS -->
 <div class="grid">
-    <div class="card"><h4>Total Users</h4><h2>{{ total_users }}</h2></div>
-    <div class="card"><h4>Total Admins</h4><h2>{{ total_admins }}</h2></div>
-    <div class="card"><h4>Total Savings</h4><h2>₦{{ total_savings }}</h2></div>
-    <div class="card"><h4>Total Loans</h4><h2>₦{{ total_loans }}</h2></div>
-    <div class="card"><h4>Total Commission</h4><h2>₦{{ total_commission }}</h2></div>
+
+<div class="card">
+<h4>Total Clients</h4>
+<h2>{{ total_clients }}</h2>
 </div>
 
+<div class="card">
+<h4>Total Admins</h4>
+<h2>{{ total_admins }}</h2>
+</div>
+
+<div class="card">
+<h4>Total Savings</h4>
+<h2>₦{{ total_savings }}</h2>
+</div>
+
+<div class="card">
+<h4>Total Loans</h4>
+<h2>₦{{ total_loans }}</h2>
+</div>
+
+<div class="card">
+<h4>Total Withdrawals</h4>
+<h2>₦{{ total_withdrawals }}</h2>
+</div>
+
+<div class="card">
+<h4>Total Payout</h4>
+<h2>₦{{ total_payout }}</h2>
+</div>
+
+<div class="card">
+<h4>Total Commission</h4>
+<h2>₦{{ total_commission }}</h2>
+</div>
+
+</div>
 
 <!-- NOTIFICATIONS -->
 <div class="notify-box">
@@ -269,14 +436,74 @@ img.thumb{
     <td>{{ s.user.username }}</td>
     <td>₦{{ s.amount }}</td>
     <td>{{ s.status }}</td>
-    <td>{{ s.plan|default:"-" }}</td>
+  <td>
+
+{% if s.plan_type %}
+
+<span class="plan-badge {{ s.plan_type }}">
+    {{ s.plan_type|title }}
+</span>
+
+{% elif s.card and s.card.frequency %}
+
+<span class="plan-badge {{ s.card.frequency }}">
+    {{ s.card.frequency|title }}
+</span>
+
+{% else %}
+
+-
+
+{% endif %}
+
+</td>
     <td>{{ s.created_at|date:"Y-m-d" }}</td>
 
-    <td>
-        {% if s.screenshot %}
-            <img src="{{ s.screenshot.url }}" class="thumb">
-        {% else %}-{% endif %}
-    </td>
+   <td>
+
+{% if s.screenshot %}
+
+<div class="shot-box">
+
+    <!-- Preview -->
+    <a href="{{ s.screenshot.url }}" target="_blank">
+        <img
+            src="{{ s.screenshot.url }}"
+            class="thumb"
+        >
+    </a>
+
+    <!-- Buttons -->
+    <div class="shot-actions">
+
+        <!-- View -->
+        <a
+            href="{{ s.screenshot.url }}"
+            target="_blank"
+            class="mini-btn blue"
+        >
+            View
+        </a>
+
+        <!-- Download -->
+        <a
+            href="{{ s.screenshot.url }}"
+            download
+            class="mini-btn green"
+        >
+            Download
+        </a>
+
+    </div>
+
+</div>
+
+{% else %}
+—
+
+{% endif %}
+
+</td>
 
     <td class="actions">
         <a href="{% url 'approve_saving' s.id %}" class="btn green">Approve</a>

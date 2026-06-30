@@ -3,6 +3,7 @@ Django settings for rescue_jah project.
 """
 
 from pathlib import Path
+import os
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -10,14 +11,18 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # =====================================================
 # 🔐 SECURITY SETTINGS
 # =====================================================
-SECRET_KEY = 'django-insecure-c*122kbi6qqhv4$uuag)4-u&no%u4%-b=9=n1pnn00(=xhw0(3'
+SECRET_KEY = os.getenv(
+    "SECRET_KEY",
+    "django-insecure-local-dev-key"
+)
 
 # ⚠️ CHANGE THIS IN PRODUCTION
-DEBUG = True
+DEBUG = os.getenv("DEBUG", "False") == "True"
 
 ALLOWED_HOSTS = [
     "127.0.0.1",
     "localhost",
+    ".onrender.com",
 ]
 
 
@@ -40,6 +45,8 @@ INSTALLED_APPS = [
 # =====================================================
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
+
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -47,7 +54,6 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
-
 
 # =====================================================
 # 🌐 URL CONFIG
@@ -118,7 +124,9 @@ USE_TZ = False
 STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
-
+STATICFILES_STORAGE = (
+    "whitenoise.storage.CompressedManifestStaticFilesStorage"
+)
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
@@ -159,8 +167,8 @@ DEFAULT_FROM_EMAIL = "noreply@rescuejah.com"
 # =====================================================
 # 🍪 SECURITY (SESSION / CSRF)
 # =====================================================
-SESSION_COOKIE_SECURE = False   # set True in production (HTTPS)
-CSRF_COOKIE_SECURE = False      # set True in production (HTTPS)
+SESSION_COOKIE_SECURE = True   # set True in production (HTTPS)
+CSRF_COOKIE_SECURE = True     # set True in production (HTTPS)
 
 SESSION_COOKIE_HTTPONLY = True
 CSRF_COOKIE_HTTPONLY = True
