@@ -68,20 +68,46 @@ path("logout/", views.logout_view, name="logout"),
     path("deposit/request/", views.request_deposit, name="request_deposit"),
 
 
-    # =====================================================
-    # 🛡 ADMIN DASHBOARD
-    # =====================================================
-    path("secure-admin/", views.admin_dashboard, name="admin_dashboard"),
+# =====================================================
+# 🛡 ADMIN DASHBOARD
+# =====================================================
 
-    path("secure-admin/transaction/verify/<int:pk>/", views.admin_verify_transaction),
-    path("secure-admin/transaction/reject/<int:pk>/", views.admin_reject_transaction),
-    path("secure-admin/transaction/delete/<int:pk>/", views.admin_delete_transaction),
+path("secure-admin/", views.admin_dashboard, name="admin_dashboard"),
 
-    path("secure-admin/user/<int:user_id>/", views.admin_view_user,  name="admin_view_user"),
-    path("secure-admin/user/<int:user_id>/block/", views.admin_block_user),
-    path("secure-admin/user/<int:user_id>/delete/", views.admin_delete_user, name="admin_delete_user"),
+path(
+    "secure-admin/transaction/verify/<int:pk>/",
+    views.admin_verify_transaction,
+    name="admin_verify_transaction"
+),
 
+path(
+    "secure-admin/transaction/reject/<int:pk>/",
+    views.admin_reject_transaction,
+    name="admin_reject_transaction"
+),
 
+path(
+    "secure-admin/transaction/delete/<int:pk>/",
+    views.admin_delete_transaction,
+    name="admin_delete_transaction"
+),
+
+path(
+    "secure-admin/user/<int:user_id>/",
+    views.admin_view_user,
+    name="admin_view_user"
+),
+
+path(
+    "secure-admin/user/<int:user_id>/block/",
+    views.admin_block_user,
+),
+
+path(
+    "secure-admin/user/<int:user_id>/delete/",
+    views.admin_delete_user,
+    name="admin_delete_user"
+),
     # =====================================================
     # 👑 OWNER SYSTEM
     # =====================================================
