@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Owner Dashboard</title>
+
+<style>
+:root{
+    --green:#16a34a;
+    --blue:#3b82f6;
+    --red:#ef4444;
+    --yellow:#f59e0b;
+    --dark:#0f172a;
+}
+
+body{
+    margin:0;
+    font-family:Segoe UI,sans-serif;
+    background:#f4f7fb;
+}
+
+/* HEADER */
+.header{
+    padding:18px 22px;
+    background:linear-gradient(135deg,var(--green),#0f766e);
+    color:white;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+/* STATS */
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:15px;
+    padding:20px;
+}
+
+.card{
+    background:#fff;
+    padding:15px;
+    border-radius:14px;
+    box-shadow:0 5px 15px rgba(0,0,0,.05);
+}
+
+/* SECTION */
+.section{
+    margin:20px;
+    background:white;
+    border-radius:14px;
+    overflow:hidden;
+}
+
+.section-head{
+    background:var(--green);
+    color:white;
+    padding:14px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.toggle-btn{
+    background:white;
+    border:none;
+    padding:7px 12px;
+    border-radius:8px;
+    cursor:pointer;
+    color:var(--green);
+    font-weight:700;
+}
+
+/* TABLE */
+.table-wrap{
+    display:none;
+    padding:10px;
+    overflow:auto;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,td{
+    padding:12px;
+    border-bottom:1px solid #eee;
+    font-size:14px;
+    text-align:left;
+}
+
+/* BUTTONS */
+.btn{
+    padding:6px 10px;
+    border:none;
+    border-radius:8px;
+    font-size:12px;
+    font-weight:600;
+    color:white;
+    cursor:pointer;
+    text-decoration:none;
+    display:inline-block;
+}
+
+.green{background:var(--green);}
+.blue{background:var(--blue);}
+.red{background:var(--red);}
+.yellow{background:var(--yellow);}
+
+.actions{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+}
+
+/* NOTIFICATIONS SECTION */
+.notify-box{
+    margin:20px;
+    background:white;
+    border-radius:14px;
+    overflow:hidden;
+}
+
+.notify-head{
+    background:var(--dark);
+    color:white;
+    padding:14px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.notify-body{
+    display:none;
+    padding:15px;
+}
+
+textarea{
+    width:100%;
+    height:120px;
+    padding:12px;
+    border-radius:10px;
+    border:1px solid #ddd;
+    font-size:14px;
+}
+
+.send-btn{
+    margin-top:10px;
+    padding:10px 14px;
+    background:var(--blue);
+    border:none;
+    color:white;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:600;
+}
+
+/* IMAGE */
+img.thumb{
+    width:60px;
+    height:60px;
+    object-fit:cover;
+    border-radius:8px;
+    border:1px solid #ddd;
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+    <h2>👑 Owner Dashboard</h2>
+    <a href="{% url 'owner_logout' %}" style="color:white;text-decoration:none;">Logout</a>
+</div>
+
+<!-- STATS -->
+<div class="grid">
+    <div class="card"><h4>Total Users</h4><h2>{{ total_users }}</h2></div>
+    <div class="card"><h4>Total Admins</h4><h2>{{ total_admins }}</h2></div>
+    <div class="card"><h4>Total Savings</h4><h2>₦{{ total_savings }}</h2></div>
+    <div class="card"><h4>Total Loans</h4><h2>₦{{ total_loans }}</h2></div>
+    <div class="card"><h4>Total Commission</h4><h2>₦{{ total_commission }}</h2></div>
+</div>
+
+<!-- NOTIFICATIONS (TOGGLE SECTION) -->
+<div class="notify-box">
+    <div class="notify-head">
+        <h3>📢 Notifications</h3>
+        <button class="toggle-btn" onclick="toggle('notify')">Toggle</button>
+    </div>
+
+    <div class="notify-body" id="notify">
+        <form method="POST" action="{% url 'owner_send_notification' %}">
+            {% csrf_token %}
+            <textarea name="message" placeholder="Write notification to all users..." required></textarea>
+            <button class="send-btn">Send Notification</button>
+        </form>
+    </div>
+</div>
+
+<!-- USERS -->
+<div class="section">
+<div class="section-head">
+    <h3>Users</h3>
+    <button class="toggle-btn" onclick="toggle('users')">Toggle</button>
+</div>
+
+<div class="table-wrap" id="users">
+<table>
+<tr>
+    <th>User</th>
+    <th>Role</th>
+    <th>Phone</th>
+    <th>Email</th>
+    <th>Action</th>
+</tr>
+
+{% for user in users %}
+<tr>
+    <td>{{ user.username }}</td>
+    <td>
+        {% if user.is_superuser %}Owner
+        {% elif user.is_staff %}Admin
+        {% else %}Client{% endif %}
+    </td>
+    <td>{{ user.phone_number|default:"-" }}</td>
+    <td>{{ user.email|default:"-" }}</td>
+
+    <td class="actions">
+        <a href="#" class="btn blue">View</a>
+        <a href="#" class="btn yellow">Block</a>
+        <a href="#" class="btn red">Delete</a>
+    </td>
+</tr>
+{% endfor %}
+</table>
+</div>
+</div>
+
+<!-- SAVINGS -->
+<div class="section">
+<div class="section-head">
+    <h3>Savings</h3>
+    <button class="toggle-btn" onclick="toggle('savings')">Toggle</button>
+</div>
+
+<div class="table-wrap" id="savings">
+<table>
+<tr>
+    <th>User</th>
+    <th>Amount</th>
+    <th>Status</th>
+    <th>Screenshot</th>
+    <th>Action</th>
+</tr>
+
+{% for s in savings %}
+<tr>
+    <td>{{ s.user.username }}</td>
+    <td>₦{{ s.amount }}</td>
+    <td>{{ s.status }}</td>
+    <td>
+        {% if s.screenshot %}
+            <img src="{{ s.screenshot.url }}" class="thumb">
+        {% else %}-{% endif %}
+    </td>
+
+    <td class="actions">
+        <a href="#" class="btn green">Approve</a>
+        <a href="#" class="btn blue">Payout</a>
+        <a href="#" class="btn red">Reject</a>
+    </td>
+</tr>
+{% endfor %}
+</table>
+</div>
+</div>
+
+<!-- LOANS -->
+<div class="section">
+<div class="section-head">
+    <h3>Loans</h3>
+    <button class="toggle-btn" onclick="toggle('loans')">Toggle</button>
+</div>
+
+<div class="table-wrap" id="loans">
+<table>
+<tr>
+    <th>User</th>
+    <th>Phone</th>
+    <th>Amount</th>
+    <th>Status</th>
+    <th>Action</th>
+</tr>
+
+{% for loan in loans %}
+<tr>
+    <td>{{ loan.user.username }}</td>
+    <td>{{ loan.user.phone_number|default:"-" }}</td>
+    <td>₦{{ loan.amount }}</td>
+    <td>{{ loan.status }}</td>
+
+    <td class="actions">
+        <a href="#" class="btn green">Approve</a>
+        <a href="#" class="btn blue">Payout</a>
+        <a href="#" class="btn red">Reject</a>
+    </td>
+</tr>
+{% endfor %}
+</table>
+</div>
+</div>
+
+<!-- WITHDRAWALS -->
+<div class="section">
+<div class="section-head">
+    <h3>Withdrawals</h3>
+    <button class="toggle-btn" onclick="toggle('withdrawals')">Toggle</button>
+</div>
+
+<div class="table-wrap" id="withdrawals">
+<table>
+<tr>
+    <th>User</th>
+    <th>Amount</th>
+    <th>Status</th>
+    <th>Action</th>
+</tr>
+
+{% for w in withdrawals %}
+<tr>
+    <td>{{ w.user.username }}</td>
+    <td>₦{{ w.amount }}</td>
+    <td>{{ w.status }}</td>
+
+    <td class="actions">
+        <a href="#" class="btn green">Approve</a>
+        <a href="#" class="btn red">Reject</a>
+        <a href="#" class="btn blue">Delete</a>
+    </td>
+</tr>
+{% endfor %}
+</table>
+</div>
+</div>
+
+<script>
+function toggle(id){
+    let el = document.getElementById(id);
+    el.style.display = (el.style.display === "block") ? "none" : "block";
+}
+</script>
+
+</body>
+</html>

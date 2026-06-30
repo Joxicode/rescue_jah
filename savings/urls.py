@@ -1,0 +1,109 @@
+from django.urls import path
+from django.views.generic import TemplateView
+from . import views
+
+urlpatterns = [
+
+    # =====================================================
+    # 🌍 PUBLIC PAGES
+    # =====================================================
+    path("", views.home, name="home"),
+    path("about/", views.about, name="about"),
+    path("news/", views.news, name="news"),
+    path("news/<int:pk>/", views.news_detail, name="news_detail"),
+    path("contact/whatsapp/", views.contact_whatsapp, name="contact_whatsapp"),
+
+
+    # =====================================================
+    # 🔐 AUTH SYSTEM
+    # =====================================================
+    path("signup/", views.client_signup, name="signup"),
+    path("login/", views.login_view, name="login"),
+    path("logout/", views.logout_view, name="logout"),
+
+
+    # =====================================================
+    # 👤 CLIENT DASHBOARD
+    # =====================================================
+    path("dashboard/", views.dashboard, name="dashboard"),
+
+    path("create-savings-plan/", views.create_savings_plan, name="create_savings_plan"),
+    path("card/<int:card_id>/start/", views.start_saving, name="start_saving"),
+
+    path("payment/process/", views.payment_process, name="payment_process"),
+
+
+    # =====================================================
+    # 💸 WITHDRAWALS
+    # =====================================================
+    path("withdraw/", views.withdraw_view, name="withdraw"),
+    path("withdraw/approve/<int:id>/", views.withdraw_approve, name="withdraw_approve"),
+    path("withdraw/reject/<int:id>/", views.withdraw_reject, name="withdraw_reject"),
+    path("withdraw/paid/<int:id>/", views.withdraw_mark_paid, name="withdraw_mark_paid"),
+    path("withdraw/delete/<int:id>/", views.withdraw_delete, name="withdraw_delete"),
+
+    path("request-pay/<int:card_id>/", views.request_pay, name="request_pay"),
+
+
+    # =====================================================
+    # 🏦 LOANS
+    # =====================================================
+    path("loan/request/", views.request_loan, name="request_loan"),
+    path("loan/approve/<int:id>/", views.approve_loan, name="approve_loan"),
+    path("loan/reject/<int:id>/", views.reject_loan, name="reject_loan"),
+    path("loan/delete/<int:id>/", views.delete_loan, name="delete_loan"),
+    path("loan/disburse/<int:id>/", views.disburse_loan, name="disburse_loan"),
+
+
+    # =====================================================
+    # 💰 DEPOSITS
+    # =====================================================
+    path("deposit/request/", views.request_deposit, name="request_deposit"),
+
+
+    # =====================================================
+    # 🛡 ADMIN DASHBOARD
+    # =====================================================
+    path("secure-admin/", views.admin_dashboard, name="admin_dashboard"),
+
+    path("secure-admin/transaction/verify/<int:pk>/", views.admin_verify_transaction),
+    path("secure-admin/transaction/reject/<int:pk>/", views.admin_reject_transaction),
+    path("secure-admin/transaction/delete/<int:pk>/", views.admin_delete_transaction),
+
+    path("secure-admin/user/<int:user_id>/", views.admin_view_user,  name="admin_view_user"),
+    path("secure-admin/user/<int:user_id>/block/", views.admin_block_user),
+    path("secure-admin/user/<int:user_id>/delete/", views.admin_delete_user, name="admin_delete_user"),
+
+
+    # =====================================================
+    # 👑 OWNER SYSTEM
+    # =====================================================
+    path("owner/login/", views.owner_login, name="owner_login"),
+    path("owner/logout/", views.owner_logout, name="owner_logout"),
+
+    path("owner/dashboard/", views.owner_dashboard, name="owner_dashboard"),
+
+    path("owner/pay-client/<int:user_id>/", views.owner_pay_client, name="owner_pay_client"),
+    path("owner/pay-admin/<int:user_id>/", views.owner_pay_admin, name="owner_pay_admin"),
+    path("owner/send-notification/", views.owner_send_notification, name="owner_send_notification"),
+
+
+    # =====================================================
+    # 🔔 NOTIFICATIONS
+    # =====================================================
+    path("notifications/read/", views.mark_notifications_read, name="mark_notifications_read"),
+
+
+    # =====================================================
+    # 📄 LEGAL PAGES
+    # =====================================================
+    path("terms/", TemplateView.as_view(template_name="savings/terms.html"), name="terms"),
+    path("privacy/", TemplateView.as_view(template_name="savings/privacy.html"), name="privacy"),
+    path("disclaimer/", TemplateView.as_view(template_name="savings/disclaimer.html"), name="disclaimer"),
+
+
+    # =====================================================
+    # 📊 REPORTS
+    # =====================================================
+    path("generate-monthly-report/", views.generate_monthly_report, name="generate_monthly_report"),
+]

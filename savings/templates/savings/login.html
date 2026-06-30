@@ -1,0 +1,278 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Login | Rescue Jah Venture</title>
+
+<style>
+
+:root{
+    --rj-green:#16a34a;
+    --rj-dark:#064e3b;
+    --rj-light:#dcfce7;
+    --text:#1f2937;
+    --muted:#64748b;
+    --border:#d1d5db;
+}
+
+/* RESET */
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+
+    background:
+        radial-gradient(circle at top left, rgba(255,255,255,0.06), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(255,255,255,0.06), transparent 30%),
+        linear-gradient(135deg,#022c22,#16a34a);
+
+    overflow:hidden;
+    position:relative;
+}
+
+/* FLOATS */
+.shape{
+    position:absolute;
+    border-radius:50%;
+    background:rgba(255,255,255,0.06);
+    animation:float 6s ease-in-out infinite;
+}
+
+.shape1{width:180px;height:180px;top:-50px;left:-50px;}
+.shape2{width:120px;height:120px;bottom:40px;right:40px;animation-delay:2s;}
+.shape3{width:70px;height:70px;top:50%;right:10%;animation-delay:4s;}
+
+@keyframes float{
+    0%,100%{transform:translateY(0);}
+    50%{transform:translateY(-15px);}
+}
+
+/* CARD */
+.card{
+    width:100%;
+    max-width:420px;
+    background:rgba(255,255,255,0.96);
+    backdrop-filter:blur(14px);
+    border-radius:28px;
+    padding:32px;
+    box-shadow:0 20px 45px rgba(0,0,0,0.18);
+    position:relative;
+    z-index:2;
+}
+
+/* TOP NAV BUTTONS */
+.top-links{
+    display:flex;
+    gap:10px;
+    margin-bottom:18px;
+}
+
+.top-links a{
+    flex:1;
+    text-align:center;
+    padding:10px;
+    border-radius:12px;
+    text-decoration:none;
+    font-weight:700;
+    font-size:13px;
+}
+
+.home-btn{
+    background:#fff;
+    color:var(--rj-green);
+    border:1px solid var(--rj-green);
+}
+
+.home-btn:hover{
+    background:var(--rj-light);
+}
+
+.start-btn{
+    background:linear-gradient(135deg,var(--rj-dark),var(--rj-green));
+    color:#fff;
+}
+
+/* LOGO */
+.logo-wrap{
+    text-align:center;
+    margin-bottom:10px;
+}
+
+.logo-wrap img{
+    width:80px;
+    height:80px;
+    object-fit:cover;
+    border-radius:18px;
+    box-shadow:0 10px 25px rgba(22,163,74,0.35);
+}
+
+/* TEXT */
+h2{
+    text-align:center;
+    color:var(--rj-dark);
+    font-size:2rem;
+    font-weight:800;
+    margin-bottom:6px;
+}
+
+.subtitle{
+    text-align:center;
+    color:var(--muted);
+    margin-bottom:18px;
+    font-size:14px;
+}
+
+/* FORM */
+form p{
+    margin-bottom:18px;
+    position:relative;
+}
+
+label{
+    display:block;
+    margin-bottom:6px;
+    font-size:14px;
+    font-weight:600;
+    color:var(--text);
+}
+
+input{
+    width:100%;
+    padding:14px;
+    border-radius:14px;
+    border:1px solid var(--border);
+    font-size:15px;
+    transition:0.3s;
+}
+
+input:focus{
+    outline:none;
+    border-color:var(--rj-green);
+    box-shadow:0 0 0 4px rgba(22,163,74,0.12);
+}
+
+/* PASSWORD TOGGLE */
+.password-wrapper{
+    position:relative;
+}
+
+.toggle-password{
+    position:absolute;
+    right:14px;
+    top:42px;
+    cursor:pointer;
+    color:var(--muted);
+}
+
+/* BUTTON */
+button{
+    width:100%;
+    padding:15px;
+    border:none;
+    border-radius:16px;
+    background:linear-gradient(135deg,var(--rj-dark),var(--rj-green));
+    color:#fff;
+    font-size:16px;
+    font-weight:700;
+    cursor:pointer;
+    margin-top:10px;
+}
+
+/* FOOTER */
+.footer{
+    text-align:center;
+    margin-top:20px;
+    color:var(--muted);
+}
+
+.footer a{
+    color:var(--rj-green);
+    font-weight:700;
+    text-decoration:none;
+}
+
+/* MOBILE */
+@media(max-width:480px){
+    .card{padding:28px 20px;}
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- FLOATS -->
+<div class="shape shape1"></div>
+<div class="shape shape2"></div>
+<div class="shape shape3"></div>
+
+<div class="card">
+
+
+
+    <!-- LOGO -->
+    <div class="logo-wrap">
+        <img src="{% static 'images/rescue-jah-logo.jpg' %}" alt="logo">
+    </div>
+
+    <h2>Welcome Back</h2>
+    <div class="subtitle">Login to Rescue Jah Venture account</div>
+
+    <!-- HOME + GET STARTED -->
+    <div class="top-links">
+        <a href="/" class="home-btn">Home</a>
+        <a href="{% url 'signup' %}" class="start-btn">Get Started</a>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+        <div style="color:red; margin-bottom:10px;">
+            {{ form.non_field_errors }}
+        </div>
+        {% endif %}
+
+        <p>
+            <label>Username</label>
+            {{ form.username }}
+        </p>
+
+        <p class="password-wrapper">
+            <label>Password</label>
+            {{ form.password }}
+
+            <span class="toggle-password" onclick="togglePassword()">👁</span>
+        </p>
+
+        <button type="submit">Login</button>
+    </form>
+
+    <div class="footer">
+        Don't have an account?
+        <a href="{% url 'signup' %}">Create one</a>
+    </div>
+
+</div>
+
+<script>
+function togglePassword(){
+    const input = document.querySelector('input[name="password"]');
+    input.type = input.type === "password" ? "text" : "password";
+}
+</script>
+
+</body>
+</html>

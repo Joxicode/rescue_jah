@@ -1,0 +1,679 @@
+{% extends "savings/base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+
+<style>
+
+    body{
+        background:#f4f7fb;
+    }
+
+    .dashboard-card{
+        border:none;
+        border-radius:22px;
+        overflow:hidden;
+        box-shadow:0 8px 25px rgba(0,0,0,0.06);
+    }
+
+    .table{
+        margin-bottom:0;
+    }
+
+    .table th{
+        font-size:13px;
+        font-weight:700;
+        color:#6b7280;
+        border-bottom:1px solid #edf2f7;
+        white-space:nowrap;
+        padding:16px;
+    }
+
+    .table td{
+        vertical-align:middle;
+        border-color:#edf2f7;
+        font-size:14px;
+        padding:16px;
+    }
+
+    .section-title{
+        font-size:20px;
+        font-weight:700;
+    }
+
+    .stat-card{
+        border-radius:20px;
+        padding:22px;
+        color:white;
+        height:100%;
+        position:relative;
+        overflow:hidden;
+    }
+
+    .stat-card small{
+        opacity:.9;
+        font-size:13px;
+    }
+
+    .stat-card h3{
+        margin-top:10px;
+        font-weight:700;
+        font-size:22px;
+    }
+
+    .stat-icon{
+        position:absolute;
+        right:18px;
+        bottom:10px;
+        font-size:42px;
+        opacity:.15;
+    }
+
+    .action-btns{
+        display:flex;
+        align-items:center;
+        gap:8px;
+        flex-wrap:nowrap;
+        white-space:nowrap;
+    }
+
+    .action-btns .btn{
+        border-radius:10px;
+        font-size:12px;
+        padding:7px 14px;
+        font-weight:600;
+        border:none;
+    }
+
+    .badge{
+        padding:8px 12px;
+        border-radius:30px;
+        font-size:12px;
+        font-weight:600;
+    }
+
+    .table-responsive{
+        border-radius:18px;
+    }
+
+    .card-header{
+        border:none !important;
+        padding:18px 24px !important;
+    }
+
+    .card-body{
+        padding:24px;
+    }
+
+    .report-card{
+        background:linear-gradient(135deg,#0f766e,#16a34a);
+        color:white;
+        border-radius:22px;
+        padding:28px;
+    }
+
+    .report-btn{
+        padding:12px 22px;
+        border-radius:14px;
+        font-weight:700;
+        border:none;
+    }
+
+    .summary-box{
+        background:white;
+        border-radius:18px;
+        padding:20px;
+        box-shadow:0 5px 20px rgba(0,0,0,0.04);
+        height:100%;
+    }
+
+    .summary-box h6{
+        color:#6b7280;
+        font-size:13px;
+        margin-bottom:8px;
+    }
+
+    .summary-box h4{
+        font-weight:700;
+        margin:0;
+    }
+
+    /* NEW SECTION CARD (COLLAPSIBLE) */
+    .section-card{
+        background:white;
+        border-radius:20px;
+        margin-bottom:25px;
+        box-shadow:0 6px 20px rgba(0,0,0,0.05);
+        overflow:hidden;
+    }
+
+    .section-top{
+        background:linear-gradient(135deg,#16a34a,#0f766e);
+        color:white;
+        padding:16px 20px;
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+    }
+
+    .open-btn{
+        background:white;
+        color:#16a34a;
+        border:none;
+        padding:6px 14px;
+        border-radius:10px;
+        font-weight:700;
+        cursor:pointer;
+    }
+
+    .section-body{
+        display:none;
+        padding:15px;
+    }
+
+    @media(max-width:768px){
+
+        .top-header{
+            text-align:center;
+        }
+
+        .top-buttons{
+            width:100%;
+            margin-top:20px;
+            justify-content:center;
+        }
+
+        .action-btns{
+            flex-wrap:wrap;
+        }
+
+        .action-btns .btn{
+            width:auto;
+            flex:1;
+        }
+
+        .table{
+            min-width:900px;
+        }
+    }
+
+</style>
+
+<div class="container-fluid py-4">
+
+<!-- ================= HEADER ================= -->
+
+<div class="dashboard-card mb-4"
+     style="background:linear-gradient(135deg,#0f766e,#16a34a); color:white;">
+
+    <div class="card-body d-flex justify-content-between align-items-center flex-wrap top-header">
+
+        <div>
+
+            <h6 class="mb-2 text-light">
+                ADMIN CONTROL PANEL
+            </h6>
+
+            <!-- FIXED: clean admin username display -->
+            <h2 class="fw-bold mb-1">
+                Welcome Admin, {{ request.user.name|default:request.user.username|default:"Admin" }}
+            </h2>
+
+            <p class="mb-0 text-light">
+                Manage platform users, savings, loans and withdrawals.
+            </p>
+
+        </div>
+
+        <div class="d-flex gap-2 top-buttons">
+
+            <a href="{% url 'home' %}" class="btn btn-light px-4 fw-semibold">Home</a>
+            <a href="{% url 'logout' %}" class="btn btn-dark px-4 fw-semibold">Logout</a>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ================= MONTHLY REPORT ================= -->
+
+<div class="report-card mb-4">
+
+    <div class="row align-items-center">
+
+        <div class="col-lg-8">
+            <h3 class="fw-bold mb-2">📄 Monthly Financial Report</h3>
+            <p class="mb-0">
+                Generate end-of-month reports including users, savings, withdrawals, loans and commissions.
+            </p>
+        </div>
+
+        <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+
+            <a href="{% url 'generate_monthly_report' %}"
+               class="btn btn-light report-btn">
+                Generate Report
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ================= USERS ================= -->
+
+<div class="section-card">
+
+    <div class="section-top">
+        <h4>👥 Clients</h4>
+        <button class="open-btn" onclick="toggleSection('users')">
+            Open Records
+        </button>
+    </div>
+
+    <div class="section-body" id="users">
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead class="table-light">
+                    <tr>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Status</th>
+                        <th>Date Joined</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+{% for u in users %}
+
+<tr>
+
+    <td class="fw-bold">
+        {{ u.username }}
+    </td>
+
+    <td>
+        {{ u.email|default:"-" }}
+    </td>
+
+    <td>
+        {{ u.phone_number|default:"-" }}
+    </td>
+
+    <td>
+        {% if u.is_active %}
+            <span class="badge bg-success">Active</span>
+        {% else %}
+            <span class="badge bg-danger">Inactive</span>
+        {% endif %}
+    </td>
+
+    <td>
+        {{ u.date_joined|date:"M d, Y" }}
+    </td>
+
+    <td>
+        <button class="btn btn-primary btn-sm"
+        onclick="openUserModal(
+            '{{ u.username }}',
+            '{{ u.email|default:"-" }}',
+            '{{ u.phone_number|default:"-" }}',
+            '{{ u.date_joined|date:"M d, Y" }}',
+            '{{ u.is_active }}'
+        )">
+    View
+        </button>
+    </td>
+
+</tr>
+
+{% empty %}
+
+<tr>
+    <td colspan="6" class="text-center py-4">
+        No client users found.
+    </td>
+</tr>
+
+{% endfor %}
+
+</tbody>
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+<!-- ================= SAVINGS ================= -->
+
+<div class="section-card">
+
+    <div class="section-top">
+        <h4>💰 Savings</h4>
+        <button class="open-btn" onclick="toggleSection('savings')">Open Records</button>
+    </div>
+
+    <div class="section-body" id="savings">
+
+        <table class="table table-hover">
+
+            <thead class="table-light">
+                <tr>
+                    <th>User</th>
+                    <th>Date</th>
+                    <th>Plan</th>
+                    <th>Amount</th>
+                    <th>Commission</th>
+                    <th>Total Return</th>
+                    <th>Proof</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+            {% for s in transactions %}
+            {% if s.txn_type == "saving" %}
+
+            <tr>
+                <td>{{ s.user.username }}</td>
+                <td>{{ s.created_at|date:"M d, Y" }}</td>
+                <td>{{ s.plan_type|title }}</td>
+                <td>₦{{ s.amount }}</td>
+               <td>₦{{ s.commission|floatformat:2 }}</td>
+<td>₦{{ s.total|floatformat:2 }}</td>
+<!-- Proof -->
+<td>
+    {% if s.screenshot %}
+        <a href="{{ s.screenshot.url }}" target="_blank">
+            <img src="{{ s.screenshot.url }}"
+                 width="60"
+                 height="60"
+                 style="object-fit:cover;border-radius:8px;">
+        </a>
+    {% else %}
+        No Proof
+    {% endif %}
+</td>
+
+<!-- Status -->
+<td>
+    {% if s.status == "approved" %}
+        <span class="badge bg-success">Approved</span>
+    {% elif s.status == "rejected" %}
+        <span class="badge bg-danger">Rejected</span>
+    {% else %}
+        <span class="badge bg-warning text-dark">Pending</span>
+    {% endif %}
+</td>
+
+                <td>
+                    <div class="action-btns">
+                        <a class="btn btn-success btn-sm" href="{% url 'admin_verify_transaction' s.id %}">Approve</a>
+                        <a class="btn btn-warning btn-sm" href="{% url 'admin_reject_transaction' s.id %}">Reject</a>
+                        <a class="btn btn-danger btn-sm" href="{% url 'admin_delete_transaction' s.id %}">Delete</a>
+                    </div>
+                </td>
+            </tr>
+
+            {% endif %}
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<!-- ================= WITHDRAWALS ================= -->
+<div class="section-card">
+
+    <div class="section-top">
+        <h4>💸 Withdrawals</h4>
+        <button class="open-btn" onclick="toggleSection('withdrawals')">Open Records</button>
+    </div>
+
+    <div class="section-body" id="withdrawals">
+
+        <table class="table table-hover">
+
+            <thead>
+                <tr>
+                    <th>User</th>
+                     <th>Phone</th>
+                    <th>Bank</th>
+                    <th>Account</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+            {% for w in withdrawals %}
+<tr>
+    <td>{{ w.user.username }}</td>
+
+    <td>
+        {% if w.phone_number %}
+            {{ w.phone_number }}
+        {% else %}
+            {{ w.user.phone_number|default:"-" }}
+        {% endif %}
+    </td>
+
+    <td>{{ w.bank_name }}</td>
+    <td>{{ w.account_number }}</td>
+    <td>₦{{ w.amount }}</td>
+    <td>{{ w.status }}</td>
+
+    <td>
+        <div class="action-btns">
+            <a class="btn btn-success btn-sm"
+               href="{% url 'withdraw_approve' w.id %}">
+                Approve
+            </a>
+
+            <a class="btn btn-warning btn-sm"
+               href="{% url 'withdraw_reject' w.id %}">
+                Reject
+            </a>
+
+            <a class="btn btn-danger btn-sm"
+               href="{% url 'withdraw_delete' w.id %}">
+                Delete
+            </a>
+        </div>
+    </td>
+</tr>
+{% endfor %}
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<!-- ================= LOANS ================= -->
+
+<div class="section-card">
+
+    <div class="section-top">
+        <h4>🏦 Loans</h4>
+        <button class="open-btn" onclick="toggleSection('loans')">Open Records</button>
+    </div>
+
+    <div class="section-body" id="loans">
+
+        <table class="table table-hover">
+
+           <thead>
+    <tr>
+        <th>User</th>
+        <th>Phone</th>
+        <th>Amount</th>
+        <th>Reason</th>
+        <th>Duration</th>
+        <th>Status</th>
+        <th>Actions</th>
+    </tr>
+</thead>
+            <tbody>
+{% for l in loans %}
+<tr>
+
+    <td>{{ l.user.username }}</td>
+
+    <td>
+        {{ l.user.phone_number|default:"-" }}
+    </td>
+
+    <td>
+        ₦{{ l.amount }}
+    </td>
+
+    <td>
+        {{ l.reason|default:"No reason provided" }}
+    </td>
+
+    <td>
+        {% if l.duration %}
+            {{ l.duration }} Days
+        {% else %}
+            -
+        {% endif %}
+    </td>
+
+    <td>
+        {% if l.status == "approved" %}
+            <span class="badge bg-success">Approved</span>
+
+        {% elif l.status == "rejected" %}
+            <span class="badge bg-danger">Rejected</span>
+
+        {% else %}
+            <span class="badge bg-warning text-dark">Pending</span>
+        {% endif %}
+    </td>
+
+    <td>
+        <div class="action-btns">
+
+            <a class="btn btn-success btn-sm"
+               href="{% url 'approve_loan' l.id %}">
+                Approve
+            </a>
+
+            <a class="btn btn-warning btn-sm"
+               href="{% url 'reject_loan' l.id %}">
+                Reject
+            </a>
+
+            <a class="btn btn-danger btn-sm"
+               href="{% url 'delete_loan' l.id %}">
+                Delete
+            </a>
+
+        </div>
+    </td>
+
+</tr>
+{% endfor %}
+
+
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+
+    <!-- ================= USER MODAL ================= -->
+<div id="userModal"
+     style="display:none;
+            position:fixed;
+            top:0;left:0;
+            width:100%;height:100%;
+            background:rgba(0,0,0,0.5);
+            z-index:9999;
+            justify-content:center;
+            align-items:center;">
+
+    <div style="background:#fff;
+                width:400px;
+                padding:20px;
+                border-radius:16px;
+                box-shadow:0 10px 30px rgba(0,0,0,0.2);">
+
+        <h4 style="margin-bottom:15px;">👤 User Details</h4>
+
+        <p><b>Username:</b> <span id="m_username"></span></p>
+        <p><b>Email:</b> <span id="m_email"></span></p>
+        <p><b>Phone:</b> <span id="m_phone"></span></p>
+        <p><b>Date Joined:</b> <span id="m_date"></span></p>
+        <p><b>Status:</b> <span id="m_status"></span></p>
+
+        <button onclick="closeUserModal()"
+                style="margin-top:15px;
+                       background:#ef4444;
+                       color:white;
+                       border:none;
+                       padding:8px 14px;
+                       border-radius:10px;
+                       cursor:pointer;">
+            Close
+        </button>
+
+    </div>
+</div>
+</div>
+
+<script>
+function toggleSection(id){
+    let el = document.getElementById(id);
+    el.style.display = (el.style.display === "block") ? "none" : "block";
+}
+
+
+function toggleSection(id){
+    let el = document.getElementById(id);
+    el.style.display = (el.style.display === "block") ? "none" : "block";
+}
+
+/* ================= USER MODAL ================= */
+
+function openUserModal(username, email, phone, date, status){
+
+    document.getElementById("m_username").innerText = username;
+    document.getElementById("m_email").innerText = email;
+    document.getElementById("m_phone").innerText = phone;
+    document.getElementById("m_date").innerText = date;
+    document.getElementById("m_status").innerText = status == "True" ? "Active" : "Inactive";
+
+    document.getElementById("userModal").style.display = "flex";
+}
+
+function closeUserModal(){
+    document.getElementById("userModal").style.display = "none";
+}
+</script>
+
+{% endblock %}

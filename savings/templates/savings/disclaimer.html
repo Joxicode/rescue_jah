@@ -1,0 +1,135 @@
+{% extends "savings/base.html" %}
+{% load static %}
+
+{% block title %}Disclaimer | Rescue Jah Venture{% endblock %}
+
+{% block content %}
+
+<style>
+:root{
+    --rj-green:#16a34a;
+    --rj-dark:#0f766e;
+    --rj-light:#f4fbf7;
+}
+
+body{
+    background: var(--rj-light);
+}
+
+/* WRAPPER */
+.disclaimer-wrapper{
+    max-width:900px;
+    margin:auto;
+}
+
+/* CARD */
+.rj-card{
+    border: none;
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    background:white;
+}
+
+/* HEADER */
+.rj-header{
+    background: linear-gradient(135deg, var(--rj-green), var(--rj-dark));
+    color: white;
+    padding: 25px;
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+/* LOGO */
+.rj-logo{
+    width:55px;
+    height:55px;
+    border-radius:12px;
+    background:white;
+    padding:6px;
+}
+
+/* BODY */
+.rj-body{
+    padding: 35px;
+}
+
+h1{
+    color: var(--rj-green);
+    font-weight:800;
+}
+
+h4{
+    color: var(--rj-dark);
+    font-weight:700;
+    margin-top:25px;
+}
+
+p{
+    color:#4b5563;
+    line-height:1.7;
+}
+
+/* DATE */
+.meta{
+    font-size:13px;
+    color:#e5e7eb;
+}
+
+</style>
+
+<div class="container py-5 disclaimer-wrapper">
+
+    <div class="rj-card">
+
+        <!-- HEADER -->
+        <div class="rj-header">
+
+            <!-- RJ LOGO -->
+            <img src="{% static 'img/rj-logo.png' %}"
+                 class="rj-logo"
+                 alt="RJ Logo">
+
+            <div>
+                <h2 class="mb-1">Disclaimer</h2>
+                <div class="meta">Last Updated: {% now "F j, Y" %}</div>
+            </div>
+
+        </div>
+
+        <!-- BODY -->
+        <div class="rj-body">
+
+            <h1 class="mb-4">Disclaimer</h1>
+
+            <p>
+                Rescue Jah Venture provides savings and soft loan services
+                for informational and financial support purposes only.
+            </p>
+
+            <h4>No Financial Guarantee</h4>
+            <p>
+                Financial growth, savings outcomes, and loan approvals
+                are not guaranteed.
+            </p>
+
+            <h4>Service Availability</h4>
+            <p>
+                We reserve the right to modify, suspend, or discontinue
+                services at any time.
+            </p>
+
+            <h4>Limitation of Liability</h4>
+            <p>
+                Rescue Jah Venture is not liable for losses resulting from
+                misuse of the platform or inaccurate user information.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

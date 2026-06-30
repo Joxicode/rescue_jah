@@ -1,0 +1,57 @@
+{% extends "savings/base.html" %}
+
+{% block title %}Withdraw Funds{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- HEADER -->
+  <div class="mb-4">
+    <h3 class="fw-bold">Withdraw Funds</h3>
+    <p class="text-muted">
+      Available Balance:
+      <span class="fw-bold">₦{{ request.user.wallet_balance|floatformat:2 }}</span>
+    </p>
+  </div>
+
+  <!-- FORM CARD -->
+  <div class="card shadow-sm border-0">
+    <div class="card-body">
+
+      <form method="POST" action="{% url 'withdraw' %}">
+        {% csrf_token %}
+
+        <!-- AMOUNT -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Amount</label>
+          <input type="number" name="amount" class="form-control" placeholder="Enter amount" required>
+        </div>
+
+        <!-- BANK DETAILS (OPTIONAL BUT STORED LATER) -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Bank Account Number</label>
+          <input type="text" name="account" class="form-control" placeholder="e.g 0123456789">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Bank Name</label>
+          <input type="text" name="bank" class="form-control" placeholder="e.g GTBank, Opay, PalmPay">
+        </div>
+
+        <!-- INFO -->
+        <div class="alert alert-info">
+          Your withdrawal will be processed after admin approval.
+        </div>
+
+        <!-- SUBMIT -->
+        <button class="btn btn-primary w-100">
+          Submit Withdrawal Request
+        </button>
+
+      </form>
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}

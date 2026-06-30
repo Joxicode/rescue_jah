@@ -1,0 +1,145 @@
+{% extends "savings/base.html" %}
+
+{% block content %}
+
+<style>
+:root{
+    --rj-green:#16a34a;
+    --rj-dark:#064e3b;
+    --rj-light:#dcfce7;
+}
+
+/* Page background */
+.loan-wrapper{
+    padding:30px 0;
+}
+
+/* Card styling */
+.loan-card{
+    max-width:520px;
+    margin:auto;
+    border:none;
+    border-radius:25px;
+    overflow:hidden;
+    box-shadow:0 20px 40px rgba(0,0,0,0.08);
+}
+
+/* Header */
+.loan-header{
+    background:linear-gradient(135deg, var(--rj-dark), var(--rj-green));
+    color:white;
+    padding:18px 20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+/* Form body */
+.loan-body{
+    padding:25px;
+    background:#fff;
+}
+
+/* Inputs */
+.form-control,
+.form-select{
+    border-radius:14px;
+    padding:12px;
+    border:1px solid #d1d5db;
+}
+
+.form-control:focus,
+.form-select:focus{
+    border-color:var(--rj-green);
+    box-shadow:0 0 0 3px rgba(22,163,74,0.15);
+}
+
+/* Button */
+.btn-rj{
+    background:linear-gradient(135deg,var(--rj-green),#22c55e);
+    border:none;
+    color:white;
+    font-weight:700;
+    border-radius:14px;
+    padding:12px;
+    transition:0.3s;
+}
+
+.btn-rj:hover{
+    transform:translateY(-2px);
+    color:white;
+}
+
+/* Back button */
+.back-btn{
+    background:rgba(255,255,255,0.15);
+    border:1px solid rgba(255,255,255,0.3);
+    color:white;
+    padding:6px 12px;
+    border-radius:10px;
+    text-decoration:none;
+    font-size:13px;
+}
+
+.back-btn:hover{
+    background:rgba(255,255,255,0.25);
+    color:white;
+}
+</style>
+
+<div class="container loan-wrapper">
+
+  <div class="loan-card">
+
+    <!-- HEADER -->
+    <div class="loan-header">
+
+      <h5 class="mb-0 fw-bold">💳 Request Loan</h5>
+
+      <a href="{% url 'dashboard' %}" class="back-btn">
+        ⬅ Dashboard
+      </a>
+
+    </div>
+
+    <!-- BODY -->
+    <div class="loan-body">
+
+      <form method="POST">
+        {% csrf_token %}
+
+        <div class="mb-3">
+          <label class="form-label fw-bold">Loan Amount</label>
+          <input type="number" name="amount" class="form-control"
+                 placeholder="Enter amount (₦)" required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-bold">Reason</label>
+          <textarea name="reason" class="form-control" rows="3"
+                    placeholder="Why do you need this loan?" required></textarea>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-bold">Repayment Duration</label>
+          <select name="duration" class="form-select" required>
+            <option value="">Select duration</option>
+            <option value="7">7 Days</option>
+            <option value="14">14 Days</option>
+            <option value="30">30 Days</option>
+          </select>
+        </div>
+
+        <button class="btn btn-rj w-100">
+          Submit Loan Request
+        </button>
+
+      </form>
+
+    </div>
+
+  </div>
+
+</div>
+
+{% endblock %}

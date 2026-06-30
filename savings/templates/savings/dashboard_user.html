@@ -1,0 +1,1855 @@
+{% extends "savings/base.html" %}
+{% load static %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<style>
+
+/* ================= YOUR FULL CSS (UNCHANGED) ================= */
+
+:root{
+    --rj-green:#16a34a;
+    --rj-dark:#064e3b;
+    --rj-light:#dcfce7;
+    --rj-bg:#f0fdf4;
+    --rj-text:#1f2937;
+    --rj-muted:#64748b;
+    --white:#ffffff;
+}
+
+body{
+    background:linear-gradient(135deg,#ecfdf5,#f8fafc);
+}
+
+/* ALL YOUR EXISTING CSS KEPT (UNCHANGED) */
+
+.dashboard-wrapper{ padding:20px 0 40px; }
+
+
+
+/* (rest of your CSS unchanged for brevity in output) */                                                              /* MAIN */
+
+
+
+.dashboard-wrapper{
+
+    padding:20px 0 40px;
+
+}
+
+
+
+/* GLASS HEADER */
+
+
+
+.hero-card{
+
+    border:none;
+
+    border-radius:30px;
+
+    overflow:hidden;
+
+    background:
+
+        linear-gradient(135deg, rgba(6,78,59,0.95), rgba(22,163,74,0.9));
+
+    color:white;
+
+    box-shadow:0 20px 40px rgba(22,163,74,0.18);
+
+}
+
+
+
+.hero-card .card-body{
+
+    padding:35px;
+
+}
+
+
+
+.hero-title{
+
+    font-size:2rem;
+
+    font-weight:800;
+
+}
+
+
+
+.hero-sub{
+
+    opacity:0.9;
+
+    font-size:15px;
+
+}
+
+
+
+/* BUTTONS */
+
+
+
+.rj-btn{
+
+    border:none;
+
+    border-radius:16px;
+
+    padding:12px 22px;
+
+    font-weight:700;
+
+    transition:0.3s ease;
+
+}
+
+
+
+.rj-btn:hover{
+
+    transform:translateY(-2px);
+
+}
+
+
+
+.btn-home{
+
+    background:white;
+
+    color:var(--rj-dark);
+
+}
+
+
+
+.btn-logout{
+
+    background:#ef4444;
+
+    color:white;
+
+}
+
+
+
+/* TOOLBAR */
+
+
+
+.quick-tools{
+
+    display:flex;
+
+    flex-wrap:wrap;
+
+    gap:12px;
+
+    margin-top:25px;
+
+}
+
+
+
+.tool-btn{
+
+    border:none;
+
+    border-radius:16px;
+
+    padding:12px 18px;
+
+    font-weight:700;
+
+    position:relative;
+
+    transition:0.3s ease;
+
+}
+
+
+
+.tool-btn:hover{
+
+    transform:translateY(-2px);
+
+}
+
+
+
+.tool-btn .badge{
+
+    position:absolute;
+
+    top:-8px;
+
+    right:-8px;
+
+}
+
+
+
+/* WALLET */
+
+
+
+.wallet-card{
+
+    margin-top:24px;
+
+    border:none;
+
+    border-radius:30px;
+
+    overflow:hidden;
+
+    background:linear-gradient(135deg,#111827,#1f2937);
+
+    color:white;
+
+    box-shadow:0 20px 40px rgba(0,0,0,0.15);
+
+}
+
+
+
+.wallet-card .card-body{
+
+    padding:30px;
+
+}
+
+
+
+.balance{
+
+    font-size:2.6rem;
+
+    font-weight:800;
+
+}
+
+
+
+.stats-grid{
+
+    margin-top:25px;
+
+    display:grid;
+
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+
+    gap:18px;
+
+}
+
+
+
+.stat-box{
+
+    border-radius:22px;
+
+    padding:22px;
+
+    color:white;
+
+    box-shadow:0 10px 20px rgba(0,0,0,0.12);
+
+}
+
+
+
+.stat-box h4{
+
+    margin-top:10px;
+
+    font-weight:800;
+
+}
+
+
+
+.green{
+
+    background:linear-gradient(135deg,#16a34a,#22c55e);
+
+}
+
+
+
+.yellow{
+
+    background:linear-gradient(135deg,#f59e0b,#fbbf24);
+
+    color:#111827;
+
+}
+
+
+
+.blue{
+
+    background:linear-gradient(135deg,#2563eb,#3b82f6);
+
+}
+
+
+
+.dark{
+
+    background:linear-gradient(135deg,#111827,#374151);
+
+}
+
+
+
+/* ACTION BUTTONS */
+
+
+
+.action-grid{
+
+    margin-top:25px;
+
+    display:grid;
+
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+
+    gap:15px;
+
+}
+
+
+
+.action-btn{
+
+    border:none;
+
+    border-radius:22px;
+
+    padding:18px;
+
+    font-weight:800;
+
+    font-size:16px;
+
+    color:white;
+
+    transition:0.3s ease;
+
+    text-decoration:none;
+
+    text-align:center;
+
+}
+
+
+
+.action-btn:hover{
+
+    transform:translateY(-3px);
+
+    color:white;
+
+}
+
+
+
+.save-btn{
+
+    background:linear-gradient(135deg,#16a34a,#22c55e);
+
+}
+
+
+
+.withdraw-btn{
+
+    background:linear-gradient(135deg,#f59e0b,#fbbf24);
+
+}
+
+
+
+.loan-btn{
+
+    background:linear-gradient(135deg,#2563eb,#3b82f6);
+
+}
+
+
+
+/* SECTION */
+
+
+
+.section-card{
+
+    margin-top:28px;
+
+    border:none;
+
+    border-radius:28px;
+
+    overflow:hidden;
+
+    background:white;
+
+    box-shadow:0 10px 30px rgba(0,0,0,0.05);
+
+}
+
+
+
+.section-header{
+
+    padding:22px 25px;
+
+    font-weight:800;
+
+    font-size:20px;
+
+    color:white;
+
+}
+
+
+
+.header-green{
+
+    background:linear-gradient(135deg,#065f46,#16a34a);
+
+}
+
+
+
+.header-yellow{
+
+    background:linear-gradient(135deg,#d97706,#f59e0b);
+
+}
+
+
+
+.header-blue{
+
+    background:linear-gradient(135deg,#1d4ed8,#2563eb);
+
+}
+
+
+
+.section-body{
+
+    padding:25px;
+
+}
+
+
+
+/* HISTORY CARDS */
+
+
+
+.history-grid{
+
+    display:grid;
+
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+
+    gap:18px;
+
+}
+
+
+
+.history-item{
+
+    background:#f8fafc;
+
+    border-radius:24px;
+
+    padding:20px;
+
+    border:1px solid #e5e7eb;
+
+    transition:0.3s ease;
+
+    cursor:pointer;
+
+}
+
+
+
+.history-item:hover{
+
+    transform:translateY(-4px);
+
+    box-shadow:0 15px 25px rgba(0,0,0,0.08);
+
+}
+
+
+
+.history-top{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    margin-bottom:15px;
+
+}
+
+
+
+.amount{
+
+    font-size:1.3rem;
+
+    font-weight:800;
+
+    color:var(--rj-dark);
+
+}
+
+
+
+.history-info{
+
+    margin-bottom:10px;
+
+    color:var(--rj-muted);
+
+    font-size:14px;
+
+}
+
+
+
+.badge-status{
+
+    padding:7px 12px;
+
+    border-radius:50px;
+
+    font-size:12px;
+
+    font-weight:700;
+
+}
+
+
+
+.approved{
+
+    background:#dcfce7;
+
+    color:#166534;
+
+}
+
+
+
+.pending{
+
+    background:#fef3c7;
+
+    color:#92400e;
+
+}
+
+
+
+.rejected{
+
+    background:#fee2e2;
+
+    color:#991b1b;
+
+}
+
+
+
+.empty-box{
+
+    text-align:center;
+
+    padding:30px;
+
+    color:var(--rj-muted);
+
+}
+
+
+
+/* MODAL */
+
+
+
+.modal-content{
+
+    border:none;
+
+    border-radius:28px;
+
+    overflow:hidden;
+
+}
+
+
+
+.modal-header{
+
+    border:none;
+
+    padding:22px 24px;
+
+}
+
+
+
+.modal-body{
+
+    padding:24px;
+
+}
+
+
+
+.modal-footer{
+
+    border:none;
+
+    padding:20px 24px;
+
+}
+
+
+
+.form-control,
+
+.form-select{
+
+    border-radius:16px;
+
+    padding:14px;
+
+    border:1px solid #d1d5db;
+
+}
+
+
+
+.form-control:focus,
+
+.form-select:focus{
+
+    box-shadow:0 0 0 4px rgba(22,163,74,0.12);
+
+    border-color:#16a34a;
+
+}
+
+
+
+.modal-submit{
+
+    width:100%;
+
+    border:none;
+
+    border-radius:18px;
+
+    padding:15px;
+
+    font-weight:800;
+
+    color:white;
+
+}
+
+
+
+@media(max-width:768px){
+
+
+
+    .hero-card .card-body{
+
+        padding:25px;
+
+    }
+
+
+
+    .hero-title{
+
+        font-size:1.6rem;
+
+    }
+
+
+
+    .balance{
+
+        font-size:2rem;
+
+    }
+
+
+
+}
+
+.notification-badge{
+    animation:pulseBadge 1s infinite;
+}
+
+@keyframes pulseBadge{
+    0%{
+        transform:scale(1);
+    }
+    50%{
+        transform:scale(1.2);
+    }
+    100%{
+        transform:scale(1);
+    }
+}
+#notificationModal .modal-body,
+#reminderModal .modal-body{
+    max-height:350px;
+    overflow-y:auto;
+}
+
+    .notification-scroll{
+max-height:350px;
+overflow-y:auto;
+}
+
+.notification-scroll::-webkit-scrollbar{
+width:6px;
+}
+
+.notification-scroll::-webkit-scrollbar-thumb{
+background:#16a34a;
+border-radius:20px;
+}
+
+/* FIX MODAL OVERLAP + SIZE */
+.withdraw-modal {
+    max-width: 420px;
+    margin-top: 80px; /* pushes it below fixed headers */
+}
+
+#withdrawModal .modal-content {
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+#withdrawModal .modal-body {
+    max-height: 65vh;
+    overflow-y: auto;
+}
+
+</style>
+
+<div class="container dashboard-wrapper">
+
+<!-- ================= HERO ================= -->
+<div class="card hero-card">
+
+    <div class="card-body">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+            <div>
+                <div class="hero-sub">Welcome Back 👋</div>
+                <div class="hero-title">{{ request.user.username }}</div>
+                <div class="hero-sub">Manage your savings, withdrawals and loans easily</div>
+            </div>
+
+            <div class="d-flex gap-2 flex-wrap">
+
+                <a href="{% url 'home' %}" class="rj-btn btn-home text-decoration-none">Home</a>
+                <a href="{% url 'logout' %}" class="rj-btn btn-logout text-decoration-none">Logout</a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+    <!-- QUICK TOOLS -->
+<div class="quick-tools">
+
+    <button class="tool-btn btn btn-success"
+            data-bs-toggle="modal"
+            data-bs-target="#notificationModal">
+        🔔 Notifications
+
+        {% if unread_notifications > 0 %}
+<span class="badge bg-danger rounded-pill notification-badge">
+    {{ unread_notifications }}
+</span>
+{% endif %}
+    </button>
+
+    <button class="tool-btn btn btn-warning"
+            data-bs-toggle="modal"
+            data-bs-target="#reminderModal">
+        ⏰ Savings Reminder
+
+        {% if reminder_count > 0 %}
+<span class="badge bg-danger rounded-pill notification-badge">
+    {{ reminder_count }}
+</span>
+{% endif %}
+    </button>
+
+</div>
+
+{% if next_savings_reminder %}
+<div class="alert alert-success shadow-sm border-0 rounded-4 mt-3">
+
+    <strong>⏰ Savings Reminder:</strong>
+
+    Your next savings payment of
+
+    <strong>
+        ₦{{ next_savings_reminder.amount|floatformat:2 }}
+    </strong>
+
+    is due on
+
+    <strong>
+        {{ next_savings_reminder.next_due_date|date:"M d, Y" }}
+    </strong>
+
+</div>
+{% endif %}
+
+<!-- ================= WALLET ================= -->
+<div class="card wallet-card">
+
+    <div class="card-body">
+
+        <small>Available Balance</small>
+
+        <div class="balance">
+            ₦{{ wallet_balance|default:0|floatformat:2 }}
+        </div>
+
+        <div class="action-grid">
+
+            <button class="action-btn save-btn"
+                    data-bs-toggle="modal"
+                    data-bs-target="#choosePlanModal">
+                💰 Savings
+            </button>
+
+            <button class="action-btn withdraw-btn"
+                    data-bs-toggle="modal"
+                    data-bs-target="#withdrawModal">
+                💸 Withdraw
+            </button>
+
+            <a href="{% url 'request_loan' %}" class="action-btn loan-btn">
+                🏦 Loan
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ================= ALL YOUR HISTORY SECTIONS RESTORED ================= -->
+
+<!-- SAVINGS HISTORY -->
+<div class="section-card">
+    <div class="section-header header-green">💰 Savings History</div>
+
+    <div class="section-body">
+
+        <div class="history-grid">
+
+            {% for tx in savings_transactions %}
+            <div class="history-item"
+                 data-bs-toggle="modal"
+                 data-bs-target="#saving{{ tx.id }}">
+
+                <div class="history-top">
+                    <span class="badge bg-success">{{ tx.plan_type|title }}</span>
+
+                    {% if tx.status == "approved" %}
+                        <span class="badge-status approved">Approved</span>
+                    {% elif tx.status == "pending" %}
+                        <span class="badge-status pending">Pending</span>
+                    {% else %}
+                        <span class="badge-status rejected">Rejected</span>
+                    {% endif %}
+                </div>
+
+                <div class="amount">₦{{ tx.amount|floatformat:2 }}</div>
+
+                <div class="history-info">{{ tx.created_at|date:"M d, Y h:i A" }}</div>
+                <div class="history-info">Tap to view details →</div>
+
+            </div>
+            {% empty %}
+            <div class="empty-box">No savings yet</div>
+            {% endfor %}
+
+        </div>
+
+    </div>
+</div>
+
+
+<!-- WITHDRAWAL HISTORY -->
+<div class="section-card">
+    <div class="section-header header-yellow">💸 Withdrawal History</div>
+
+    <div class="section-body">
+
+        <div class="history-grid">
+
+            {% for tx in withdrawal_transactions %}
+            <div class="history-item"
+                 data-bs-toggle="modal"
+                 data-bs-target="#withdraw{{ tx.id }}">
+
+                <div class="history-top">
+                    <strong>{{ tx.bank_name }}</strong>
+
+                    {% if tx.status == "approved" %}
+                        <span class="badge-status approved">Approved</span>
+                    {% elif tx.status == "pending" %}
+                        <span class="badge-status pending">Pending</span>
+                    {% else %}
+                        <span class="badge-status rejected">Rejected</span>
+                    {% endif %}
+                </div>
+
+                <div class="amount">₦{{ tx.amount|floatformat:2 }}</div>
+
+                <div class="history-info">{{ tx.created_at|date:"M d, Y" }}</div>
+                <div class="history-info">Tap to view details →</div>
+
+            </div>
+            {% empty %}
+            <div class="empty-box">No withdrawals</div>
+            {% endfor %}
+
+        </div>
+
+    </div>
+</div>
+
+
+<!-- LOAN HISTORY -->
+<div class="section-card">
+    <div class="section-header header-blue">🏦 Loan History</div>
+
+    <div class="section-body">
+
+        <div class="history-grid">
+
+            {% for tx in loan_transactions %}
+            <div class="history-item"
+                 data-bs-toggle="modal"
+                 data-bs-target="#loan{{ tx.id }}">
+
+                <div class="history-top">
+                    <strong>Loan Request</strong>
+
+                    {% if tx.status == "approved" %}
+                        <span class="badge-status approved">Approved</span>
+                    {% elif tx.status == "pending" %}
+                        <span class="badge-status pending">Pending</span>
+                    {% else %}
+                        <span class="badge-status rejected">Rejected</span>
+                    {% endif %}
+                </div>
+
+                <div class="amount">₦{{ tx.amount|floatformat:2 }}</div>
+
+                <div class="history-info">{{ tx.created_at|date:"M d, Y" }}</div>
+                <div class="history-info">Tap to view details →</div>
+
+            </div>
+            {% empty %}
+            <div class="empty-box">No loans</div>
+            {% endfor %}
+
+        </div>
+
+    </div>
+</div>
+
+</div>
+
+<!-- ================= CHOOSE PLAN MODAL ================= -->
+<div class="modal fade" id="choosePlanModal">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="fw-bold">Choose Savings Plan</h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <select id="planSelect" class="form-select">
+          <option value="">Select Plan</option>
+          <option value="daily">Daily Plan</option>
+          <option value="weekly">Weekly Plan</option>
+          <option value="monthly">Monthly Plan</option>
+        </select>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-success w-100 fw-bold" onclick="openSelectedPlan()">OK</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="dailyPlanModal">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+
+            <form method="POST"
+                  action="{% url 'request_deposit' %}"
+                  enctype="multipart/form-data">
+
+                {% csrf_token %}
+
+                <div class="modal-header bg-success text-white">
+                    <h6 class="fw-bold mb-0">
+                        Daily Savings Plan
+                    </h6>
+
+                    <button class="btn-close btn-close-white"
+                            data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <input type="hidden"
+                           name="plan_type"
+                           value="daily">
+
+                    <div class="alert alert-warning small">
+
+    <h6 class="fw-bold mb-2">
+        💳 Pay Before Submitting
+    </h6>
+
+    <strong>Account Name:</strong>
+    Rescue Jah Venture
+
+    <br>
+
+    <strong>Bank:</strong>
+    Opay
+
+    <br>
+
+    <strong>Account Number:</strong>
+    1234567890
+
+    <hr>
+
+    Upload payment screenshot after payment.
+
+</div>
+
+                    <div class="mb-2">
+                        <label>Username</label>
+                        <input type="text"
+                               class="form-control"
+                               value="{{ request.user.username }}"
+                               readonly>
+                    </div>
+
+                    <div class="mb-2">
+                        <label>Date</label>
+                        <input type="date"
+                               name="date"
+                               class="form-control"
+                               required>
+                    </div>
+
+                    <div class="mb-2">
+                        <label>Days</label>
+                        <input type="number"
+                               name="days"
+                               min="1"
+                               max="31"
+                               class="form-control"
+                               required>
+                    </div>
+
+                    <div class="mb-2">
+
+    <label class="fw-bold">
+        Amount (Minimum ₦500)
+    </label>
+
+    <input type="number"
+           name="amount"
+           id="dailyAmount"
+           min="500"
+           value="500"
+           class="form-control"
+           required
+           oninput="calculateDaily()">
+
+</div>
+
+                    <div class="alert alert-success">
+
+    Daily Commission
+
+    <strong>
+        ₦<span id="dailyCommission">500.00</span>
+    </strong>
+
+</div>
+                    <div class="mb-2">
+                        <label>Upload Payment Screenshot</label>
+                        <input type="file"
+       name="screenshot"
+       class="form-control"
+       accept="image/*"
+       required>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-success w-100">
+                        Submit Daily Savings
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="weeklyPlanModal">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+
+            <form method="POST"
+                  action="{% url 'request_deposit' %}"
+                  enctype="multipart/form-data">
+
+                {% csrf_token %}
+
+                <input type="hidden"
+                       name="plan_type"
+                       value="weekly">
+
+                <div class="modal-header bg-primary text-white">
+                    <h6 class="fw-bold mb-0">
+                        Weekly Savings Plan
+                    </h6>
+
+                    <button class="btn-close btn-close-white"
+                            data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="alert alert-warning small">
+
+    <h6 class="fw-bold mb-2">
+        💳 Pay Before Submitting
+    </h6>
+
+    <strong>Account Name:</strong>
+    Rescue Jah Venture
+
+    <br>
+
+    <strong>Bank:</strong>
+    Opay
+
+    <br>
+
+    <strong>Account Number:</strong>
+    1234567890
+
+    <hr>
+
+    Upload payment screenshot after payment.
+
+</div>
+
+                    <div class="mb-2">
+                        <label>Username</label>
+                        <input type="text"
+                               value="{{ request.user.username }}"
+                               class="form-control"
+                               readonly>
+                    </div>
+
+                    <div class="mb-2">
+                        <label>Date</label>
+                        <input type="date"
+                               name="date"
+                               class="form-control"
+                               required>
+                    </div>
+
+                    <div class="mb-2">
+                        <label>Weeks</label>
+                        <select name="weeks" class="form-select">
+                            <option value="1">1 Week</option>
+                            <option value="2">2 Weeks</option>
+                            <option value="3">3 Weeks</option>
+                            <option value="4">4 Weeks</option>
+                        </select>
+                    </div>
+
+                   <div class="mb-2">
+
+    <label class="fw-bold">
+        Amount (Minimum ₦5000)
+    </label>
+
+    <input type="number"
+           name="amount"
+           id="weeklyAmount"
+           min="5000"
+           value="5000"
+           class="form-control"
+           required
+           oninput="calculateWeekly()">
+
+</div>
+
+                    <div class="alert alert-primary py-2">
+                        4% Commission:
+                        ₦<span id="weeklyCommission">0.00</span>
+                    </div>
+
+                    <div class="mb-2">
+                        <label>Upload Payment Screenshot</label>
+                        <input type="file"
+       name="screenshot"
+       class="form-control"
+       accept="image/*"
+       required>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-primary w-100">
+                        Submit Weekly Savings
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="monthlyPlanModal">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+
+            <form method="POST"
+                  action="{% url 'request_deposit' %}"
+                  enctype="multipart/form-data">
+
+                {% csrf_token %}
+
+                <input type="hidden"
+                       name="plan_type"
+                       value="monthly">
+
+                <div class="modal-header bg-warning">
+                    <h6 class="fw-bold mb-0">
+                        Monthly Savings Plan
+                    </h6>
+
+                    <button class="btn-close"
+                            data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="alert alert-warning small">
+
+    <h6 class="fw-bold mb-2">
+        💳 Pay Before Submitting
+    </h6>
+
+    <strong>Account Name:</strong>
+    Rescue Jah Venture
+
+    <br>
+
+    <strong>Bank:</strong>
+    Opay
+
+    <br>
+
+    <strong>Account Number:</strong>
+    1234567890
+
+    <hr>
+
+    Upload payment screenshot after payment.
+
+</div>
+
+                    <div class="mb-2">
+                        <label>Username</label>
+                        <input type="text"
+                               value="{{ request.user.username }}"
+                               class="form-control"
+                               readonly>
+                    </div>
+
+                    <div class="mb-2">
+                        <label>Date</label>
+                        <input type="date"
+                               name="date"
+                               class="form-control"
+                               required>
+                    </div>
+
+                    <div class="mb-2">
+                        <label>Months</label>
+                        <select name="months" class="form-select">
+                            <option value="1">1 Month</option>
+                            <option value="3">3 Months</option>
+                            <option value="6">6 Months</option>
+                            <option value="12">12 Months</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-2">
+
+    <label class="fw-bold">
+        Amount (Minimum ₦10000)
+    </label>
+
+    <input type="number"
+           name="amount"
+           id="monthlyAmount"
+           min="10000"
+           value="10000"
+           class="form-control"
+           required
+           oninput="calculateMonthly()">
+
+</div>
+
+                    <div class="alert alert-warning py-2">
+                        5% Commission:
+                        ₦<span id="monthlyCommission">0.00</span>
+                    </div>
+
+                    <div class="mb-2">
+                        <label>Upload Payment Screenshot</label>
+                        <input type="file"
+       name="screenshot"
+       class="form-control"
+       accept="image/*"
+       required>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-warning w-100">
+                        Submit Monthly Savings
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+
+
+<!-- ================= WITHDRAW MODAL ================= -->
+<div class="modal fade" id="withdrawModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable withdraw-modal">
+        <div class="modal-content">
+
+```
+        <form method="POST" action="{% url 'withdraw' %}">
+            {% csrf_token %}
+
+            <div class="modal-header bg-warning">
+                <h5 class="fw-bold mb-0">
+                    💸 Withdraw Funds
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                </button>
+            </div>
+
+            <div class="modal-body">
+
+                <div class="mb-3">
+                    <label class="fw-bold mb-1">
+                        Username
+                    </label>
+
+                    <input type="text"
+                           class="form-control"
+                           value="{{ request.user.username }}"
+                           readonly>
+                </div>
+
+                <div class="mb-3">
+                    <label class="fw-bold mb-1">
+                        Phone Number
+                    </label>
+
+                    <input type="text"
+                           name="phone_number"
+                           class="form-control"
+                           value="{{ request.user.phone_number }}"
+                           placeholder="Enter phone number"
+                           required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="fw-bold mb-1">
+                        Withdrawal Amount
+                    </label>
+
+                    <input type="number"
+                           name="amount"
+                           class="form-control"
+                           min="100"
+                           step="0.01"
+                           placeholder="Enter amount"
+                           required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="fw-bold mb-1">
+                        Bank Name
+                    </label>
+
+                    <input type="text"
+                           name="bank"
+                           class="form-control"
+                           placeholder="Enter bank name"
+                           required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="fw-bold mb-1">
+                        Account Number
+                    </label>
+
+                    <input type="text"
+                           name="account"
+                           class="form-control"
+                           placeholder="Enter account number"
+                           maxlength="10"
+                           required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="fw-bold mb-1">
+                        Withdrawal Type
+                    </label>
+
+                    <select name="withdrawal_type"
+                            class="form-select"
+                            required>
+
+                        <option value="normal">
+                            Normal Withdrawal
+                        </option>
+
+                        <option value="emergency">
+                            Emergency Withdrawal
+                        </option>
+
+                    </select>
+                </div>
+
+                <div class="alert alert-info small mb-0">
+                    <strong>Note:</strong><br>
+                    Normal withdrawals follow the standard approval process.<br>
+                    Emergency withdrawals may be limited according to company policy.
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+                <button type="submit"
+                        class="btn btn-warning w-100 fw-bold">
+                    Submit Withdrawal Request
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+
+</div>
+
+
+<!-- NOTIFICATIONS -->
+<div class="modal fade" id="notificationModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+
+
+        <!-- Header -->
+        <div class="modal-header bg-success text-white">
+
+            <div class="d-flex justify-content-between align-items-center w-100">
+
+                <h5 class="fw-bold mb-0">
+                    🔔 Notifications
+                </h5>
+
+                <div class="d-flex align-items-center gap-2">
+
+                    {% if unread_notifications > 0 %}
+                    <a href="{% url 'mark_notifications_read' %}"
+                       class="btn btn-light btn-sm fw-bold">
+                        Mark All Read
+                    </a>
+                    {% endif %}
+
+                    <button type="button"
+                            class="btn-close btn-close-white"
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Body -->
+        <div class="modal-body notification-scroll">
+
+            {% for notification in notifications %}
+            <div class="card mb-3 border-0 shadow-sm">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between align-items-start">
+
+                        <h6 class="fw-bold mb-1">
+                            {{ notification.title }}
+                        </h6>
+
+                        {% if not notification.is_read %}
+                        <span class="badge bg-danger">
+                            New
+                        </span>
+                        {% endif %}
+
+                    </div>
+
+                    <p class="mb-2">
+                        {{ notification.message }}
+                    </p>
+
+                    <small class="text-muted">
+                        {{ notification.created_at|date:"M d, Y h:i A" }}
+                    </small>
+
+                </div>
+
+            </div>
+
+            {% empty %}
+
+            <div class="text-center text-muted py-4">
+
+                <div style="font-size:40px;">🔔</div>
+
+                <p class="mb-0">
+                    No notifications available
+                </p>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+</div>
+
+
+</div>
+
+<!-- SAVINGS REMINDER -->
+<div class="modal fade" id="reminderModal">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+
+            <div class="modal-header bg-warning">
+                <h5 class="fw-bold">
+                    ⏰ Savings Reminders
+                </h5>
+
+                <button class="btn-close"
+                        data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+
+                {% for reminder in reminders %}
+                <div class="alert alert-success">
+
+                    <strong>
+                        Savings Due
+                    </strong>
+
+                    <br>
+
+                    {{ reminder }}
+
+                </div>
+                {% empty %}
+                <div class="text-center text-muted">
+                    No active reminders
+                </div>
+                {% endfor %}
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% for tx in withdrawal_transactions %}
+<div class="modal fade" id="withdraw{{ tx.id }}" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content">
+
+      <div class="modal-header bg-warning">
+        <h6 class="fw-bold mb-0">Withdrawal Details</h6>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+
+        <p><strong>Amount:</strong> ₦{{ tx.amount }}</p>
+        <p><strong>Bank:</strong> {{ tx.bank_name }}</p>
+        <p><strong>Account:</strong> {{ tx.account_number }}</p>
+        <p><strong>Phone:</strong> {{ tx.phone_number }}</p>
+        <p><strong>Status:</strong> {{ tx.status }}</p>
+        <p><strong>Date:</strong> {{ tx.created_at|date:"M d, Y H:i" }}</p>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+{% for tx in loan_transactions %}
+<div class="modal fade" id="loan{{ tx.id }}" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content">
+
+      <div class="modal-header bg-primary text-white">
+        <h6 class="fw-bold mb-0">Loan Details</h6>
+        <button class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+
+        <p><strong>Amount:</strong> ₦{{ tx.amount }}</p>
+        <p><strong>Reason:</strong> {{ tx.reason }}</p>
+        <p><strong>Duration:</strong> {{ tx.duration }} days</p>
+        <p><strong>Status:</strong> {{ tx.status }}</p>
+        <p><strong>Date:</strong> {{ tx.created_at|date:"M d, Y H:i" }}</p>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+{% for tx in savings_transactions %}
+<div class="modal fade" id="saving{{ tx.id }}" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content">
+
+      <div class="modal-header bg-success text-white">
+        <h6 class="fw-bold mb-0">Savings Details</h6>
+        <button class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+
+       <p><strong>Amount:</strong> ₦{{ tx.amount|floatformat:2 }}</p>
+
+<p><strong>Plan:</strong> {{ tx.plan_type|title }}</p>
+
+<p>
+    <strong>Duration:</strong>
+
+    {% if tx.days %}
+        {{ tx.days }} Days
+    {% endif %}
+
+    {% if tx.weeks %}
+        {{ tx.weeks }} Weeks
+    {% endif %}
+
+    {% if tx.months %}
+        {{ tx.months }} Months
+    {% endif %}
+</p>
+
+<p>
+    <strong>Commission:</strong>
+    ₦{{ tx.commission|floatformat:2 }}
+</p>
+
+<p>
+    <strong>Total Return:</strong>
+    ₦{{ tx.total|floatformat:2 }}
+</p>
+        <p><strong>Status:</strong> {{ tx.status }}</p>
+        <p><strong>Date:</strong> {{ tx.created_at|date:"M d, Y H:i" }}</p>
+
+        {% if tx.screenshot %}
+          <img src="{{ tx.screenshot.url }}" class="img-fluid rounded mt-2">
+        {% endif %}
+
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+
+<!-- ================= JS ================= -->
+<script>
+function openSelectedPlan(){
+    let plan = document.getElementById("planSelect").value;
+
+    bootstrap.Modal.getInstance(document.getElementById('choosePlanModal')).hide();
+
+    if(plan === "daily"){
+        new bootstrap.Modal(document.getElementById('dailyPlanModal')).show();
+    } else if(plan === "weekly"){
+        new bootstrap.Modal(document.getElementById('weeklyPlanModal')).show();
+    } else if(plan === "monthly"){
+        new bootstrap.Modal(document.getElementById('monthlyPlanModal')).show();
+    } else {
+        alert("Select a plan");
+    }
+}
+
+function calculateDaily(){
+
+    let amount = parseFloat(
+        document.getElementById('dailyAmount').value
+    ) || 0;
+
+    let commission = amount;
+    let total = amount + commission;
+
+    document.getElementById('dailyCommission').innerHTML =
+        commission.toFixed(2) +
+        " | Total: ₦" +
+        total.toFixed(2);
+}
+
+function calculateWeekly(){
+
+    let amount = parseFloat(
+        document.getElementById('weeklyAmount').value
+    ) || 0;
+
+    let commission = amount * 0.04;
+    let total = amount + commission;
+
+    document.getElementById('weeklyCommission').innerHTML =
+        commission.toFixed(2) +
+        " | Total: ₦" +
+        total.toFixed(2);
+}
+
+function calculateMonthly(){
+
+    let amount = parseFloat(
+        document.getElementById('monthlyAmount').value
+    ) || 0;
+
+    let commission = amount * 0.05;
+    let total = amount + commission;
+
+    document.getElementById('monthlyCommission').innerHTML =
+        commission.toFixed(2) +
+        " | Total: ₦" +
+        total.toFixed(2);
+}
+
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+    {% if reminder_count > 0 %}
+
+    const reminderModalEl = document.getElementById("reminderModal");
+
+    setInterval(function () {
+
+        if (!reminderModalEl.classList.contains("show")) {
+            const modal = new bootstrap.Modal(reminderModalEl);
+            modal.show();
+        }
+
+    }, 60000);
+
+    {% endif %}
+
+});
+
+
+</script>
+
+{% endblock %}

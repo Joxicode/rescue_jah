@@ -1,0 +1,10 @@
+Hello {{ txn.user.username }},
+
+This is your payment receipt for transaction {{ txn.reference }}.
+Amount: {{ txn.amount }}
+Date: {{ txn.created_at }}
+
+Thank you for using Rescue Jah Venture.
+
+Regards,
+Rescue Jah Venture Team

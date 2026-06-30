@@ -1,0 +1,32 @@
+{% extends "savings/base.html" %}
+
+{% block title %}Request Pay{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <div class="card shadow-sm p-4">
+    <h4 class="fw-bold">Request Payout</h4>
+
+    {% if card %}
+
+      <p><strong>Plan:</strong> {{ card.name|default:"-" }}</p>
+      <p><strong>Amount:</strong> ₦{{ card.amount|default:0 }}</p>
+      <p><strong>Frequency:</strong> {{ card.frequency|default:"-" }}</p>
+
+      <form method="POST">
+        {% csrf_token %}
+
+        <button class="btn btn-danger">
+          Request Withdrawal
+        </button>
+      </form>
+
+    {% else %}
+      <p class="text-danger">Invalid plan selected</p>
+    {% endif %}
+
+  </div>
+
+</div>
+{% endblock %}

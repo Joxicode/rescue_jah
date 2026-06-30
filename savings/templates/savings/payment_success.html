@@ -1,0 +1,6 @@
+{% extends "savings/base.html" %}
+{% block content %}
+<h3>Payment Successful</h3>
+<p>Transaction {{ txn.reference }} verified. A receipt has been sent to your email.</p>
+<a href="{% url 'dashboard' %}" class="btn btn-primary">Go to Dashboard</a>
+{% endblock %}

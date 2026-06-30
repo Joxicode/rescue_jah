@@ -1,0 +1,977 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+  <title>
+    {% block title %}
+      Rescue Jah Venture
+    {% endblock %}
+  </title>
+
+  <!-- ================= BOOTSTRAP ================= -->
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
+  <!-- ================= FONT AWESOME ================= -->
+
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+        rel="stylesheet">
+
+  <!-- ================= GOOGLE FONT ================= -->
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+  <style>
+
+    :root{
+
+  --rj-green:#014D3B;
+  --rj-green-light:#01664E;
+  --rj-dark:#012A20;
+
+  --rj-gold:#D4AF37;
+  --rj-gold-light:#F4D03F;
+
+  --rj-white:#ffffff;
+  --rj-bg:#f8fbf8;
+  --rj-text:#1f2937;
+
+}
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+    }
+
+    html{
+      width:100%;
+      overflow-x:hidden;
+      scroll-behavior:smooth;
+    }
+
+    body{
+
+      width:100%;
+      min-height:100vh;
+
+      overflow-x:hidden;
+
+      font-family:'Poppins', sans-serif;
+
+      background:var(--rj-bg);
+      color:var(--rj-text);
+
+      display:flex;
+      flex-direction:column;
+
+    }
+
+    /* ================= GLOBAL FIX ================= */
+
+    img,
+    video,
+    iframe,
+    canvas{
+      max-width:100%;
+      height:auto;
+      display:block;
+    }
+
+    section,
+    div,
+    main,
+    header,
+    footer{
+      max-width:100%;
+    }
+
+    .container,
+    .container-fluid{
+      width:100%;
+    }
+
+    .row{
+      margin-left:0;
+      margin-right:0;
+    }
+
+    a{
+      text-decoration:none;
+    }
+
+    ul{
+      margin:0;
+      padding:0;
+      list-style:none;
+    }
+
+    /* ================= WRAPPER ================= */
+
+    .wrapper{
+      flex:1;
+      width:100%;
+      overflow:hidden;
+
+      display:flex;
+      flex-direction:column;
+    }
+
+    main{
+      flex:1;
+      width:100%;
+      overflow:hidden;
+      position:relative;
+    }
+
+    .main-inner{
+      width:100%;
+      max-width:100%;
+      overflow:hidden;
+    }
+
+    /* ================= NAVBAR ================= */
+
+    .navbar{
+
+  background:
+    linear-gradient(
+      135deg,
+      #012A20 0%,
+      #014D3B 55%,
+      #01664E 100%
+    );
+
+  min-height:95px;
+
+  padding:12px 0;
+
+  border-bottom:3px solid var(--rj-gold);
+
+  box-shadow:
+    0 10px 30px rgba(0,0,0,.25);
+
+  z-index:9999;
+
+}
+
+    .navbar .container{
+      max-width:1320px;
+    }
+
+    /* ================= BRAND ================= */
+
+    /* ================= BRAND ================= */
+
+.navbar-brand{
+
+  display:flex;
+  align-items:center;
+  gap:14px;
+
+  color:#fff !important;
+
+  white-space:nowrap;
+
+}
+
+.brand-logo{
+
+  width:72px;
+  height:72px;
+
+  border-radius:50%;
+
+  object-fit:cover;
+
+  background:#fff;
+
+  border:3px solid var(--rj-gold);
+
+  box-shadow:
+    0 10px 25px rgba(0,0,0,.25);
+
+  flex-shrink:0;
+
+}
+
+.brand-text{
+
+  display:flex;
+  flex-direction:column;
+
+  line-height:1.1;
+
+}
+
+.brand-name{
+
+  color:#fff;
+
+  font-size:1.35rem;
+
+  font-weight:800;
+
+  letter-spacing:.8px;
+
+}
+
+.brand-tagline{
+
+  color:var(--rj-gold);
+
+  font-size:.72rem;
+
+  font-weight:600;
+
+  letter-spacing:.6px;
+
+}
+    /* ================= TOGGLER ================= */
+
+    .navbar-toggler{
+      border:none;
+      box-shadow:none !important;
+      padding:8px 10px;
+    }
+
+    .navbar-toggler:focus{
+      box-shadow:none !important;
+    }
+
+    /* ================= NAV LINKS ================= */
+
+    .navbar-nav{
+      gap:10px;
+      align-items:center;
+    }
+
+    .nav-item{
+      width:auto;
+    }
+
+    .nav-link{
+
+      color:#fff !important;
+
+      font-size:0.95rem;
+      font-weight:600;
+
+      padding:12px 18px !important;
+
+      border-radius:14px;
+
+      background:rgba(255,255,255,0.08);
+
+      transition:0.3s ease;
+
+      position:relative;
+
+      overflow:hidden;
+
+    }
+
+    .nav-link::before{
+
+      content:"";
+
+      position:absolute;
+
+      top:0;
+      left:-100%;
+
+      width:100%;
+      height:100%;
+
+      background:rgba(255,255,255,0.10);
+
+      transition:0.4s ease;
+
+    }
+
+    .nav-link:hover::before{
+      left:100%;
+    }
+
+    .nav-link:hover{
+
+  transform:translateY(-3px);
+
+  background:var(--rj-gold);
+
+  color:var(--rj-dark) !important;
+
+  box-shadow:
+    0 10px 22px rgba(0,0,0,.15);
+
+}
+    /* ================= BUTTON ================= */
+
+    .btn-start{
+
+  background:var(--rj-gold) !important;
+
+  color:var(--rj-dark) !important;
+
+  font-weight:800;
+
+  padding:12px 24px !important;
+
+  border-radius:14px;
+
+  box-shadow:
+    0 10px 25px rgba(212,175,55,.35);
+
+}
+
+.btn-start:hover{
+
+  background:var(--rj-gold-light) !important;
+
+  color:var(--rj-dark) !important;
+
+  transform:translateY(-3px);
+
+}
+
+    /* ================= PAGE SPACE ================= */
+
+    .page-space{
+      width:100%;
+      height:84px;
+      flex-shrink:0;
+    }
+
+    /* ================= MAIN ================= */
+
+    main{
+      min-height:calc(100vh - 180px);
+    }
+
+    /* ================= FOOTER ================= */
+
+   footer{
+
+  width:100%;
+
+  margin-top:auto;
+
+  overflow:hidden;
+
+  background:
+    linear-gradient(
+      135deg,
+      #012A20,
+      #014D3B,
+      #01664E
+    );
+
+  border-top:3px solid var(--rj-gold);
+
+  color:#fff;
+
+}
+    .footer-wrapper{
+
+      width:100%;
+      max-width:1320px;
+
+      margin:auto;
+
+      padding:30px 20px 24px;
+
+      text-align:center;
+
+    }
+
+    /* ================= SOCIAL ================= */
+
+    .social-icons{
+
+      display:flex;
+      justify-content:center;
+      align-items:center;
+
+      gap:14px;
+
+      flex-wrap:wrap;
+
+      margin-bottom:20px;
+
+    }
+
+    .social-icons a{
+
+      width:46px;
+      height:46px;
+
+      border-radius:14px;
+
+      background:rgba(255,255,255,0.10);
+
+      display:flex;
+      align-items:center;
+      justify-content:center;
+
+      color:#fff;
+
+      font-size:18px;
+
+      transition:0.3s ease;
+
+    }
+
+    .social-icons a:hover{
+
+      background:#fff;
+
+      color:var(--rj-green);
+
+      transform:translateY(-5px);
+
+      box-shadow:
+        0 10px 20px rgba(0,0,0,0.18);
+
+    }
+
+    /* ================= LEGAL ================= */
+
+    .legal-links{
+
+      display:flex;
+      justify-content:center;
+      align-items:center;
+
+      gap:12px;
+
+      flex-wrap:wrap;
+
+      margin-bottom:18px;
+
+    }
+
+    .legal-links a{
+
+      color:#fff;
+
+      font-size:0.9rem;
+      font-weight:500;
+
+      padding:10px 16px;
+
+      border-radius:12px;
+
+      background:rgba(255,255,255,0.08);
+
+      transition:0.3s ease;
+
+    }
+
+    .legal-links a:hover{
+
+      background:rgba(255,255,255,0.16);
+
+      transform:translateY(-2px);
+
+    }
+
+    /* ================= COPYRIGHT ================= */
+
+    .copyright{
+
+      color:rgba(255,255,255,0.92);
+
+      font-size:0.9rem;
+
+      line-height:1.7;
+
+    }
+
+    .copyright strong{
+      color:#fff;
+    }
+
+    /* ================= WHATSAPP FLOAT ================= */
+
+    .whatsapp-float{
+
+      position:fixed;
+
+      right:18px;
+      bottom:18px;
+
+      width:60px;
+      height:60px;
+
+      border-radius:50%;
+
+      background:#22c55e;
+
+      color:#fff;
+
+      display:flex;
+      align-items:center;
+      justify-content:center;
+
+      font-size:28px;
+
+      z-index:9999;
+
+      box-shadow:
+        0 12px 25px rgba(0,0,0,0.22);
+
+      transition:0.3s ease;
+
+      animation:bounce 2s infinite;
+
+    }
+
+    .whatsapp-float:hover{
+
+      background:#16a34a;
+
+      color:#fff;
+
+      transform:scale(1.08);
+
+    }
+
+    @keyframes bounce{
+
+      0%{
+        transform:translateY(0);
+      }
+
+      50%{
+        transform:translateY(-6px);
+      }
+
+      100%{
+        transform:translateY(0);
+      }
+
+    }
+
+    /* ================= LAPTOP ================= */
+
+    @media(max-width:1200px){
+
+      .navbar-brand{
+        font-size:1.15rem;
+      }
+
+    }
+
+    /* ================= TABLET ================= */
+
+    @media(max-width:991px){
+
+      .navbar{
+
+        min-height:auto;
+
+        padding:10px 0;
+
+      }
+
+      .navbar-collapse{
+
+        margin-top:16px;
+
+        background:rgba(0,0,0,0.15);
+
+        border-radius:18px;
+
+        padding:14px;
+
+      }
+
+      .navbar-nav{
+        width:100%;
+      }
+
+      .nav-item{
+        width:100%;
+      }
+
+      .nav-link{
+
+        width:100%;
+
+        text-align:center;
+
+      }
+
+      .btn-start{
+        width:100%;
+      }
+
+      .page-space{
+        height:78px;
+      }
+
+    }
+
+    /* ================= MOBILE ================= */
+
+    @media(max-width:768px){
+
+      html,
+      body{
+        overflow-x:hidden !important;
+      }
+
+      .container{
+        padding-left:16px !important;
+        padding-right:16px !important;
+      }
+
+      .navbar-brand{
+
+        font-size:1rem;
+
+        gap:8px;
+
+      }
+
+      .brand-logo{
+
+  width:58px;
+  height:58px;
+
+}
+
+.brand-name{
+  font-size:1rem;
+}
+
+.brand-tagline{
+  font-size:.55rem;
+}
+      .nav-link{
+
+        font-size:0.92rem;
+
+        padding:12px 14px !important;
+
+      }
+
+      .page-space{
+        height:74px;
+      }
+
+      .social-icons{
+        gap:10px;
+      }
+
+      .social-icons a{
+
+        width:42px;
+        height:42px;
+
+        border-radius:12px;
+
+      }
+
+      .legal-links{
+
+        flex-direction:column;
+
+        width:100%;
+
+      }
+
+      .legal-links a{
+        width:100%;
+      }
+
+      .copyright{
+        font-size:0.82rem;
+      }
+
+      .footer-wrapper{
+        padding:24px 16px 18px;
+      }
+
+      .whatsapp-float{
+
+        width:55px;
+        height:55px;
+
+        right:14px;
+        bottom:14px;
+
+        font-size:24px;
+
+      }
+
+    }
+
+    /* ================= EXTRA SMALL ================= */
+
+    @media(max-width:480px){
+
+      .navbar-brand{
+        font-size:0.92rem;
+      }
+
+      .brand-logo{
+
+        width:36px;
+        height:36px;
+
+        font-size:0.9rem;
+
+      }
+
+      .nav-link{
+        font-size:0.88rem;
+      }
+
+      .social-icons a{
+
+        width:40px;
+        height:40px;
+
+        font-size:16px;
+
+      }
+
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+<!-- ================= NAVBAR ================= -->
+
+<nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+
+  <div class="container">
+
+    <!-- BRAND -->
+
+    <a class="navbar-brand"
+   href="{% url 'home' %}">
+
+  <img src="{% static 'images/rescue-jah-logo.jpg' %}"
+       alt="Rescue Jah Venture"
+       class="brand-logo">
+
+  <div class="brand-text">
+
+      <span class="brand-name">
+          RESCUE JAH VENTURE
+      </span>
+
+      <span class="brand-tagline">
+          TRUST • SECURITY • GROWTH
+      </span>
+
+  </div>
+
+</a>
+    <!-- TOGGLER -->
+
+    <button class="navbar-toggler"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#mainNavbar"
+            aria-controls="mainNavbar"
+            aria-expanded="false"
+            aria-label="Toggle navigation">
+
+      <span class="navbar-toggler-icon"></span>
+
+    </button>
+
+    <!-- NAV LINKS -->
+
+    <div class="collapse navbar-collapse justify-content-end"
+         id="mainNavbar">
+
+      <ul class="navbar-nav">
+
+        <li class="nav-item">
+
+          <a class="nav-link"
+             href="{% url 'home' %}">
+            Home
+          </a>
+
+        </li>
+
+        <li class="nav-item">
+
+          <a class="nav-link"
+             href="{% url 'about' %}">
+            About
+          </a>
+
+        </li>
+
+        <li class="nav-item">
+
+          <a class="nav-link"
+             href="https://facebook.com/rescuejahventure"
+             target="_blank">
+            News
+          </a>
+
+        </li>
+
+        <li class="nav-item">
+
+          <a class="nav-link"
+             href="{% url 'contact_whatsapp' %}">
+            Support
+          </a>
+
+        </li>
+
+        <li class="nav-item">
+
+          <a class="nav-link btn-start"
+             href="{% url 'signup' %}">
+            Get Started
+          </a>
+
+        </li>
+
+      </ul>
+
+    </div>
+
+  </div>
+
+</nav>
+
+<!-- ================= WRAPPER ================= -->
+
+<div class="wrapper">
+
+  <div class="page-space"></div>
+
+  <!-- ================= MAIN ================= -->
+
+  <main>
+
+    <div class="main-inner">
+
+      {% block content %}
+      {% endblock %}
+
+    </div>
+
+  </main>
+
+</div>
+
+<!-- ================= FOOTER ================= -->
+
+<footer>
+
+  <div class="footer-wrapper">
+
+    <!-- SOCIAL ICONS -->
+
+    <div class="social-icons">
+
+      <a href="https://facebook.com/rescuejahventure"
+         target="_blank">
+
+        <i class="fab fa-facebook-f"></i>
+
+      </a>
+
+      <a href="https://instagram.com/rescuejahventure"
+         target="_blank">
+
+        <i class="fab fa-instagram"></i>
+
+      </a>
+
+      <a href="https://x.com/rescuejahventure"
+         target="_blank">
+
+        <i class="fab fa-x-twitter"></i>
+
+      </a>
+
+      <a href="https://youtube.com/@rescuejahventure"
+         target="_blank">
+
+        <i class="fab fa-youtube"></i>
+
+      </a>
+
+      <a href="https://tiktok.com/@rescuejahventure"
+         target="_blank">
+
+        <i class="fab fa-tiktok"></i>
+
+      </a>
+
+    </div>
+
+    <!-- LEGAL LINKS -->
+
+    <div class="legal-links">
+
+      <a href="{% url 'terms' %}">
+        Terms of Use
+      </a>
+
+      <a href="{% url 'privacy' %}">
+        Privacy Policy
+      </a>
+
+      <a href="{% url 'disclaimer' %}">
+        Disclaimer
+      </a>
+
+    </div>
+
+    <!-- COPYRIGHT -->
+
+    <div class="copyright">
+
+      © {% now "Y" %}
+
+      <strong>
+        Rescue Jah Venture
+      </strong>
+
+      • All Rights Reserved
+
+    </div>
+
+  </div>
+
+</footer>
+
+<!-- ================= WHATSAPP FLOAT ================= -->
+
+<a href="{% url 'contact_whatsapp' %}"
+   class="whatsapp-float">
+
+  <i class="fab fa-whatsapp"></i>
+
+</a>
+
+<!-- ================= BOOTSTRAP ================= -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

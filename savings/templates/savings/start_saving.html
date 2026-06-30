@@ -1,0 +1,13 @@
+{% extends "savings/base.html" %}
+{% block content %}
+<h2>Start Saving: {{ card.name }}</h2>
+<p>Amount: {{ card.amount }} — Frequency: {{ card.frequency }}</p>
+
+<form method="post">
+  {% csrf_token %}
+  <p>Click proceed to pay via the payment gateway (company account)</p>
+  <button type="submit" class="btn btn-success">Proceed to Pay</button>
+  <a href="{% url 'home' %}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}
+

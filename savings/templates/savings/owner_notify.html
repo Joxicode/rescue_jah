@@ -1,0 +1,11 @@
+<form method="POST">
+    {% csrf_token %}
+
+    <h3>Send Notification</h3>
+
+    <textarea name="message" class="form-control" placeholder="Write message..." required></textarea>
+
+    <button class="btn btn-primary mt-3">
+        Send Notification
+    </button>
+</form>

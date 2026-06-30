@@ -1,0 +1,141 @@
+{% extends "savings/base.html" %}
+{% load static %}
+
+{% block title %}Terms of Use | Rescue Jah Venture{% endblock %}
+
+{% block content %}
+
+<style>
+:root{
+    --rj-green:#16a34a;
+    --rj-dark:#0f766e;
+    --rj-light:#f4fbf7;
+}
+
+body{
+    background: var(--rj-light);
+}
+
+/* PAGE WRAPPER */
+.terms-wrapper{
+    max-width:900px;
+    margin:auto;
+}
+
+/* CARD */
+.rj-card{
+    border: none;
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    background:white;
+}
+
+/* HEADER AREA */
+.rj-header{
+    background: linear-gradient(135deg, var(--rj-green), var(--rj-dark));
+    color: white;
+    padding: 25px;
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+/* LOGO */
+.rj-logo{
+    width:55px;
+    height:55px;
+    border-radius:12px;
+    background:white;
+    padding:6px;
+}
+
+/* CONTENT */
+.rj-body{
+    padding: 35px;
+}
+
+h1{
+    color: var(--rj-green);
+    font-weight:800;
+}
+
+h4{
+    color: var(--rj-dark);
+    font-weight:700;
+    margin-top:25px;
+}
+
+p{
+    color:#4b5563;
+    line-height:1.7;
+}
+
+/* DATE */
+.meta{
+    font-size:13px;
+    color:#e5e7eb;
+}
+
+</style>
+
+<div class="container py-5 terms-wrapper">
+
+    <div class="rj-card">
+
+        <!-- HEADER -->
+        <div class="rj-header">
+
+            <!-- RJ LOGO -->
+            <img src="{% static 'img/rj-logo.png' %}"
+                 class="rj-logo"
+                 alt="RJ Logo">
+
+            <div>
+                <h2 class="mb-1">Terms of Use</h2>
+                <div class="meta">Last Updated: {% now "F j, Y" %}</div>
+            </div>
+
+        </div>
+
+        <!-- BODY -->
+        <div class="rj-body">
+
+            <h1 class="mb-4">Terms of Use</h1>
+
+            <p>
+                Welcome to Rescue Jah Venture. By accessing or using our platform,
+                you agree to comply with these Terms of Use.
+            </p>
+
+            <h4>1. User Responsibilities</h4>
+            <p>
+                Users must provide accurate information and use the platform
+                responsibly and lawfully.
+            </p>
+
+            <h4>2. Savings & Loans</h4>
+            <p>
+                All savings and soft loan services are subject to eligibility,
+                verification, and platform approval policies.
+            </p>
+
+            <h4>3. Account Security</h4>
+            <p>
+                Users are responsible for maintaining the confidentiality
+                of their login credentials and account activities.
+            </p>
+
+            <h4>4. Changes To Terms</h4>
+            <p>
+                Rescue Jah Venture may update these terms at any time
+                without prior notice.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

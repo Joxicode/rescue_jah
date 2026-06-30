@@ -1,0 +1,140 @@
+{% extends "savings/base.html" %}
+{% load static %}
+
+{% block title %}Privacy Policy | Rescue Jah Venture{% endblock %}
+
+{% block content %}
+
+<style>
+:root{
+    --rj-green:#16a34a;
+    --rj-dark:#0f766e;
+    --rj-light:#f4fbf7;
+}
+
+body{
+    background: var(--rj-light);
+}
+
+/* WRAPPER */
+.policy-wrapper{
+    max-width:900px;
+    margin:auto;
+}
+
+/* CARD */
+.rj-card{
+    border: none;
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    background:white;
+}
+
+/* HEADER */
+.rj-header{
+    background: linear-gradient(135deg, var(--rj-green), var(--rj-dark));
+    color: white;
+    padding: 25px;
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+/* LOGO */
+.rj-logo{
+    width:55px;
+    height:55px;
+    border-radius:12px;
+    background:white;
+    padding:6px;
+}
+
+/* BODY */
+.rj-body{
+    padding: 35px;
+}
+
+h1{
+    color: var(--rj-green);
+    font-weight:800;
+}
+
+h4{
+    color: var(--rj-dark);
+    font-weight:700;
+    margin-top:25px;
+}
+
+p{
+    color:#4b5563;
+    line-height:1.7;
+}
+
+/* DATE */
+.meta{
+    font-size:13px;
+    color:#e5e7eb;
+}
+
+</style>
+
+<div class="container py-5 policy-wrapper">
+
+    <div class="rj-card">
+
+        <!-- HEADER -->
+        <div class="rj-header">
+
+            <!-- LOGO -->
+            <img src="{% static 'img/rj-logo.png' %}"
+                 class="rj-logo"
+                 alt="RJ Logo">
+
+            <div>
+                <h2 class="mb-1">Privacy Policy</h2>
+                <div class="meta">Last Updated: {% now "F j, Y" %}</div>
+            </div>
+
+        </div>
+
+        <!-- BODY -->
+        <div class="rj-body">
+
+            <h1 class="mb-4">Privacy Policy</h1>
+
+            <p>
+                Rescue Jah Venture values your privacy and is committed
+                to protecting your personal information.
+            </p>
+
+            <h4>Information Collection</h4>
+            <p>
+                We may collect user details including names, email addresses,
+                phone numbers, and transaction information.
+            </p>
+
+            <h4>Data Protection</h4>
+            <p>
+                Your information is securely stored and protected against
+                unauthorized access.
+            </p>
+
+            <h4>Third-Party Sharing</h4>
+            <p>
+                Rescue Jah Venture does not sell personal user data
+                to third parties.
+            </p>
+
+            <h4>User Rights</h4>
+            <p>
+                Users may request updates or corrections to their personal data.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

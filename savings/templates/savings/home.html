@@ -1,0 +1,453 @@
+{% extends "savings/base.html" %}
+{% load static %}
+
+{% block title %}Home | Rescue Jah Venture{% endblock %}
+
+{% block content %}
+
+<style>
+
+:root{
+    --primary:#16a34a;
+    --primary-dark:#064e3b;
+    --gold:#facc15;
+    --gold-dark:#eab308;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+.home-page{
+    width:100%;
+    overflow:hidden;
+}
+
+/* HERO BACKGROUND */
+.hero-section{
+    min-height:100vh;
+    position:relative;
+    overflow:hidden;
+    background:
+    radial-gradient(circle at top left, rgba(250,204,21,.15), transparent 35%),
+    radial-gradient(circle at bottom right, rgba(34,197,94,.18), transparent 40%),
+    linear-gradient(135deg,#064e3b 0%,#16a34a 55%,#22c55e 100%);
+}
+
+/* LOGO */
+.logo-bg{
+    position:absolute;
+    inset:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    z-index:1;
+    pointer-events:none;
+}
+
+.logo-bg img{
+    width:min(750px,80vw);
+    opacity:.06;
+    animation:spin 55s linear infinite;
+}
+
+@keyframes spin{
+    from{transform:rotate(0);}
+    to{transform:rotate(360deg);}
+}
+
+/* CAROUSEL */
+.hero-carousel,
+.hero-carousel .carousel-inner,
+.hero-carousel .carousel-item{
+    min-height:100vh;
+}
+
+/* WRAPPER */
+.hero-wrapper{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    min-height:100vh;
+    padding:90px 8% 80px;
+    position:relative;
+    z-index:5;
+    text-align:center;
+}
+
+/* HEADER */
+.cta-header{
+    margin-bottom:45px;
+}
+
+.cta-badge{
+    display:inline-block;
+    background:rgba(250,204,21,.15);
+    color:var(--gold);
+    padding:8px 18px;
+    border-radius:30px;
+    font-size:13px;
+    font-weight:700;
+    margin-bottom:14px;
+}
+
+.hero-title{
+    font-size:clamp(2.8rem,5vw,5.8rem);
+    font-weight:900;
+    color:white;
+    line-height:1.05;
+}
+
+/* ===== PERFECT HEIGHT MATCH SYSTEM ===== */
+.hero-middle{
+    display:flex;
+    align-items:stretch;
+    justify-content:center;
+    gap:60px;
+    width:100%;
+    max-width:1200px;
+}
+
+/* IMAGE SIDE */
+.hero-image{
+    flex:1;
+    min-height:560px;
+    display:flex;
+}
+
+.hero-image img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    border-radius:25px;
+    border:3px solid rgba(250,204,21,.35);
+    box-shadow:0 20px 60px rgba(0,0,0,.35);
+    animation:floatImg 6s ease-in-out infinite;
+}
+
+/* ===== CTA SIDE (FIXED DENSITY — NO EMPTY LOOK) ===== */
+.hero-text{
+    flex:1;
+    min-height:560px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between; /* key fix */
+    color:white;
+    text-align:left;
+}
+
+/* REMOVE ALL GAPS */
+.hero-text *{
+    margin:0;
+}
+
+/* TOP SECTION */
+.hero-text .top{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+}
+
+.hero-text h3{
+    font-size:2.5rem;
+    font-weight:900;
+    line-height:1.15;
+}
+
+.hero-text p{
+    font-size:1.2rem;
+    line-height:2;
+    opacity:.95;
+}
+
+/* MIDDLE INFO GRID (FILLS SPACE PROPERLY) */
+.hero-matrix{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-top:10px;
+}
+
+.hero-matrix div{
+    background:rgba(255,255,255,0.08);
+    padding:12px;
+    border-radius:12px;
+    font-size:0.95rem;
+    line-height:1.4;
+}
+
+/* EXTRA DETAIL BLOCK (IMPORTANT FOR DENSITY) */
+.hero-extra{
+    margin-top:10px;
+    font-size:1rem;
+    line-height:2;
+    opacity:.9;
+}
+
+/* BUTTON */
+.btn-hero{
+    display:inline-block;
+    margin-top:35px;
+    background:var(--gold);
+    color:var(--primary-dark);
+    padding:15px 38px;
+    border-radius:50px;
+    font-weight:900;
+    text-decoration:none;
+    transition:.3s;
+}
+
+.btn-hero:hover{
+    transform:translateY(-3px);
+    background:var(--gold-dark);
+}
+
+/* DOTS */
+.carousel-indicators{
+    position:absolute;
+    bottom:25px;
+    left:50%;
+    transform:translateX(-50%);
+    display:flex;
+    gap:12px;
+    margin:0;
+    z-index:10;
+}
+
+.carousel-indicators button{
+    width:auto;
+    height:auto;
+    background:transparent;
+    border:none;
+    font-size:22px;
+    color:rgba(255,255,255,.35);
+}
+
+.carousel-indicators button::before{
+    content:"•";
+}
+
+.carousel-indicators .active{
+    color:var(--gold);
+    transform:scale(1.6);
+}
+
+/* ANIMATION */
+@keyframes floatImg{
+    0%,100%{transform:translateY(0);}
+    50%{transform:translateY(-18px);}
+}
+
+/* MOBILE */
+@media(max-width:900px){
+
+    .hero-middle{
+        flex-direction:column;
+    }
+
+    .hero-image,
+    .hero-text{
+        min-height:auto;
+    }
+
+    .hero-text{
+        text-align:center;
+        gap:18px;
+    }
+
+    .hero-matrix{
+        grid-template-columns:1fr;
+    }
+
+    .hero-text h3{
+        font-size:1.8rem;
+    }
+
+    .hero-text p{
+        font-size:1.05rem;
+    }
+}
+
+</style>
+
+<div class="home-page">
+
+<section class="hero-section">
+
+    <div class="logo-bg">
+        <img src="{% static 'images/rescue-jah-logo.jpg' %}">
+    </div>
+
+    <div id="heroCarousel" class="carousel slide hero-carousel"
+         data-bs-ride="carousel" data-bs-interval="5000">
+
+        <div class="carousel-inner">
+
+            <!-- SLIDE 1 -->
+            <div class="carousel-item active">
+                <div class="hero-wrapper">
+
+                    <div class="cta-header">
+                        <div class="cta-badge">Smart Finance System</div>
+                        <div class="hero-title">Smart Savings For Everyone</div>
+                    </div>
+
+                    <div class="hero-middle">
+
+                        <div class="hero-image">
+                            <img src="{% static 'images/savings1.jpg' %}">
+                        </div>
+
+                        <div class="hero-text">
+
+                            <div class="top">
+                                <h3>Build Wealth With Confidence</h3>
+                                <p>
+                                    Structured savings system built to give you discipline, control, and consistent financial growth.
+                                </p>
+                            </div>
+
+                            <div class="hero-matrix">
+                                <div>✔ Auto savings tracking system</div>
+                                <div>✔ Financial goal planning</div>
+                                <div>✔ Real-time progress analytics</div>
+                                <div>✔ Secure deposit protection</div>
+                                <div>✔ Smart budgeting tools</div>
+                                <div>✔ Growth milestone tracking</div>
+                            </div>
+
+                            <div class="hero-extra">
+                                Everything is designed to eliminate confusion and help you build financial stability step by step,
+                                with full visibility of your progress and future goals.
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <a href="{% url 'signup' %}" class="btn-hero">Get Started</a>
+
+                </div>
+            </div>
+
+            <!-- SLIDE 2 -->
+            <div class="carousel-item">
+                <div class="hero-wrapper">
+
+                    <div class="cta-header">
+                        <div class="cta-badge">Instant Support</div>
+                        <div class="hero-title">Fast & Reliable Loan Support</div>
+                    </div>
+
+                    <div class="hero-middle">
+
+                        <div class="hero-image">
+                            <img src="{% static 'images/savings2.jpg' %}">
+                        </div>
+
+                        <div class="hero-text">
+
+                            <div class="top">
+                                <h3>Emergency Funding System</h3>
+                                <p>
+                                    Fast structured support when life demands urgent financial action.
+                                </p>
+                            </div>
+
+                            <div class="hero-matrix">
+                                <div>✔ Instant approval process</div>
+                                <div>✔ Secure payout system</div>
+                                <div>✔ Transparent handling</div>
+                                <div>✔ Emergency relief access</div>
+                                <div>✔ 24/7 availability</div>
+                                <div>✔ Member-first support</div>
+                            </div>
+
+                            <div class="hero-extra">
+                                Designed so you never feel stuck during emergencies — support is structured, fast, and reliable.
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <a href="{% url 'signup' %}" class="btn-hero">Get Started</a>
+
+                </div>
+            </div>
+
+            <!-- SLIDE 3 -->
+            <div class="carousel-item">
+                <div class="hero-wrapper">
+
+                    <div class="cta-header">
+                        <div class="cta-badge">Long Term Growth</div>
+                        <div class="hero-title">Grow Your Financial Future</div>
+                    </div>
+
+                    <div class="hero-middle">
+
+                        <div class="hero-image">
+                            <img src="{% static 'images/savings3.jpg' %}">
+                        </div>
+
+                        <div class="hero-text">
+
+                            <div class="top">
+                                <h3>Secure Financial Stability</h3>
+                                <p>
+                                    Build lasting wealth through structured discipline and planning.
+                                </p>
+                            </div>
+
+                            <div class="hero-matrix">
+                                <div>✔ Long-term roadmap</div>
+                                <div>✔ Savings discipline tools</div>
+                                <div>✔ Financial growth tracking</div>
+                                <div>✔ Investment readiness</div>
+                                <div>✔ Stability planning system</div>
+                                <div>✔ Goal-focused structure</div>
+                            </div>
+
+                            <div class="hero-extra">
+                                A complete system built to remove financial instability and replace it with structured long-term growth.
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <a href="{% url 'signup' %}" class="btn-hero">Get Started</a>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- DOTS -->
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2"></button>
+        </div>
+
+    </div>
+
+</section>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    new bootstrap.Carousel(document.querySelector("#heroCarousel"), {
+        interval: 5000,
+        wrap: true,
+        touch: true
+    });
+});
+</script>
+
+{% endblock %}

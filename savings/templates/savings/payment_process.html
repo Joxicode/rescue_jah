@@ -1,0 +1,42 @@
+{% extends "savings/base.html" %}
+
+{% block content %}
+<div class="container mt-5" style="max-width: 700px;">
+  <h3 class="mb-4">Payment Instructions</h3>
+
+  {% if txn %}
+    <div class="card p-4 mb-4 shadow-sm">
+      <p><strong>Transaction Reference:</strong> {{ txn.reference }}</p>
+      <p><strong>Amount:</strong> ₦{{ txn.amount }}</p>
+      <p><strong>Payment Type:</strong> Saving Plan</p>
+      {% if txn.verified %}
+        <span class="badge bg-success">Payment Verified</span>
+      {% endif %}
+    </div>
+
+    <div class="card p-4 mb-4 shadow-sm">
+      <h5>How to Pay</h5>
+      <p>Please make a transfer to our company account and confirm your payment.</p>
+      <ul>
+        <li><strong>Bank:</strong> First Bank</li>
+        <li><strong>Account Name:</strong> Rescue Jah Venture</li>
+        <li><strong>Account Number:</strong> 1234567890</li>
+      </ul>
+      <p>After completing the transfer, reach out to us to confirm:</p>
+      <ul>
+        <li><a href="https://wa.me/2348000000000" target="_blank" class="btn btn-success mb-2">WhatsApp Us</a></li>
+        <li><a href="tel:+2348000000000" class="btn btn-outline-primary">Call Us</a></li>
+      </ul>
+    </div>
+
+  {% else %}
+    <div class="alert alert-danger">
+      Invalid transaction. Please go back to your dashboard and try again.
+    </div>
+  {% endif %}
+
+  <div class="text-center mt-4">
+    <a href="{% url 'dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+  </div>
+</div>
+{% endblock %}
