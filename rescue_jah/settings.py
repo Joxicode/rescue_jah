@@ -23,8 +23,9 @@ ALLOWED_HOSTS = [
     "127.0.0.1",
     "localhost",
     ".onrender.com",
+    "rescuejah.com",
+    "www.rescuejah.com",
 ]
-
 
 # =====================================================
 # 📦 INSTALLED APPS
@@ -175,14 +176,20 @@ SESSION_COOKIE_SECURE = True   # set True in production (HTTPS)
 CSRF_COOKIE_SECURE = True     # set True in production (HTTPS)
 
 SESSION_COOKIE_HTTPONLY = True
-CSRF_COOKIE_HTTPONLY = True
+CSRF_COOKIE_HTTPONLY = False
+
+CSRF_TRUSTED_ORIGINS = [
+    "https://rescuejah.com",
+    "https://www.rescuejah.com",
+    "https://rescue-jah.onrender.com",
+]
 
 SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"
 
 SESSION_EXPIRE_AT_BROWSER_CLOSE = False
 
-
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 # =====================================================
 # 🔑 DEFAULT PRIMARY KEY
 # =====================================================
