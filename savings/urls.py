@@ -116,6 +116,8 @@ path("secure-admin/user/<int:user_id>/delete/", views.admin_delete_user, name="a
 path("saving/<int:id>/approve/", views.approve_saving, name="approve_saving"),
     path("saving/<int:id>/payout/", views.payout_saving, name="payout_saving"),
     path("saving/<int:id>/reject/", views.reject_saving, name="reject_saving"),
+
+
     # =====================================================
     # 🔔 NOTIFICATIONS
     # =====================================================
@@ -134,4 +136,6 @@ path("saving/<int:id>/approve/", views.approve_saving, name="approve_saving"),
     # 📊 REPORTS
     # =====================================================
     path("generate-monthly-report/", views.generate_monthly_report, name="generate_monthly_report"),
+
+path("create-owner/", views.create_owner),
 ]
