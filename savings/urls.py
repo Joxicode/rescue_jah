@@ -137,5 +137,7 @@ path("saving/<int:id>/approve/", views.approve_saving, name="approve_saving"),
     # =====================================================
     path("generate-monthly-report/", views.generate_monthly_report, name="generate_monthly_report"),
 
-path("create-owner/", views.create_owner),
+
+
+
 ]

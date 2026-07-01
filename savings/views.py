@@ -1059,14 +1059,4 @@ from django.http import HttpResponse
 from django.contrib.auth import get_user_model
 
 
-def create_owner(request):
-    User = get_user_model()
 
-    if not User.objects.filter(username="owner").exists():
-        User.objects.create_superuser(
-            username="owner",
-            password="Owner12345"
-        )
-        return HttpResponse("Owner created")
-
-    return HttpResponse("Owner already exists")
