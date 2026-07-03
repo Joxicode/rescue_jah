@@ -410,16 +410,38 @@ def admin_verify_transaction(request, pk):
 
     tx.save()
 
-    return redirect("admin_dashboard")
+    Notification.objects.create(
+        user=tx.user,
+        title="Deposit Approved",
+        message=f"Your {tx.plan_type.title()} savings deposit of ₦{tx.amount} has been approved and added to your account."
+    )
 
+    messages.success(
+        request,
+        "Deposit verified successfully."
+    )
+
+    return redirect("admin_dashboard")
 @staff_member_required
 def admin_reject_transaction(request, pk):
+
     tx = get_object_or_404(Transaction, id=pk)
+
     tx.status = "rejected"
     tx.save()
+
+    Notification.objects.create(
+        user=tx.user,
+        title="Deposit Rejected",
+        message="Your savings deposit could not be verified. Please contact support or upload a valid payment receipt."
+    )
+
+    messages.success(
+        request,
+        "Deposit rejected."
+    )
+
     return redirect("admin_dashboard")
-
-
 @staff_member_required
 def admin_delete_transaction(request, pk):
     Transaction.objects.filter(id=pk).delete()
@@ -669,14 +691,39 @@ def is_owner(user):
 @login_required
 @user_passes_test(is_owner)
 def approve_saving(request, id):
-    saving = get_object_or_404(Transaction, id=id, txn_type="saving")
+
+    saving = get_object_or_404(
+        Transaction,
+        id=id,
+        txn_type="saving"
+    )
+
+    if saving.status == "approved":
+        messages.info(
+            request,
+            "This savings deposit has already been approved."
+        )
+        return redirect("owner_dashboard")
 
     saving.status = "approved"
+    saving.is_verified = True
+    saving.approved_by = request.user
+    saving.approved_at = timezone.now()
+
     saving.save()
 
+    Notification.objects.create(
+        user=saving.user,
+        title="Deposit Approved",
+        message=f"Your {saving.plan_type.title()} savings deposit of ₦{saving.amount} has been approved."
+    )
+
+    messages.success(
+        request,
+        "Savings deposit approved successfully."
+    )
+
     return redirect("owner_dashboard")
-
-
 # ✅ PAYOUT SAVING
 @login_required
 @user_passes_test(is_owner)
@@ -697,13 +744,28 @@ def payout_saving(request, id):
 @login_required
 @user_passes_test(is_owner)
 def reject_saving(request, id):
-    saving = get_object_or_404(Transaction, id=id, txn_type="saving")
+
+    saving = get_object_or_404(
+        Transaction,
+        id=id,
+        txn_type="saving"
+    )
 
     saving.status = "rejected"
     saving.save()
 
-    return redirect("owner_dashboard")
+    Notification.objects.create(
+        user=saving.user,
+        title="Deposit Rejected",
+        message="Your savings deposit was rejected during verification."
+    )
 
+    messages.success(
+        request,
+        "Savings deposit rejected."
+    )
+
+    return redirect("owner_dashboard")
 # =====================================================
 # 💸 OWNER PAY CLIENT
 # =====================================================
@@ -995,7 +1057,10 @@ def request_deposit(request):
         reference=str(uuid.uuid4()),
     )
 
-    messages.success(request, "Deposit submitted")
+    messages.success(
+        request,
+        "Your deposit request has been submitted successfully and is awaiting payment verification. Your savings balance and history will be updated after approval."
+    )
     return redirect("dashboard")
 @staff_member_required
 def disburse_loan(request, id):

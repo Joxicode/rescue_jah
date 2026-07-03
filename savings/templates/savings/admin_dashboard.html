@@ -211,12 +211,12 @@
         <div>
 
             <h6 class="mb-2 text-light">
-                ADMIN CONTROL PANEL
+                AGENT CONTROL PANEL
             </h6>
 
             <!-- FIXED: clean admin username display -->
             <h2 class="fw-bold mb-1">
-                Welcome Admin, {{ request.user.name|default:request.user.username|default:"Admin" }}
+                Welcome Agent, {{ request.user.name|default:request.user.username|default:"Agent" }}
             </h2>
 
             <p class="mb-0 text-light">
@@ -363,7 +363,7 @@
     </div>
 
     <div class="section-body" id="savings">
-
+<div class="table-responsive">
         <table class="table table-hover">
 
             <thead class="table-light">
@@ -432,7 +432,7 @@
             </tbody>
 
         </table>
-
+</div>
     </div>
 
 </div>
@@ -446,7 +446,7 @@
     </div>
 
     <div class="section-body" id="withdrawals">
-
+<div class="table-responsive">
         <table class="table table-hover">
 
             <thead>
@@ -507,7 +507,7 @@
     </div>
 
 </div>
-
+</div>
 <!-- ================= LOANS ================= -->
 
 <div class="section-card">
@@ -518,7 +518,7 @@
     </div>
 
     <div class="section-body" id="loans">
-
+<div class="table-responsive">
         <table class="table table-hover">
 
            <thead>
@@ -604,7 +604,7 @@
 
 </div>
 
-
+</div>
 
     <!-- ================= USER MODAL ================= -->
 <div id="userModal"
