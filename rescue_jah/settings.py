@@ -4,6 +4,7 @@ Django settings for rescue_jah project.
 
 from pathlib import Path
 import os
+import resend
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -196,20 +197,12 @@ SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 # =====================================================
 # =====================================================
 # 📧 EMAIL (RESEND)
-# =====================================================
-
-EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-
+# =============================================noreply@resend.dHTT
 RESEND_API_KEY = os.getenv("RESEND_API_KEY")
+resend.api_key = RESEND_API_KEY
 
-EMAIL_HOST = "smtp.resend.com"
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
-
-EMAIL_HOST_USER = "resend"
-EMAIL_HOST_PASSWORD = RESEND_API_KEY
-
-DEFAULT_FROM_EMAIL = "Rescue Jah Venture <noreply@resend.dev>"
+DEFAULT_FROM_EMAIL = "Rescue Jah Venture <noreply@rescuejah.com>"
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
 # =====================================================
 # 🔑 DEFAULT PRIMARY KEY
 # =====================================================
