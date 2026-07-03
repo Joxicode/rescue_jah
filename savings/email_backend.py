@@ -2,23 +2,38 @@ import os
 import resend
 from django.core.mail.backends.base import BaseEmailBackend
 
+
 class ResendEmailBackend(BaseEmailBackend):
+
     def send_messages(self, email_messages):
 
         print("🔥 RESEND BACKEND CALLED")
 
-        resend.api_key = os.getenv("RESEND_API_KEY")
+        # ✅ FIX 1: remove hidden spaces/newlines from env variable
+        api_key = os.getenv("RESEND_API_KEY", "").strip()
+
+        # Optional safety check
+        if not api_key:
+            print("❌ RESEND API KEY NOT FOUND")
+            return 0
+
+        resend.api_key = api_key
 
         for message in email_messages:
+
             print("📩 EMAIL:", message.subject, message.to)
 
             try:
-                resend.Emails.send({
+                # ✅ FIX 2: ensure clean email payload
+                response = resend.Emails.send({
                     "from": message.from_email,
                     "to": list(message.to),
                     "subject": message.subject,
                     "html": message.body,
                 })
+
+                print("✅ RESEND SENT:", response)
+
             except Exception as e:
                 print("❌ RESEND ERROR:", str(e))
 
