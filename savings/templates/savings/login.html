@@ -258,20 +258,21 @@ button{
         </p>
 
         <button type="submit">Login</button>
+
+        <div style="text-align:right; margin-top:12px;">
+    <a href="{% url 'password_reset' %}"
+       style="color:#16a34a;font-weight:600;text-decoration:none;">
+        Forgot Password?
+    </a>
+</div>
     </form>
 
     <div class="footer">
         Don't have an account?
         <a href="{% url 'signup' %}">Create one</a>
     </div>
-<button type="submit">Login</button>
 
-<div style="text-align:right; margin-top:12px;">
-    <a href="{% url 'password_reset' %}"
-       style="color:#16a34a;font-weight:600;text-decoration:none;">
-        Forgot Password?
-    </a>
-</div>
+
 </div>
 
 <script>
