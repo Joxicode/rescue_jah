@@ -198,6 +198,9 @@ SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 # =====================================================
 # 📧 EMAIL (RESEND)
 # =============================================noreply@resend.dHTT
+
+EMAIL_BACKEND = "savings.email_backend.ResendEmailBackend"
+
 RESEND_API_KEY = os.getenv("RESEND_API_KEY")
 resend.api_key = RESEND_API_KEY
 
