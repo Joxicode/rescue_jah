@@ -16,7 +16,9 @@ class ResendEmailBackend(BaseEmailBackend):
         if not api_key:
             print("❌ RESEND API KEY NOT FOUND")
             return 0
-
+            print("RESEND_API_KEY =", repr(api_key))
+            print("ENV RESEND =", repr(os.getenv("RESEND_API_KEY")))
+            print("ENV CLOUDINARY =", repr(os.getenv("CLOUDINARY_API_KEY")))
         resend.api_key = api_key
 
         for message in email_messages:
