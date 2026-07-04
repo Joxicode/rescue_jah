@@ -407,7 +407,10 @@ def admin_verify_transaction(request, pk):
     tx.is_verified = True
     tx.approved_by = request.user
     tx.approved_at = timezone.now()
-
+    # Credit the user's wallet
+    user = tx.user
+    user.wallet_balance = (user.wallet_balance or Decimal("0.00")) + tx.amount
+    user.save()
     tx.save()
 
     Notification.objects.create(
@@ -709,6 +712,11 @@ def approve_saving(request, id):
     saving.is_verified = True
     saving.approved_by = request.user
     saving.approved_at = timezone.now()
+
+# Credit wallet
+    user = saving.user
+    user.wallet_balance = (user.wallet_balance or Decimal("0.00")) + saving.amount
+    user.save()
 
     saving.save()
 
