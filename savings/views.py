@@ -1031,18 +1031,26 @@ def withdraw_view(request):
         return redirect("dashboard")
 
     return render(request, "savings/withdraw.html")
+from decimal import Decimal, InvalidOperation
+import uuid
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import redirect
+from django.contrib import messages
+
 
 @login_required
 def request_deposit(request):
     if request.method != "POST":
         return redirect("dashboard")
 
-    amount = safe_decimal(request.POST.get("amount"))
-    plan_type = request.POST.get("plan_type")
+    amount = request.POST.get("amount")
 
-    if amount is None or amount <= 0:
-        messages.error(request, "Invalid amount")
-        return redirect("dashboard")
+    try:
+        amount = Decimal(amount)
+    except (InvalidOperation, TypeError):
+        amount = None
+
+    plan_type = request.POST.get("plan_type")
 
     days = request.POST.get("days")
     weeks = request.POST.get("weeks")
@@ -1054,18 +1062,27 @@ def request_deposit(request):
     weeks = int(weeks) if weeks else None
     months = int(months) if months else None
 
-    Transaction.objects.create(
-        user=request.user,
-        txn_type="saving",
-        amount=amount,
-        plan_type=plan_type,
-        days=days,
-        weeks=weeks,
-        months=months,
-        screenshot=screenshot,
-        status="pending",
-        reference=str(uuid.uuid4()),
-    )
+    if amount is None or amount <= 0:
+        messages.error(request, "Invalid amount")
+        return redirect("dashboard")
+
+    try:
+        Transaction.objects.create(
+            user=request.user,
+            txn_type="saving",
+            amount=amount,
+            plan_type=plan_type,
+            days=days,
+            weeks=weeks,
+            months=months,
+            screenshot=screenshot,
+            status="pending",
+            reference=str(uuid.uuid4()),
+        )
+    except Exception as e:
+        print("DEPOSIT ERROR:", e)
+        messages.error(request, "Deposit failed. Try again.")
+        return redirect("dashboard")
 
     messages.success(request, "Deposit submitted successfully")
     return redirect("dashboard")
