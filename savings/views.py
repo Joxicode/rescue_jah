@@ -1036,7 +1036,7 @@ import uuid
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect
 from django.contrib import messages
-
+from .models import Transaction
 
 @login_required
 def request_deposit(request):
