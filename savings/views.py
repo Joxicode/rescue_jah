@@ -1037,6 +1037,9 @@ def request_deposit(request):
     if request.method != "POST":
         return redirect("dashboard")
 
+    from decimal import Decimal, InvalidOperation
+    import uuid
+
     amount = request.POST.get("amount")
     plan_type = request.POST.get("plan_type")
 
@@ -1044,32 +1047,35 @@ def request_deposit(request):
     weeks = request.POST.get("weeks")
     months = request.POST.get("months")
 
-    screenshot = request.FILES.get("screenshot")  # ✅ FIX HERE
+    screenshot = request.FILES.get("screenshot")
 
     try:
-        amount = Decimal(amount)
-    except:
+        amount = Decimal(str(amount).strip())
+    except (InvalidOperation, TypeError):
         messages.error(request, "Invalid amount")
         return redirect("dashboard")
+
+    days = int(days) if days else None
+    weeks = int(weeks) if weeks else None
+    months = int(months) if months else None
 
     Transaction.objects.create(
         user=request.user,
         txn_type="saving",
         amount=amount,
         plan_type=plan_type,
-        days=days if days else None,
-        weeks=weeks if weeks else None,
-        months=months if months else None,
-        screenshot=screenshot,   # ✅ FIX HERE
+        days=days,
+        weeks=weeks,
+        months=months,
+        screenshot=screenshot,
         status="pending",
         reference=str(uuid.uuid4()),
     )
 
-    messages.success(
-        request,
-        "Your deposit request has been submitted successfully and is awaiting payment verification. Your savings balance and history will be updated after approval."
-    )
+    messages.success(request, "Deposit submitted successfully")
     return redirect("dashboard")
+
+
 @staff_member_required
 def disburse_loan(request, id):
     loan = get_object_or_404(LoanRequest, id=id)
