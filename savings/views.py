@@ -1061,7 +1061,10 @@ def request_deposit(request):
     months = request.POST.get("months")
 
     screenshot = request.FILES.get("screenshot")
-
+    # Optional safety: reject huge uploads early
+    if screenshot and screenshot.size > 10 * 1024 * 1024:
+            messages.error(request, "File too large (max 10MB).")
+            return redirect("dashboard")
     days = int(days) if days else None
     weeks = int(weeks) if weeks else None
     months = int(months) if months else None
