@@ -1037,23 +1037,18 @@ def request_deposit(request):
     if request.method != "POST":
         return redirect("dashboard")
 
-    from decimal import Decimal, InvalidOperation
-    import uuid
-
-    amount = request.POST.get("amount")
+    amount = safe_decimal(request.POST.get("amount"))
     plan_type = request.POST.get("plan_type")
+
+    if amount is None or amount <= 0:
+        messages.error(request, "Invalid amount")
+        return redirect("dashboard")
 
     days = request.POST.get("days")
     weeks = request.POST.get("weeks")
     months = request.POST.get("months")
 
     screenshot = request.FILES.get("screenshot")
-
-    try:
-        amount = Decimal(str(amount).strip())
-    except (InvalidOperation, TypeError):
-        messages.error(request, "Invalid amount")
-        return redirect("dashboard")
 
     days = int(days) if days else None
     weeks = int(weeks) if weeks else None
@@ -1074,7 +1069,6 @@ def request_deposit(request):
 
     messages.success(request, "Deposit submitted successfully")
     return redirect("dashboard")
-
 
 @staff_member_required
 def disburse_loan(request, id):
