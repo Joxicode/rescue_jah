@@ -485,14 +485,9 @@ background:#16a34a;
             View
         </a>
 
-        <!-- Download -->
-        <a
-            href="{{ s.screenshot.url }}"
-            download
-            class="mini-btn green"
-        >
-            Download
-        </a>
+       <a href="{{ s.screenshot.url }}?fl_attachment" class="mini-btn green">
+    Download
+</a>
 
     </div>
 
@@ -562,6 +557,7 @@ background:#16a34a;
 <table>
 <tr>
     <th>User</th>
+    <th>Phone</th>
     <th>Amount</th>
     <th>Status</th>
     <th>Actions</th>
@@ -570,6 +566,9 @@ background:#16a34a;
 {% for w in withdrawals %}
 <tr>
     <td>{{ w.user.username }}</td>
+     <!-- ✅ PHONE NUMBER ADDED -->
+    <td>{{ w.user.phone_number|default:"-" }}</td>
+
     <td>₦{{ w.amount }}</td>
     <td>{{ w.status }}</td>
 
