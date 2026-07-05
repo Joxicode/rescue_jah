@@ -1033,10 +1033,14 @@ def withdraw_view(request):
     return render(request, "savings/withdraw.html")
 from decimal import Decimal, InvalidOperation
 import uuid
+import traceback
+
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect
 from django.contrib import messages
+
 from .models import Transaction
+
 
 @login_required
 def request_deposit(request):
@@ -1063,11 +1067,11 @@ def request_deposit(request):
     months = int(months) if months else None
 
     if amount is None or amount <= 0:
-        messages.error(request, "Invalid amount")
+        messages.error(request, "Invalid amount.")
         return redirect("dashboard")
 
     try:
-        Transaction.objects.create(
+        transaction = Transaction.objects.create(
             user=request.user,
             txn_type="saving",
             amount=amount,
@@ -1079,14 +1083,26 @@ def request_deposit(request):
             status="pending",
             reference=str(uuid.uuid4()),
         )
+
+        print("=" * 80)
+        print("✅ SAVINGS CREATED SUCCESSFULLY")
+        print("Transaction ID:", transaction.id)
+        print("User:", transaction.user.username)
+        print("Amount:", transaction.amount)
+        print("Status:", transaction.status)
+        print("=" * 80)
+
     except Exception as e:
-        print("DEPOSIT ERROR:", e)
-        messages.error(request, "Deposit failed. Try again.")
+        print("=" * 80)
+        print("❌ DEPOSIT ERROR")
+        traceback.print_exc()
+        print("=" * 80)
+
+        messages.error(request, f"Deposit failed: {e}")
         return redirect("dashboard")
 
-    messages.success(request, "Deposit submitted successfully")
+    messages.success(request, "Deposit submitted successfully.")
     return redirect("dashboard")
-
 @staff_member_required
 def disburse_loan(request, id):
     loan = get_object_or_404(LoanRequest, id=id)
@@ -1132,6 +1148,8 @@ def admin_view_user(request, user_id):
 
 from django.shortcuts import redirect, get_object_or_404
 from django.contrib import messages
+from django.http import HttpResponse
+from django.contrib.auth import get_user_model
 
 def withdraw_mark_paid(request, id):
     withdrawal = get_object_or_404(Withdrawal, id=id)
@@ -1145,8 +1163,6 @@ def withdraw_mark_paid(request, id):
 
 
 
-from django.http import HttpResponse
-from django.contrib.auth import get_user_model
 
 
 
