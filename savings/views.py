@@ -1040,20 +1040,12 @@ from django.shortcuts import redirect
 from django.contrib import messages
 
 from .models import Transaction
-
-
 @login_required
 def request_deposit(request):
     if request.method != "POST":
         return redirect("dashboard")
 
     amount = request.POST.get("amount")
-
-    try:
-        amount = Decimal(amount)
-    except (InvalidOperation, TypeError):
-        amount = None
-
     plan_type = request.POST.get("plan_type")
 
     days = request.POST.get("days")
@@ -1061,19 +1053,51 @@ def request_deposit(request):
     months = request.POST.get("months")
 
     screenshot = request.FILES.get("screenshot")
-    # Optional safety: reject huge uploads early
-    if screenshot and screenshot.size > 10 * 1024 * 1024:
-            messages.error(request, "File too large (max 10MB).")
-            return redirect("dashboard")
+
+    # NEW
+    payment_confirmed = request.POST.get("payment_confirmed")
+
+    try:
+        amount = Decimal(amount)
+    except (InvalidOperation, TypeError):
+        messages.error(request, "Invalid amount.")
+        return redirect("dashboard")
+
+    if amount <= 0:
+        messages.error(request, "Amount must be greater than zero.")
+        return redirect("dashboard")
+
+    # ==========================
+    # PAYMENT VALIDATION
+    # ==========================
+
+    if not payment_confirmed:
+        messages.error(
+            request,
+            "Please transfer the money to the account provided and confirm payment before submitting."
+        )
+        return redirect("dashboard")
+
+    if not screenshot:
+        messages.error(
+            request,
+            "Please upload your payment receipt/screenshot."
+        )
+        return redirect("dashboard")
+
+    if screenshot.size > 10 * 1024 * 1024:
+        messages.error(
+            request,
+            "Receipt image is too large. Maximum size is 10MB."
+        )
+        return redirect("dashboard")
+
     days = int(days) if days else None
     weeks = int(weeks) if weeks else None
     months = int(months) if months else None
 
-    if amount is None or amount <= 0:
-        messages.error(request, "Invalid amount.")
-        return redirect("dashboard")
-
     try:
+
         transaction = Transaction.objects.create(
             user=request.user,
             txn_type="saving",
@@ -1087,25 +1111,42 @@ def request_deposit(request):
             reference=str(uuid.uuid4()),
         )
 
-        print("=" * 80)
-        print("✅ SAVINGS CREATED SUCCESSFULLY")
-        print("Transaction ID:", transaction.id)
-        print("User:", transaction.user.username)
-        print("Amount:", transaction.amount)
-        print("Status:", transaction.status)
-        print("=" * 80)
+        # ==========================
+        # SEND ADMIN NOTIFICATION
+        # ==========================
+
+        admins = User.objects.filter(is_staff=True)
+
+        for admin in admins:
+            Notification.objects.create(
+                user=admin,
+                title="💰 New Savings Payment",
+                message=(
+                    f"{request.user.username} submitted a "
+                    f"{plan_type.title()} savings payment of "
+                    f"₦{amount:,.2f}. "
+                    f"Please verify the payment receipt."
+                )
+            )
 
     except Exception as e:
-        print("=" * 80)
-        print("❌ DEPOSIT ERROR")
-        traceback.print_exc()
-        print("=" * 80)
 
-        messages.error(request, f"Deposit failed: {e}")
+        traceback.print_exc()
+
+        messages.error(
+            request,
+            f"Deposit failed: {e}"
+        )
+
         return redirect("dashboard")
 
-    messages.success(request, "Deposit submitted successfully.")
+    messages.success(
+        request,
+        "Payment submitted successfully. Your payment is awaiting verification."
+    )
+
     return redirect("dashboard")
+
 @staff_member_required
 def disburse_loan(request, id):
     loan = get_object_or_404(LoanRequest, id=id)
