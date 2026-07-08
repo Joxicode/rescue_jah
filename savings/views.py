@@ -414,10 +414,16 @@ def admin_verify_transaction(request, pk):
     tx.save()
 
     Notification.objects.create(
-        user=tx.user,
-        title="Deposit Approved",
-        message=f"Your {tx.plan_type.title()} savings deposit of ₦{tx.amount} has been approved and added to your account."
+    user=tx.user,
+    title="✅ Payment Verified",
+    message=(
+        f"Your payment of ₦{tx.amount:,.2f} "
+        f"for your {tx.plan_type.title()} savings plan "
+        f"has been verified successfully.\n\n"
+        f"Your savings plan is now active and your wallet "
+        f"has been updated."
     )
+)
 
     messages.success(
         request,
@@ -686,9 +692,6 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from .models import Transaction
 
 
-def is_owner(user):
-    return user.is_superuser or user.is_staff
-
 
 # ✅ APPROVE SAVING
 @login_required
@@ -721,10 +724,16 @@ def approve_saving(request, id):
     saving.save()
 
     Notification.objects.create(
-        user=saving.user,
-        title="Deposit Approved",
-        message=f"Your {saving.plan_type.title()} savings deposit of ₦{saving.amount} has been approved."
+    user=tx.user,
+    title="✅ Payment Verified",
+    message=(
+        f"Your payment of ₦{tx.amount:,.2f} "
+        f"for your {tx.plan_type.title()} savings plan "
+        f"has been verified successfully.\n\n"
+        f"Your savings plan is now active and your wallet "
+        f"has been updated."
     )
+)
 
     messages.success(
         request,
