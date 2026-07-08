@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
+
 from .models import (
     User,
     LoanRequest,
@@ -21,17 +22,19 @@ class ClientSignupForm(UserCreationForm):
         required=True
     )
 
+
     class Meta:
 
         model = User
 
         fields = (
-            'username',
-            'email',
-            'phone_number',
-            'password1',
-            'password2',
+            "username",
+            "email",
+            "phone_number",
+            "password1",
+            "password2",
         )
+
 
     def save(self, commit=True):
 
@@ -39,10 +42,19 @@ class ClientSignupForm(UserCreationForm):
 
         user.role = "client"
 
+        # CLIENT SETTINGS
+        user.is_staff = False
+        user.is_superuser = False
+        user.is_active = True
+
+
         if commit:
             user.save()
 
         return user
+
+
+
 
 
 # =====================================================
@@ -59,17 +71,19 @@ class AdminSignupForm(UserCreationForm):
         required=True
     )
 
+
     class Meta:
 
         model = User
 
         fields = (
-            'username',
-            'email',
-            'phone_number',
-            'password1',
-            'password2',
+            "username",
+            "email",
+            "phone_number",
+            "password1",
+            "password2",
         )
+
 
     def save(self, commit=True):
 
@@ -77,12 +91,20 @@ class AdminSignupForm(UserCreationForm):
 
         user.role = "admin"
 
-        user.is_staff = True
+
+        # ADMIN MUST WAIT FOR OWNER APPROVAL
+        user.is_staff = False
+        user.is_superuser = False
+        user.is_active = False
+
 
         if commit:
             user.save()
 
         return user
+
+
+
 
 
 # =====================================================
@@ -92,12 +114,18 @@ class AdminSignupForm(UserCreationForm):
 class LoanRequestForm(forms.ModelForm):
 
     class Meta:
+
         model = LoanRequest
+
         fields = [
-            'amount',
-            'reason',
-            'duration'   # ✅ ADD THIS
+            "amount",
+            "reason",
+            "duration",
         ]
+
+
+
+
 
 # =====================================================
 # 💰 SAVINGS PLAN FORM
@@ -110,9 +138,9 @@ class SavingsCardForm(forms.ModelForm):
         model = SavingsCard
 
         fields = [
-            'name',
-            'description',
-            'amount',
-            'frequency',
-            'active',
+            "name",
+            "description",
+            "amount",
+            "frequency",
+            "active",
         ]
