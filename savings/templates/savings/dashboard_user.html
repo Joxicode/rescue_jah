@@ -2060,6 +2060,79 @@ resultsBox.style.display="none";
 
 }
 
+
+let inactivityTimer;
+
+
+// 10 minutes
+const maxInactiveTime = 600000;
+
+
+
+function resetInactivityTimer(){
+
+
+    clearTimeout(inactivityTimer);
+
+
+    inactivityTimer = setTimeout(function(){
+
+
+        alert(
+        "Your session has expired due to inactivity. Please login again."
+        );
+
+
+        window.location.href="/logout/";
+
+
+    }, maxInactiveTime);
+
+
+}
+
+
+
+
+// Detect user activity
+
+document.addEventListener(
+"mousemove",
+resetInactivityTimer
+);
+
+
+document.addEventListener(
+"click",
+resetInactivityTimer
+);
+
+
+document.addEventListener(
+"keypress",
+resetInactivityTimer
+);
+
+
+document.addEventListener(
+"scroll",
+resetInactivityTimer
+);
+
+
+document.addEventListener(
+"touchstart",
+resetInactivityTimer
+);
+
+
+
+// Start timer
+
+resetInactivityTimer();
+
+
+
 </script>
 
 {% endblock %}

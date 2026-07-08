@@ -81,6 +81,8 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'savings.middleware.AutoLogoutMiddleware',
+
 ]
 
 # =====================================================
@@ -231,6 +233,23 @@ EMAIL_BACKEND = "savings.email_backend.ResendEmailBackend"
 RESEND_API_KEY = os.getenv("RESEND_API_KEY", "").strip()
 DEFAULT_FROM_EMAIL = "Rescue Jah Venture <noreply@rescuejah.com>"
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
+
+
+
+# ===============================
+# AUTO LOGOUT SECURITY SETTINGS
+# ===============================
+
+# 10 minutes inactivity
+SESSION_COOKIE_AGE = 600
+
+
+# Refresh timeout on every action
+SESSION_SAVE_EVERY_REQUEST = True
+
+
+# Logout when browser closes
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 # =====================================================
 # 🔑 DEFAULT PRIMARY KEY
 # =====================================================
