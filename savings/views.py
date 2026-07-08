@@ -184,7 +184,22 @@ def admin_signup(request):
 
         if form.is_valid():
 
-            form.save()
+            admin = form.save(
+                commit=False
+            )
+
+
+            # SECURITY: WAIT FOR OWNER APPROVAL
+
+            admin.role = "admin"
+
+            admin.is_staff = False
+
+            admin.is_active = False
+
+
+            admin.save()
+
 
 
             messages.success(
@@ -222,6 +237,7 @@ def login_view(request):
         data=request.POST or None
     )
 
+
     if request.method == "POST":
 
         if form.is_valid():
@@ -229,15 +245,22 @@ def login_view(request):
             user = form.get_user()
 
 
-            # BLOCK UNAPPROVED AGENTS
-            if user.role == "admin" and not user.is_active:
 
-                messages.error(
-                    request,
-                    "Your agent account is waiting for owner approval."
-                )
+            # BLOCK UNAPPROVED ADMIN
 
-                return redirect("login")
+            if user.role == "admin":
+
+                if not user.is_active or not user.is_staff:
+
+                    messages.warning(
+                        request,
+                        "Your admin account is waiting for owner approval."
+                    )
+
+                    return redirect(
+                        "login"
+                    )
+
 
 
             login(
@@ -246,7 +269,9 @@ def login_view(request):
             )
 
 
+
             # OWNER
+
             if user.role == "owner":
 
                 return redirect(
@@ -254,7 +279,9 @@ def login_view(request):
                 )
 
 
-            # ADMIN / AGENT
+
+            # APPROVED ADMIN
+
             elif user.role == "admin":
 
                 return redirect(
@@ -262,12 +289,15 @@ def login_view(request):
                 )
 
 
+
             # CLIENT
+
             elif user.role == "client":
 
                 return redirect(
                     "dashboard"
                 )
+
 
 
     return render(
@@ -277,7 +307,6 @@ def login_view(request):
             "form": form
         }
     )
-                
 
 @login_required
 def logout_view(request):
@@ -1539,37 +1568,6 @@ def payout_saving(request, id):
 # =====================================================
 
 
-@login_required
-@user_passes_test(is_owner)
-def payout_saving(request, id):
-
-
-    saving = get_object_or_404(
-
-        Transaction,
-
-        id=id,
-
-        txn_type="saving"
-
-    )
-
-
-
-    if saving.status == "approved":
-
-        saving.status = "paid"
-
-        saving.save()
-
-
-
-    return redirect(
-        "owner_dashboard"
-    )
-
-
-
 
 
 # =====================================================
@@ -1615,7 +1613,6 @@ def reject_saving(request, id):
     )
 
 
-
 @login_required
 @user_passes_test(is_owner)
 def approve_admin(request, user_id):
@@ -1623,17 +1620,25 @@ def approve_admin(request, user_id):
     admin = get_object_or_404(
         User,
         id=user_id,
-        
+        role="admin"
     )
+
+
     admin.is_staff = True
+
     admin.is_active = True
+
     admin.save()
+
 
 
     Notification.objects.create(
         user=admin,
         title="Admin Account Approved",
-        message="Your admin account has been verified. You can now login."
+        message=(
+            "Your admin account has been verified. "
+            "You can now login."
+        )
     )
 
 
