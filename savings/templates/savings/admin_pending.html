@@ -1,13 +1,290 @@
-<h2>Admin Verification Pending</h2>
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<p>
-Your admin account has been created successfully.
-</p>
+<title>Admin Verification Pending | Rescue Jah Venture</title>
 
-<p>
-The owner must verify your account before you can access the admin dashboard.
-</p>
+<style>
 
-<a href="{% url 'login' %}">
-Return to Login
-</a>
+:root{
+    --rj-green:#16a34a;
+    --rj-dark:#064e3b;
+    --rj-light:#dcfce7;
+    --text:#1f2937;
+    --muted:#64748b;
+    --border:#d1d5db;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+    background:
+        radial-gradient(circle at top left, rgba(255,255,255,.06), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(255,255,255,.06), transparent 30%),
+        linear-gradient(135deg,#022c22,#16a34a);
+    overflow:hidden;
+    position:relative;
+}
+
+.shape{
+    position:absolute;
+    border-radius:50%;
+    background:rgba(255,255,255,.06);
+    animation:float 6s ease-in-out infinite;
+}
+
+.shape1{
+    width:180px;
+    height:180px;
+    top:-50px;
+    left:-50px;
+}
+
+.shape2{
+    width:120px;
+    height:120px;
+    bottom:40px;
+    right:40px;
+    animation-delay:2s;
+}
+
+.shape3{
+    width:70px;
+    height:70px;
+    top:50%;
+    right:10%;
+    animation-delay:4s;
+}
+
+@keyframes float{
+    0%,100%{
+        transform:translateY(0);
+    }
+    50%{
+        transform:translateY(-15px);
+    }
+}
+
+.card{
+    width:100%;
+    max-width:430px;
+    background:rgba(255,255,255,.96);
+    backdrop-filter:blur(14px);
+    border-radius:28px;
+    padding:35px;
+    box-shadow:0 20px 45px rgba(0,0,0,.18);
+    position:relative;
+    z-index:2;
+}
+
+.top-links{
+    display:flex;
+    gap:10px;
+    margin-bottom:18px;
+}
+
+.top-links a{
+    flex:1;
+    text-align:center;
+    padding:10px;
+    border-radius:12px;
+    text-decoration:none;
+    font-weight:700;
+    font-size:13px;
+}
+
+.home-btn{
+    background:#fff;
+    color:var(--rj-green);
+    border:1px solid var(--rj-green);
+}
+
+.home-btn:hover{
+    background:var(--rj-light);
+}
+
+.start-btn{
+    background:linear-gradient(135deg,var(--rj-dark),var(--rj-green));
+    color:#fff;
+}
+
+.logo-wrap{
+    text-align:center;
+    margin-bottom:12px;
+}
+
+.logo-wrap img{
+    width:80px;
+    height:80px;
+    object-fit:cover;
+    border-radius:18px;
+    box-shadow:0 10px 25px rgba(22,163,74,.35);
+}
+
+.success-icon{
+    width:90px;
+    height:90px;
+    margin:20px auto;
+    border-radius:50%;
+    background:var(--rj-light);
+    color:var(--rj-green);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:42px;
+    font-weight:bold;
+}
+
+h2{
+    text-align:center;
+    color:var(--rj-dark);
+    font-size:2rem;
+    font-weight:800;
+    margin-bottom:10px;
+}
+
+.subtitle{
+    text-align:center;
+    color:var(--muted);
+    line-height:1.8;
+    margin-bottom:25px;
+}
+
+.notice{
+    background:#ecfdf5;
+    border-left:5px solid var(--rj-green);
+    border-radius:14px;
+    padding:18px;
+    color:#166534;
+    margin-bottom:25px;
+    line-height:1.8;
+}
+
+.login-btn{
+    display:block;
+    width:100%;
+    padding:15px;
+    text-align:center;
+    text-decoration:none;
+    border-radius:16px;
+    background:linear-gradient(135deg,var(--rj-dark),var(--rj-green));
+    color:#fff;
+    font-size:16px;
+    font-weight:700;
+    transition:.3s;
+}
+
+.login-btn:hover{
+    transform:translateY(-2px);
+}
+
+.footer{
+    text-align:center;
+    margin-top:20px;
+    color:var(--muted);
+    line-height:1.7;
+}
+
+.footer a{
+    color:var(--rj-green);
+    font-weight:700;
+    text-decoration:none;
+}
+
+@media(max-width:480px){
+    .card{
+        padding:28px 20px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="shape shape1"></div>
+<div class="shape shape2"></div>
+<div class="shape shape3"></div>
+
+<div class="card">
+
+    <div class="top-links">
+        <a href="/" class="home-btn">Home</a>
+        <a href="{% url 'signup' %}" class="start-btn">Get Started</a>
+    </div>
+
+    <div class="logo-wrap">
+        <img src="{% static 'images/rescue-jah-logo.jpg' %}" alt="Rescue Jah Venture">
+    </div>
+
+    <div class="success-icon">
+        ✓
+    </div>
+
+    <h2>Verification Pending</h2>
+
+    <div class="subtitle">
+        Your Admin account has been created successfully.
+    </div>
+
+    <div class="notice">
+
+        <strong>Owner Approval Required</strong>
+
+        <br><br>
+
+        Your registration request has been submitted successfully and is currently awaiting review by the Rescue Jah Venture Owner.
+
+        <br><br>
+
+        Before you can access the Admin Dashboard, your account must be manually approved.
+
+        <br><br>
+
+        <strong>Approval Notification</strong>
+
+        <br><br>
+
+        Once your account has been approved, the owner will personally notify you using the phone number you registered through either:
+
+        <ul style="margin-top:12px;margin-left:22px;">
+            <li>WhatsApp Message</li>
+            <li>SMS Text Message</li>
+            <li>Direct Phone Call (if necessary)</li>
+        </ul>
+
+        <br>
+
+        After receiving the approval notification, simply return to the website and log in with your registered username and password to access your Admin Dashboard.
+
+    </div>
+
+    <a href="{% url 'login' %}" class="login-btn">
+        Return to Login
+    </a>
+
+    <div class="footer">
+        Need a Client account?
+        <br>
+        <a href="{% url 'signup' %}">
+            Create Client Account
+        </a>
+    </div>
+
+</div>
+
+</body>
+</html>
