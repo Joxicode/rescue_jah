@@ -1996,3 +1996,67 @@ def admin_view_user(request, user_id):
         }
 
     )
+# =====================================================
+# 💸 ADMIN APPROVE WITHDRAWAL
+# =====================================================
+
+@staff_member_required
+def withdraw_approve(request, id):
+
+    withdrawal = get_object_or_404(
+        WithdrawalRequest,
+        id=id
+    )
+
+    withdrawal.status = "approved"
+    withdrawal.save()
+
+    messages.success(
+        request,
+        "Withdrawal approved successfully."
+    )
+
+    return redirect("admin_dashboard")
+
+
+# =====================================================
+# ❌ ADMIN REJECT WITHDRAWAL
+# =====================================================
+
+@staff_member_required
+def withdraw_reject(request, id):
+
+    withdrawal = get_object_or_404(
+        WithdrawalRequest,
+        id=id
+    )
+
+    withdrawal.status = "rejected"
+    withdrawal.save()
+
+    messages.success(
+        request,
+        "Withdrawal rejected."
+    )
+
+    return redirect("admin_dashboard")
+
+
+# =====================================================
+# 🗑 DELETE WITHDRAWAL
+# =====================================================
+
+@staff_member_required
+def withdraw_delete(request, id):
+
+    WithdrawalRequest.objects.filter(
+        id=id
+    ).delete()
+
+    messages.success(
+        request,
+        "Withdrawal deleted."
+    )
+
+    return redirect("admin_dashboard")
+    
