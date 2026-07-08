@@ -1888,67 +1888,89 @@ autocomplete="off">
 <!-- ================= JS ================= -->
 <script>
 function openSelectedPlan(){
+
     let plan = document.getElementById("planSelect").value;
 
-    bootstrap.Modal.getInstance(document.getElementById('choosePlanModal')).hide();
+    bootstrap.Modal.getInstance(
+        document.getElementById("choosePlanModal")
+    ).hide();
 
     if(plan === "daily"){
-        new bootstrap.Modal(document.getElementById('dailyPlanModal')).show();
-    } else if(plan === "weekly"){
-        new bootstrap.Modal(document.getElementById('weeklyPlanModal')).show();
-    } else if(plan === "monthly"){
-        new bootstrap.Modal(document.getElementById('monthlyPlanModal')).show();
-    } else {
+
+        new bootstrap.Modal(
+            document.getElementById("dailyPlanModal")
+        ).show();
+
+    }else if(plan === "weekly"){
+
+        new bootstrap.Modal(
+            document.getElementById("weeklyPlanModal")
+        ).show();
+
+    }else if(plan === "monthly"){
+
+        new bootstrap.Modal(
+            document.getElementById("monthlyPlanModal")
+        ).show();
+
+    }else{
+
         alert("Select a plan");
+
     }
+
 }
 
+
+// DAILY PLAN
 function calculateDaily(){
 
-    let amount = parseFloat(
-        document.getElementById('dailyAmount').value
-    ) || 0;
+    const commission = 500;
 
-    let commission = amount;
-    let total = amount + commission;
+    document.getElementById("dailyCommission").innerHTML =
+        commission.toFixed(2);
 
-    document.getElementById('dailyCommission').innerHTML =
-        commission.toFixed(2) +
-        " | Total: ₦" +
-        total.toFixed(2);
 }
 
+
+// WEEKLY PLAN
 function calculateWeekly(){
 
     let amount = parseFloat(
-        document.getElementById('weeklyAmount').value
+        document.getElementById("weeklyAmount").value
     ) || 0;
 
     let commission = amount * 0.04;
-    let total = amount + commission;
 
-    document.getElementById('weeklyCommission').innerHTML =
-        commission.toFixed(2) +
-        " | Total: ₦" +
-        total.toFixed(2);
+    document.getElementById("weeklyCommission").innerHTML =
+        commission.toFixed(2);
+
 }
 
+
+// MONTHLY PLAN
 function calculateMonthly(){
 
     let amount = parseFloat(
-        document.getElementById('monthlyAmount').value
+        document.getElementById("monthlyAmount").value
     ) || 0;
 
     let commission = amount * 0.05;
-    let total = amount + commission;
 
-    document.getElementById('monthlyCommission').innerHTML =
-        commission.toFixed(2) +
-        " | Total: ₦" +
-        total.toFixed(2);
+    document.getElementById("monthlyCommission").innerHTML =
+        commission.toFixed(2);
+
 }
 
 
+// Initialize commission when modals open
+document.addEventListener("DOMContentLoaded", function(){
+
+    calculateDaily();
+    calculateWeekly();
+    calculateMonthly();
+
+});
     document.addEventListener("DOMContentLoaded", function () {
 
     {% if reminder_count > 0 %}
