@@ -146,7 +146,17 @@ path("secure-admin/user/<int:user_id>/delete/", views.admin_delete_user, name="a
     path("owner/pay-client/<int:user_id>/", views.owner_pay_client, name="owner_pay_client"),
     path("owner/pay-admin/<int:user_id>/", views.owner_pay_admin, name="owner_pay_admin"),
     path("owner/send-notification/", views.owner_send_notification, name="owner_send_notification"),
+path(
+    "admin-pending/",
+    views.admin_pending,
+    name="admin_pending"
+),
 
+path(
+    "approve-admin/<int:user_id>/",
+    views.approve_admin,
+    name="approve_admin"
+),
 
 path("saving/<int:id>/approve/", views.approve_saving, name="approve_saving"),
     path("saving/<int:id>/payout/", views.payout_saving, name="payout_saving"),
