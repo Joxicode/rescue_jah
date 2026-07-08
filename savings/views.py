@@ -1006,11 +1006,11 @@ def admin_verify_transaction(request, pk):
     user = tx.user
 
 
+    net_amount = tx.amount - commission
+
     user.wallet_balance = (
-
-        user.wallet_balance or Decimal("0.00")
-
-    ) + tx.amount
+    user.wallet_balance or Decimal("0.00")
+    ) + net_amount
 
 
 
@@ -1415,13 +1415,22 @@ def approve_saving(request, id):
 
 
 
-    user.wallet_balance = (
+    if saving.plan_type == "daily":
+    commission = Decimal("500")
+elif saving.plan_type == "weekly":
+    commission = Decimal("1000")
+elif saving.plan_type == "monthly":
+    commission = Decimal("2000")
+else:
+    commission = Decimal("0.00")
 
-        user.wallet_balance
-        or Decimal("0.00")
+saving.commission = commission
 
-    ) + saving.amount
+net_amount = saving.amount - commission
 
+user.wallet_balance = (
+    user.wallet_balance or Decimal("0.00")
+) + net_amount
 
 
     user.save()
