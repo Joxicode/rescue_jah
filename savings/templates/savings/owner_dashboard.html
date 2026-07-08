@@ -357,6 +357,32 @@ background:#16a34a;
 
 </div>
 
+    <!-- PENDING ADMIN VERIFICATION SECTION -->
+<div class="card">
+
+    <h3>Pending Admin Verification</h3>
+
+    {% for admin in pending_admins %}
+
+        <p>
+            {{ admin.username }}
+
+            <a href="{% url 'approve_admin' admin.id %}">
+                Approve
+            </a>
+
+        </p>
+
+    {% empty %}
+
+        <p>No pending admin requests.</p>
+
+    {% endfor %}
+
+</div>
+
+
+
 <!-- NOTIFICATIONS -->
 <div class="notify-box">
     <div class="notify-head">
@@ -412,6 +438,7 @@ background:#16a34a;
 </div>
 </div>
 
+    
 <!-- SAVINGS (FULL DETAILS FIXED) -->
 <div class="section">
 <div class="section-head">
