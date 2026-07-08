@@ -137,7 +137,6 @@ def contact_whatsapp(request):
 # 🔐 AUTHENTICATION SYSTEM
 # =====================================================
 
-
 def client_signup(request):
 
     form = ClientSignupForm(
@@ -150,13 +149,13 @@ def client_signup(request):
 
             user = form.save()
 
-            login(
+            messages.success(
                 request,
-                user
+                "Signup successful. Please login."
             )
 
             return redirect(
-                "dashboard"
+                "login"
             )
 
 
@@ -185,7 +184,7 @@ def admin_signup(request):
             user = form.save(commit=False)
 
             # Admin account requires approval
-            user.is_staff = True
+            user.is_staff = False
             user.is_active = False
 
             user.save()
@@ -232,6 +231,18 @@ def login_view(request):
             user = form.get_user()
 
 
+            if not user.is_active:
+
+                messages.error(
+                    request,
+                    "Account waiting for verification."
+                )
+
+                return redirect(
+                    "login"
+                )
+
+
             login(
                 request,
                 user
@@ -247,27 +258,16 @@ def login_view(request):
 
             elif user.is_staff:
 
-    if not user.is_active:
-
-        logout(request)
-
-        messages.error(
-            request,
-            "Your admin account is waiting for verification."
-        )
-
-        return redirect(
-            "login"
-        )
-
-    return redirect(
-        "admin_dashboard"
-    )
+                return redirect(
+                    "admin_dashboard"
+                )
 
 
-            return redirect(
-                "dashboard"
-            )
+            else:
+
+                return redirect(
+                    "dashboard"
+                )
 
 
     return render(
@@ -277,7 +277,6 @@ def login_view(request):
             "form": form
         }
     )
-
 
 
 
@@ -1595,9 +1594,9 @@ def approve_admin(request, user_id):
     admin = get_object_or_404(
         User,
         id=user_id,
-        is_staff=True
+        
     )
-
+    admin.is_staff = True
     admin.is_active = True
     admin.save()
 
