@@ -137,7 +137,7 @@ def contact_whatsapp(request):
 # 🔐 AUTHENTICATION SYSTEM
 # =====================================================
 
-def client_signup(request):
+
 def client_signup(request):
 
     form = ClientSignupForm(
