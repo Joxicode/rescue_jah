@@ -171,28 +171,33 @@ def client_signup(request):
 
 
 
+
 def admin_signup(request):
 
     form = AdminSignupForm(
         request.POST or None
     )
 
-
     if request.method == "POST":
 
         if form.is_valid():
 
-            user = form.save()
+            user = form.save(commit=False)
 
-            login(
+            # Admin account requires approval
+            user.is_staff = True
+            user.is_active = False
+
+            user.save()
+
+            messages.success(
                 request,
-                user
+                "Admin registration submitted. Wait for owner verification before login."
             )
 
             return redirect(
-                "admin_dashboard"
+                "admin_pending"
             )
-
 
     return render(
         request,
@@ -200,8 +205,14 @@ def admin_signup(request):
         {
             "form": form
         }
-    )
+) 
 
+def admin_pending(request):
+
+    return render(
+        request,
+        "savings/admin_pending.html"
+    )
 
 
 
@@ -236,9 +247,22 @@ def login_view(request):
 
             elif user.is_staff:
 
-                return redirect(
-                    "admin_dashboard"
-                )
+    if not user.is_active:
+
+        logout(request)
+
+        messages.error(
+            request,
+            "Your admin account is waiting for verification."
+        )
+
+        return redirect(
+            "login"
+        )
+
+    return redirect(
+        "admin_dashboard"
+    )
 
 
             return redirect(
@@ -1249,6 +1273,10 @@ def owner_dashboard(request):
         is_staff=True
     ).count()
 
+    pending_admins = User.objects.filter(
+    is_staff=True,
+    is_active=False
+    )
 
 
 
@@ -1345,6 +1373,7 @@ def owner_dashboard(request):
 
             "total_admins": total_admins,
 
+            "pending_admins": pending_admins,
 
             "total_savings": total_savings,
 
@@ -1559,7 +1588,36 @@ def reject_saving(request, id):
 
 
 
+@login_required
+@user_passes_test(is_owner)
+def approve_admin(request, user_id):
 
+    admin = get_object_or_404(
+        User,
+        id=user_id,
+        is_staff=True
+    )
+
+    admin.is_active = True
+    admin.save()
+
+
+    Notification.objects.create(
+        user=admin,
+        title="Admin Account Approved",
+        message="Your admin account has been verified. You can now login."
+    )
+
+
+    messages.success(
+        request,
+        "Admin verified successfully."
+    )
+
+
+    return redirect(
+        "owner_dashboard"
+    )
 
 # =====================================================
 # OWNER CREDIT CLIENT
