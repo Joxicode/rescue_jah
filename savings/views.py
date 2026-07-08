@@ -205,11 +205,10 @@ def admin_signup(request):
             # SECURITY: WAIT FOR OWNER APPROVAL
 
             admin.role = "admin"
-
             admin.is_staff = False
-
+            admin.is_superuser = False
             admin.is_active = False
-
+            admin.is_verified = False
 
             admin.save()
 
