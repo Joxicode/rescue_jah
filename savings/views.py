@@ -2094,3 +2094,83 @@ def withdraw_mark_paid(request, id):
 
     return redirect("owner_dashboard")
     
+# =====================================================
+# 🏦 ADMIN APPROVE LOAN
+# =====================================================
+
+@staff_member_required
+def approve_loan(request, id):
+
+    loan = get_object_or_404(
+        LoanRequest,
+        id=id
+    )
+
+    loan.status = "approved"
+    loan.save()
+
+    Notification.objects.create(
+        user=loan.user,
+        title="✅ Loan Approved",
+        message=(
+            f"Your loan request of "
+            f"₦{loan.amount:,.2f} "
+            "has been approved."
+        )
+    )
+
+    messages.success(
+        request,
+        "Loan approved successfully."
+    )
+
+    return redirect("admin_dashboard")
+
+
+# =====================================================
+# ❌ ADMIN REJECT LOAN
+# =====================================================
+
+@staff_member_required
+def reject_loan(request, id):
+
+    loan = get_object_or_404(
+        LoanRequest,
+        id=id
+    )
+
+    loan.status = "rejected"
+    loan.save()
+
+    Notification.objects.create(
+        user=loan.user,
+        title="❌ Loan Rejected",
+        message="Your loan request has been rejected."
+    )
+
+    messages.success(
+        request,
+        "Loan rejected."
+    )
+
+    return redirect("admin_dashboard")
+
+
+# =====================================================
+# 🗑 DELETE LOAN
+# =====================================================
+
+@staff_member_required
+def delete_loan(request, id):
+
+    LoanRequest.objects.filter(
+        id=id
+    ).delete()
+
+    messages.success(
+        request,
+        "Loan deleted."
+    )
+
+    return redirect("admin_dashboard")
+    
