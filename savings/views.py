@@ -222,7 +222,6 @@ def login_view(request):
         data=request.POST or None
     )
 
-
     if request.method == "POST":
 
         if form.is_valid():
@@ -230,17 +229,15 @@ def login_view(request):
             user = form.get_user()
 
 
-            # BLOCK INACTIVE USERS
-            if not user.is_active:
+            # BLOCK UNAPPROVED AGENTS
+            if user.role == "admin" and not user.is_active:
 
                 messages.error(
                     request,
-                    "Your account is waiting for approval."
+                    "Your agent account is waiting for owner approval."
                 )
 
-                return redirect(
-                    "login"
-                )
+                return redirect("login")
 
 
             login(
@@ -250,14 +247,14 @@ def login_view(request):
 
 
             # OWNER
-            if user.is_superuser:
+            if user.role == "owner":
 
                 return redirect(
                     "owner_dashboard"
                 )
 
 
-            # ADMIN
+            # ADMIN / AGENT
             elif user.role == "admin":
 
                 return redirect(
@@ -266,7 +263,7 @@ def login_view(request):
 
 
             # CLIENT
-            else:
+            elif user.role == "client":
 
                 return redirect(
                     "dashboard"
@@ -280,9 +277,6 @@ def login_view(request):
             "form": form
         }
     )
-
-
-
                 
 
 @login_required
@@ -1277,7 +1271,7 @@ def owner_dashboard(request):
     ).count()
 
     pending_admins = User.objects.filter(
-    is_staff=True,
+    role="admin",
     is_active=False
     )
 
