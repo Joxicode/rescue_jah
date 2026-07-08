@@ -384,20 +384,32 @@ def admin_verify_transaction(request, pk):
 
         amount = Decimal(tx.amount)
 
-        # DAILY
-        if tx.plan_type == "daily":
-            commission = amount
+        DAILY_COMMISSION = Decimal("500")
+WEEKLY_COMMISSION = Decimal("1000")
+MONTHLY_COMMISSION = Decimal("2000")
 
-        # WEEKLY
-        elif tx.plan_type == "weekly":
-            commission = amount * Decimal("0.04")
+already_paid = Transaction.objects.filter(
+    user=tx.user,
+    txn_type="saving",
+    plan_type=tx.plan_type,
+    status="approved",
+    commission__gt=0
+).exists()
 
-        # MONTHLY
-        elif tx.plan_type == "monthly":
-            commission = amount * Decimal("0.05")
+if already_paid:
+    commission = Decimal("0.00")
+else:
+    if tx.plan_type == "daily":
+        commission = DAILY_COMMISSION
 
-        else:
-            commission = Decimal("0.00")
+    elif tx.plan_type == "weekly":
+        commission = WEEKLY_COMMISSION
+
+    elif tx.plan_type == "monthly":
+        commission = MONTHLY_COMMISSION
+
+    else:
+        commission = Decimal("0.00")
 
         tx.commission = commission
         tx.balance = amount
@@ -409,7 +421,12 @@ def admin_verify_transaction(request, pk):
     tx.approved_at = timezone.now()
     # Credit the user's wallet
     user = tx.user
-    user.wallet_balance = (user.wallet_balance or Decimal("0.00")) + tx.amount
+    net_amount = tx.amount - commission
+
+if net_amount < 0:
+    net_amount = Decimal("0.00")
+
+    user.wallet_balance += net_amount
     user.save()
     tx.save()
 
