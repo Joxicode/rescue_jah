@@ -140,25 +140,38 @@ def contact_whatsapp(request):
 
 def client_signup(request):
 
-    form = ClientSignupForm(
-        request.POST or None
-    )
-
-
     if request.method == "POST":
+
+        form = ClientSignupForm(request.POST)
 
         if form.is_valid():
 
-            form.save()
+            user = form.save(
+                commit=False
+            )
+
+            user.role = "client"
+
+            user.is_active = True
+
+            user.is_staff = False
+
+            user.save()
+
 
             messages.success(
                 request,
                 "Signup successful. Please login."
             )
 
+
             return redirect(
                 "login"
             )
+
+    else:
+
+        form = ClientSignupForm()
 
 
     return render(
