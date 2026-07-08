@@ -358,26 +358,136 @@ background:#16a34a;
 </div>
 
     <!-- PENDING ADMIN VERIFICATION SECTION -->
-<div class="card">
+<!-- PENDING ADMIN VERIFICATION SECTION -->
 
-    <h3>Pending Admin Verification</h3>
+<div class="section">
 
-    {% for admin in pending_admins %}
+<div class="section-head">
+    <h3>🛡 Pending Admin Verification</h3>
+
+    <button class="toggle-btn" onclick="toggleSection('pending-admins')">
+        Toggle
+    </button>
+</div>
+
+
+<div class="table-wrap active" id="pending-admins">
+
+{% for admin in pending_admins %}
+
+<div class="admin-card">
+
+
+    <div class="admin-header">
+
+        <div class="admin-avatar">
+            👤
+        </div>
+
+
+        <div>
+            <h3>
+                {{ admin.username }}
+            </h3>
+
+            <span class="pending-badge">
+                Awaiting Approval
+            </span>
+
+        </div>
+
+    </div>
+
+
+
+    <div class="admin-details">
+
 
         <p>
+            <strong>Username:</strong>
             {{ admin.username }}
-
-            <a href="{% url 'approve_admin' admin.id %}">
-                Approve
-            </a>
-
         </p>
 
-    {% empty %}
 
-        <p>No pending admin requests.</p>
+        <p>
+            <strong>Email:</strong>
+            {{ admin.email|default:"-" }}
+        </p>
 
-    {% endfor %}
+
+        <p>
+            <strong>Phone:</strong>
+            {{ admin.phone_number|default:"-" }}
+        </p>
+
+
+        <p>
+            <strong>Role:</strong>
+            Admin
+        </p>
+
+
+        <p>
+            <strong>Registered:</strong>
+            {{ admin.date_joined|date:"M d, Y" }}
+        </p>
+
+
+    </div>
+
+
+
+    <div class="admin-actions">
+
+
+        <a href="{% url 'approve_admin' admin.id %}"
+           class="btn green">
+
+            Approve
+
+        </a>
+
+
+        {% if admin.phone_number %}
+
+        <a href="https://wa.me/{{ admin.phone_number }}"
+           target="_blank"
+           class="btn blue">
+
+            WhatsApp
+
+        </a>
+
+
+        <a href="tel:{{ admin.phone_number }}"
+           class="btn yellow">
+
+            Call
+
+        </a>
+
+        {% endif %}
+
+
+    </div>
+
+
+</div>
+
+
+{% empty %}
+
+<div class="empty-box">
+
+No pending admin requests.
+
+</div>
+
+
+{% endfor %}
+
+
+</div>
 
 </div>
 
