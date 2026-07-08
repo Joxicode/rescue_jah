@@ -373,7 +373,6 @@
                     <th>Plan</th>
                     <th>Amount</th>
                     <th>Commission</th>
-                    <th>Total Return</th>
                     <th>Proof</th>
                     <th>Status</th>
                     <th>Actions</th>
@@ -391,7 +390,7 @@
                 <td>{{ s.plan_type|title }}</td>
                 <td>₦{{ s.amount }}</td>
                <td>₦{{ s.commission|floatformat:2 }}</td>
-<td>₦{{ s.total|floatformat:2 }}</td>
+
 <!-- Proof -->
 <td>
     {% if s.screenshot %}
