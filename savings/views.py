@@ -2174,3 +2174,118 @@ def delete_loan(request, id):
 
     return redirect("admin_dashboard")
     
+# =====================================================
+# 💰 REQUEST DEPOSIT
+# =====================================================
+
+@login_required
+def request_deposit(request):
+
+    if request.method != "POST":
+        return redirect("dashboard")
+
+    amount = request.POST.get("amount")
+    plan_type = request.POST.get("plan_type")
+
+    days = request.POST.get("days")
+    weeks = request.POST.get("weeks")
+    months = request.POST.get("months")
+
+    screenshot = request.FILES.get("screenshot")
+
+    payment_confirmed = request.POST.get(
+        "payment_confirmed"
+    )
+
+    try:
+        amount = Decimal(amount)
+
+    except (InvalidOperation, TypeError):
+        messages.error(
+            request,
+            "Invalid amount."
+        )
+        return redirect("dashboard")
+
+
+    if amount <= 0:
+        messages.error(
+            request,
+            "Amount must be greater than zero."
+        )
+        return redirect("dashboard")
+
+
+    # ==========================
+    # PAYMENT CHECK
+    # ==========================
+
+    if not payment_confirmed:
+        messages.error(
+            request,
+            "Please confirm payment before submitting."
+        )
+        return redirect("dashboard")
+
+
+    if not screenshot:
+        messages.error(
+            request,
+            "Please upload payment receipt."
+        )
+        return redirect("dashboard")
+
+
+    if screenshot.size > 10 * 1024 * 1024:
+        messages.error(
+            request,
+            "Receipt cannot exceed 10MB."
+        )
+        return redirect("dashboard")
+
+
+    days = int(days) if days else None
+    weeks = int(weeks) if weeks else None
+    months = int(months) if months else None
+
+
+    transaction = Transaction.objects.create(
+        user=request.user,
+        txn_type="saving",
+        amount=amount,
+        plan_type=plan_type,
+        days=days,
+        weeks=weeks,
+        months=months,
+        screenshot=screenshot,
+        status="pending",
+        reference=str(uuid.uuid4()),
+    )
+
+
+    # Notify admins
+
+    admins = User.objects.filter(
+        is_staff=True
+    )
+
+    for admin in admins:
+        Notification.objects.create(
+            user=admin,
+            title="💰 New Savings Payment",
+            message=(
+                f"{request.user.username} submitted "
+                f"a {plan_type.title()} savings payment "
+                f"of ₦{amount:,.2f}. "
+                "Please verify payment."
+            )
+        )
+
+
+    messages.success(
+        request,
+        "Payment submitted successfully. Waiting for verification."
+    )
+
+    return redirect("dashboard")
+    
