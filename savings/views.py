@@ -138,16 +138,18 @@ def contact_whatsapp(request):
 # =====================================================
 
 def client_signup(request):
+def client_signup(request):
 
     form = ClientSignupForm(
         request.POST or None
     )
 
+
     if request.method == "POST":
 
         if form.is_valid():
 
-            user = form.save()
+            form.save()
 
             messages.success(
                 request,
@@ -177,26 +179,24 @@ def admin_signup(request):
         request.POST or None
     )
 
+
     if request.method == "POST":
 
         if form.is_valid():
 
-            user = form.save(commit=False)
+            form.save()
 
-            # Admin account requires approval
-            user.is_staff = False
-            user.is_active = False
-
-            user.save()
 
             messages.success(
                 request,
                 "Admin registration submitted. Wait for owner verification before login."
             )
 
+
             return redirect(
                 "admin_pending"
             )
+
 
     return render(
         request,
@@ -204,7 +204,7 @@ def admin_signup(request):
         {
             "form": form
         }
-) 
+    )
 
 def admin_pending(request):
 
@@ -212,7 +212,6 @@ def admin_pending(request):
         request,
         "savings/admin_pending.html"
     )
-
 
 
 
@@ -231,11 +230,12 @@ def login_view(request):
             user = form.get_user()
 
 
+            # BLOCK INACTIVE USERS
             if not user.is_active:
 
                 messages.error(
                     request,
-                    "Account waiting for verification."
+                    "Your account is waiting for approval."
                 )
 
                 return redirect(
@@ -249,6 +249,7 @@ def login_view(request):
             )
 
 
+            # OWNER
             if user.is_superuser:
 
                 return redirect(
@@ -256,13 +257,15 @@ def login_view(request):
                 )
 
 
-            elif user.is_staff:
+            # ADMIN
+            elif user.role == "admin":
 
                 return redirect(
                     "admin_dashboard"
                 )
 
 
+            # CLIENT
             else:
 
                 return redirect(
@@ -280,6 +283,7 @@ def login_view(request):
 
 
 
+                
 
 @login_required
 def logout_view(request):
