@@ -870,49 +870,13 @@ autocomplete="off">
 
 
 <span class="support-search-icon">
-🔍
+
 </span>
 
 
 <div id="searchResults" class="search-results"></div>
 
 </div>
-
-
-
-<button class="tool-btn btn btn-warning"
-        data-bs-toggle="modal"
-        data-bs-target="#reminderModal">
-
-⏰ Savings Reminder
-
-{% if reminder_count > 0 %}
-
-<span class="badge bg-danger rounded-pill notification-badge">
-{{ reminder_count }}
-</span>
-
-{% endif %}
-
-</button>
-
-
-<button class="tool-btn btn btn-success"
-        data-bs-toggle="modal"
-        data-bs-target="#notificationModal">
-
-🔔 Notifications
-
-{% if unread_notifications > 0 %}
-
-<span class="badge bg-danger rounded-pill notification-badge">
-{{ unread_notifications }}
-</span>
-
-{% endif %}
-
-</button>
-
 
 </div>
 
