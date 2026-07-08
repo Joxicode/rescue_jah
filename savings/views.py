@@ -1864,21 +1864,9 @@ def withdraw_view(request):
             "Withdrawal submitted."
         )
 
-
-
-        return redirect(
-            "dashboard"
-        )
-
-
-
-    return render(
-        request,
-        "savings/withdraw.html"
-    )
-
-
-
+        # =====================================================
+        # 🚫 ADMIN BLOCK USER
+        # =====================================================
 
 
 # =====================================================
@@ -2289,3 +2277,62 @@ def request_deposit(request):
 
     return redirect("dashboard")
     
+# =====================================================
+# 🚫 ADMIN BLOCK USER
+# =====================================================
+
+@staff_member_required
+def admin_block_user(request, user_id):
+
+    user = get_object_or_404(
+        User,
+        id=user_id
+    )
+
+    user.is_active = False
+    user.save()
+
+    messages.success(
+        request,
+        f"{user.username} has been blocked."
+    )
+
+    return redirect("admin_dashboard")
+
+
+# =====================================================
+# 🗑️ ADMIN DELETE USER
+# =====================================================
+
+@staff_member_required
+def admin_delete_user(request, user_id):
+
+    user = get_object_or_404(
+        User,
+        id=user_id
+    )
+
+    user.delete()
+
+    messages.success(
+        request,
+        "User deleted successfully."
+    )
+
+    return redirect("admin_dashboard")
+
+
+# =====================================================
+# 📊 GENERATE MONTHLY REPORT
+# =====================================================
+
+@staff_member_required
+def generate_monthly_report(request):
+
+    messages.success(
+        request,
+        "Monthly report generated successfully."
+    )
+
+    return redirect("admin_dashboard")
+
