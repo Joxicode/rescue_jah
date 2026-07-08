@@ -208,6 +208,75 @@ input{
     font-weight:700;
     text-decoration:none;
 }
+    /* ROLE CONFIRMATION MODAL */
+
+.modal{
+    display:none;
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,.55);
+    justify-content:center;
+    align-items:center;
+    z-index:9999;
+}
+
+.modal-content{
+    width:90%;
+    max-width:420px;
+    background:#fff;
+    padding:28px;
+    border-radius:20px;
+    text-align:center;
+    animation:popup .25s ease;
+}
+
+@keyframes popup{
+    from{
+        transform:scale(.85);
+        opacity:0;
+    }
+    to{
+        transform:scale(1);
+        opacity:1;
+    }
+}
+
+.modal-content h3{
+    color:var(--rj-dark);
+    margin-bottom:12px;
+}
+
+.modal-content p{
+    color:#555;
+    line-height:1.6;
+    margin-bottom:22px;
+}
+
+.modal-buttons{
+    display:flex;
+    gap:12px;
+}
+
+.modal-buttons button{
+    flex:1;
+    border:none;
+    padding:12px;
+    border-radius:12px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.cancel-btn{
+    background:#e5e7eb;
+}
+
+.continue-btn{
+    background:linear-gradient(135deg,var(--rj-dark),var(--rj-green));
+    color:white;
+    }
 
 </style>
 </head>
@@ -237,9 +306,20 @@ input{
 
     <!-- ADMIN / CLIENT SWITCH RESTORED -->
     <div class="role-switch">
-        <a href="{% url 'client_signup' %}" class="client">Client</a>
-        <a href="{% url 'admin_signup' %}" class="admin">Agent</a>
-    </div>
+
+    <a href="javascript:void(0)"
+       class="client"
+       onclick="confirmRole('client')">
+        Client
+    </a>
+
+    <a href="javascript:void(0)"
+       class="admin"
+       onclick="confirmRole('admin')">
+        Agent
+    </a>
+
+</div>
 
     <!-- FORM -->
     <form method="POST">
@@ -265,14 +345,109 @@ input{
     </div>
 
 </div>
+<!-- ROLE CONFIRMATION MODAL -->
 
-<script>
+<div id="roleModal" class="modal">
+
+    <div class="modal-content">
+
+        <h3 id="modalTitle"></h3>
+
+        <p id="modalText"></p>
+
+        <div class="modal-buttons">
+
+            <button class="cancel-btn"
+                    onclick="closeModal()">
+                Cancel
+            </button>
+
+            <button class="continue-btn"
+                    id="continueBtn">
+                Continue
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+    <script>
 function togglePass(el){
+
     let input = el.previousElementSibling;
-    input.type = input.type === "password" ? "text" : "password";
-    el.textContent = el.textContent === "👁" ? "🙈" : "👁";
+
+    input.type =
+    input.type==="password" ? "text" : "password";
+
+    el.textContent =
+    input.type==="password" ? "👁" : "🙈";
+
+}
+
+let nextURL="";
+
+function confirmRole(role){
+
+    const modal=document.getElementById("roleModal");
+
+    const title=document.getElementById("modalTitle");
+
+    const text=document.getElementById("modalText");
+
+    const btn=document.getElementById("continueBtn");
+
+    if(role==="client"){
+
+        title.innerHTML="Client Registration";
+
+        text.innerHTML=
+        "You selected <b>Client Signup</b>.<br><br>" +
+        "This option is for customers who want to create a savings account with Rescue Jah Venture.<br><br>" +
+        "If you are an authorized agent, click Cancel and choose Agent.";
+
+        nextURL="{% url 'client_signup' %}";
+
+    }else{
+
+        title.innerHTML="Agent Registration";
+
+        text.innerHTML=
+        "You selected <b>Agent Signup</b>.<br><br>" +
+        "This option is strictly for authorized Rescue Jah Venture agents.<br><br>" +
+        "If you only want to open a savings account, click Cancel and choose Client.";
+
+        nextURL="{% url 'admin_signup' %}";
+
+    }
+
+    btn.onclick=function(){
+
+        window.location.href=nextURL;
+
+    };
+
+    modal.style.display="flex";
+
+}
+
+function closeModal(){
+
+    document.getElementById("roleModal").style.display="none";
+
+}
+
+window.onclick=function(e){
+
+    let modal=document.getElementById("roleModal");
+
+    if(e.target===modal){
+
+        closeModal();
+
+    }
+
 }
 </script>
-
 </body>
 </html>
