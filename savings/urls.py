@@ -59,7 +59,11 @@ path("logout/", views.logout_view, name="logout"),
     path("login/", views.login_view, name="login"),
     path("logout/", views.logout_view, name="logout"),
 
-
+path(
+    "search-support/",
+    views.search_support,
+    name="search_support"
+),
     # =====================================================
     # 👤 CLIENT DASHBOARD
     # =====================================================

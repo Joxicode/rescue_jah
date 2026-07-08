@@ -761,6 +761,68 @@ border-radius:20px;
     overflow-y: auto;
 }
 
+/* SMART SUPPORT SEARCH */
+
+.support-search-box{
+    position:relative;
+    flex:1;
+    min-width:280px;
+    max-width:450px;
+}
+
+.support-search-box input{
+    width:100%;
+    border-radius:50px;
+    padding:14px 50px 14px 20px;
+    border:none;
+    background:white;
+    box-shadow:0 8px 20px rgba(0,0,0,0.08);
+    font-weight:600;
+    outline:none;
+}
+
+.support-search-box input:focus{
+    box-shadow:0 0 0 4px rgba(22,163,74,.15);
+}
+
+.support-search-icon{
+    position:absolute;
+    right:18px;
+    top:50%;
+    transform:translateY(-50%);
+    font-size:22px;
+    color:#16a34a;
+}
+
+
+.search-results{
+    position:absolute;
+    top:60px;
+    width:100%;
+    background:white;
+    border-radius:20px;
+    box-shadow:0 15px 35px rgba(0,0,0,.15);
+    z-index:999;
+    display:none;
+    max-height:350px;
+    overflow-y:auto;
+}
+
+.search-item{
+    padding:15px;
+    border-bottom:1px solid #eee;
+    cursor:pointer;
+}
+
+.search-item:hover{
+    background:#f0fdf4;
+}
+
+.search-item strong{
+    color:#064e3b;
+}
+
+
 </style>
 
 <div class="container dashboard-wrapper">
@@ -792,7 +854,67 @@ border-radius:20px;
 </div>
 
     <!-- QUICK TOOLS -->
+<!-- QUICK TOOLS -->
 <div class="quick-tools">
+
+
+<!-- SMART SUPPORT SEARCH -->
+
+<div class="support-search-box">
+
+<input
+type="text"
+id="supportSearch"
+placeholder="🔎 Search admin or agent by name, location, phone..."
+autocomplete="off">
+
+
+<span class="support-search-icon">
+🔍
+</span>
+
+
+<div id="searchResults" class="search-results"></div>
+
+</div>
+
+
+
+<button class="tool-btn btn btn-warning"
+        data-bs-toggle="modal"
+        data-bs-target="#reminderModal">
+
+⏰ Savings Reminder
+
+{% if reminder_count > 0 %}
+
+<span class="badge bg-danger rounded-pill notification-badge">
+{{ reminder_count }}
+</span>
+
+{% endif %}
+
+</button>
+
+
+<button class="tool-btn btn btn-success"
+        data-bs-toggle="modal"
+        data-bs-target="#notificationModal">
+
+🔔 Notifications
+
+{% if unread_notifications > 0 %}
+
+<span class="badge bg-danger rounded-pill notification-badge">
+{{ unread_notifications }}
+</span>
+
+{% endif %}
+
+</button>
+
+
+</div>
 
     <button class="tool-btn btn btn-success"
             data-bs-toggle="modal"
@@ -1881,7 +2003,98 @@ function calculateMonthly(){
     {% endif %}
 
 });
+// SMART SUPPORT SEARCH
 
+const searchBox = document.getElementById("supportSearch");
+const resultsBox = document.getElementById("searchResults");
+
+
+if(searchBox){
+
+searchBox.addEventListener("keyup", function(){
+
+let query=this.value;
+
+
+if(query.length < 2){
+
+resultsBox.style.display="none";
+return;
+
+}
+
+
+fetch(`/search-support/?q=${query}`)
+
+.then(response=>response.json())
+
+.then(data=>{
+
+
+resultsBox.innerHTML="";
+
+
+if(data.length===0){
+
+resultsBox.innerHTML=
+`
+<div class="search-item">
+No admin or agent found
+</div>
+`;
+
+}else{
+
+
+data.forEach(person=>{
+
+
+resultsBox.innerHTML +=
+
+`
+<div class="search-item">
+
+<strong>${person.name}</strong><br>
+
+📍 ${person.location}<br>
+
+📞
+<a href="tel:${person.phone}">
+${person.phone}
+</a>
+
+</div>
+
+`;
+
+
+});
+
+
+}
+
+
+resultsBox.style.display="block";
+
+
+});
+
+
+});
+
+
+document.addEventListener("click",function(e){
+
+if(!e.target.closest(".support-search-box")){
+
+resultsBox.style.display="none";
+
+}
+
+});
+
+
+}
 
 </script>
 
