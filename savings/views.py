@@ -2060,3 +2060,37 @@ def withdraw_delete(request, id):
 
     return redirect("admin_dashboard")
     
+# =====================================================
+# 💸 MARK WITHDRAWAL AS PAID
+# =====================================================
+
+@login_required
+@user_passes_test(is_owner)
+def withdraw_mark_paid(request, id):
+
+    withdrawal = get_object_or_404(
+        WithdrawalRequest,
+        id=id
+    )
+
+    withdrawal.status = "paid"
+    withdrawal.save()
+
+    # Notify client
+    Notification.objects.create(
+        user=withdrawal.user,
+        title="Withdrawal Paid",
+        message=(
+            f"Your withdrawal request of "
+            f"₦{withdrawal.amount:,.2f} "
+            f"has been paid successfully."
+        )
+    )
+
+    messages.success(
+        request,
+        "Withdrawal marked as paid."
+    )
+
+    return redirect("owner_dashboard")
+    
