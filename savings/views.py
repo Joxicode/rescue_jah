@@ -1397,22 +1397,30 @@ def owner_dashboard(request):
 # =====================================================
 
 
+
+
+from decimal import Decimal
+from django.utils import timezone
+from django.contrib.auth.decorators import login_required, user_passes_test
+from django.shortcuts import get_object_or_404, redirect
+from django.contrib import messages
+
+from .models import Transaction, Notification
+
+
+# =====================================================
+# OWNER APPROVE SAVING
+# =====================================================
+
 @login_required
 @user_passes_test(is_owner)
 def approve_saving(request, id):
 
-
     saving = get_object_or_404(
-
         Transaction,
-
         id=id,
-
         txn_type="saving"
-
     )
-
-
 
     if saving.status == "approved":
 
@@ -1425,73 +1433,55 @@ def approve_saving(request, id):
             "owner_dashboard"
         )
 
-
-
     saving.status = "approved"
-
     saving.is_verified = True
-
     saving.approved_by = request.user
-
     saving.approved_at = timezone.now()
-
-
 
     user = saving.user
 
-
-
     if saving.plan_type == "daily":
-    commission = Decimal("500")
-elif saving.plan_type == "weekly":
-    commission = Decimal("1000")
-elif saving.plan_type == "monthly":
-    commission = Decimal("2000")
-else:
-    commission = Decimal("0.00")
+        commission = Decimal("500")
 
-saving.commission = commission
+    elif saving.plan_type == "weekly":
+        commission = Decimal("1000")
 
-net_amount = saving.amount - commission
+    elif saving.plan_type == "monthly":
+        commission = Decimal("2000")
 
-user.wallet_balance = (
-    user.wallet_balance or Decimal("0.00")
-) + net_amount
+    else:
+        commission = Decimal("0.00")
+
+
+    saving.commission = commission
+
+    net_amount = saving.amount - commission
+
+
+    user.wallet_balance = (
+        user.wallet_balance or Decimal("0.00")
+    ) + net_amount
 
 
     user.save()
 
-
     saving.save()
 
 
-
     Notification.objects.create(
-
         user=user,
-
         title="✅ Payment Verified",
-
         message=(
-
             f"Your savings payment of "
-
             f"₦{saving.amount:,.2f} "
-
             f"has been approved."
-
         )
-
     )
 
 
-
     messages.success(
-
         request,
-
         "Savings approved successfully."
-
     )
 
 
@@ -1499,6 +1489,47 @@ user.wallet_balance = (
         "owner_dashboard"
     )
 
+
+
+# =====================================================
+# OWNER PAYOUT SAVING
+# =====================================================
+
+@login_required
+@user_passes_test(is_owner)
+def payout_saving(request, id):
+
+    saving = get_object_or_404(
+        Transaction,
+        id=id,
+        txn_type="saving"
+    )
+
+
+    if saving.status == "approved":
+
+        saving.status = "paid"
+
+        saving.save()
+
+
+        messages.success(
+            request,
+            "Savings payout completed successfully."
+        )
+
+
+    else:
+
+        messages.info(
+            request,
+            "Only approved savings can be paid out."
+        )
+
+
+    return redirect(
+        "owner_dashboard"
+    )
 
 
 
