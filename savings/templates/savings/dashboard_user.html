@@ -931,7 +931,16 @@ body{
     height:28px;
     background-size:11px;
 }
-        
+  .form-select{
+    background-color:#fff !important;
+    color:#111827 !important;
+    opacity:1 !important;
+}
+
+.form-select option{
+    color:#111827 !important;
+    background:#fff !important;
+    }      
 </style>
 
 <div class="container dashboard-wrapper">
@@ -1428,12 +1437,13 @@ autocomplete="off">
 
                     <div class="mb-2">
                         <label>Weeks</label>
-                        <select name="weeks" class="form-select">
-                            <option value="1">1 Week</option>
-                            <option value="2">2 Weeks</option>
-                            <option value="3">3 Weeks</option>
-                            <option value="4">4 Weeks</option>
-                        </select>
+                        <select name="weeks" class="form-select" required>
+    <option value="" selected disabled>Select Weeks</option>
+    <option value="1">1 Week</option>
+    <option value="2">2 Weeks</option>
+    <option value="3">3 Weeks</option>
+    <option value="4">4 Weeks</option>
+</select>
                     </div>
 
                    <div class="mb-2">
@@ -1561,12 +1571,13 @@ autocomplete="off">
 
                     <div class="mb-2">
                         <label>Months</label>
-                        <select name="months" class="form-select">
-                            <option value="1">1 Month</option>
-                            <option value="3">3 Months</option>
-                            <option value="6">6 Months</option>
-                            <option value="12">12 Months</option>
-                        </select>
+                        <select name="months" class="form-select" required>
+    <option value="" selected disabled>Select Months</option>
+    <option value="1">1 Month</option>
+    <option value="3">3 Months</option>
+    <option value="6">6 Months</option>
+    <option value="12">12 Months</option>
+</select>
                     </div>
 
                     <div class="mb-2">
