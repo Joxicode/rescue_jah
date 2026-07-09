@@ -371,6 +371,7 @@
                     <th>User</th>
                     <th>Date</th>
                     <th>Plan</th>
+                    <th>Duration</th>
                     <th>Amount</th>
                     <th>Commission</th>
                     <th>Proof</th>
@@ -386,9 +387,16 @@
 
             <tr>
                 <td>{{ s.user.username }}</td>
-                <td>{{ s.created_at|date:"M d, Y" }}</td>
-                <td>{{ s.plan_type|title }}</td>
-                <td>₦{{ s.amount }}</td>
+
+<td>{{ s.created_at|date:"M d, Y" }}</td>
+
+<td>{{ s.plan_type|title }}</td>
+
+<td>
+    {{ s.duration_display }}
+</td>
+
+<td>₦{{ s.amount }}</td>
                <td>₦{{ s.commission|floatformat:2 }}</td>
 
 <!-- Proof -->
