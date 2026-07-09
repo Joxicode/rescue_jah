@@ -940,7 +940,98 @@ body{
 .form-select option{
     color:#111827 !important;
     background:#fff !important;
-    }      
+    }    
+/* ================= COMPACT SAVINGS PLAN MODALS ================= */
+
+#dailyPlanModal .modal-dialog,
+#weeklyPlanModal .modal-dialog,
+#monthlyPlanModal .modal-dialog{
+    max-width:380px;
+}
+
+#dailyPlanModal .modal-content,
+#weeklyPlanModal .modal-content,
+#monthlyPlanModal .modal-content{
+    max-height:80vh;
+    border-radius:20px;
+}
+
+
+/* Reduce header height */
+#dailyPlanModal .modal-header,
+#weeklyPlanModal .modal-header,
+#monthlyPlanModal .modal-header{
+    padding:8px 14px;
+}
+
+
+/* Reduce form area height */
+#dailyPlanModal .modal-body,
+#weeklyPlanModal .modal-body,
+#monthlyPlanModal .modal-body{
+    padding:12px;
+    max-height:50vh;
+    overflow-y:auto;
+}
+
+
+/* Reduce input height */
+#dailyPlanModal .form-control,
+#weeklyPlanModal .form-control,
+#monthlyPlanModal .form-control,
+#dailyPlanModal .form-select,
+#weeklyPlanModal .form-select,
+#monthlyPlanModal .form-select{
+    padding:8px 12px;
+    border-radius:12px;
+    font-size:14px;
+}
+
+
+/* Reduce spacing between fields */
+#dailyPlanModal .mb-2,
+#weeklyPlanModal .mb-2,
+#monthlyPlanModal .mb-2{
+    margin-bottom:8px !important;
+}
+
+
+/* Make payment alert smaller */
+#dailyPlanModal .alert,
+#weeklyPlanModal .alert,
+#monthlyPlanModal .alert{
+    padding:8px 10px;
+    margin-bottom:10px;
+    font-size:13px;
+}
+
+
+/* Smaller footer */
+#dailyPlanModal .modal-footer,
+#weeklyPlanModal .modal-footer,
+#monthlyPlanModal .modal-footer{
+    padding:10px 12px;
+}
+
+
+/* Smaller checkbox area */
+#dailyPlanModal .form-check,
+#weeklyPlanModal .form-check,
+#monthlyPlanModal .form-check{
+    font-size:12px;
+    margin-top:5px !important;
+}
+
+
+/* Button smaller */
+#dailyPlanModal button[type="submit"],
+#weeklyPlanModal button[type="submit"],
+#monthlyPlanModal button[type="submit"]{
+    padding:10px;
+    border-radius:14px;
+    font-size:14px;
+}
+    
 </style>
 
 <div class="container dashboard-wrapper">
