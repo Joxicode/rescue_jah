@@ -617,7 +617,7 @@ body{
 
 .modal-body{
     padding:22px;
-    max-height:68vh;
+    max-height:60vh;
     overflow-y:auto;
 }
 
@@ -855,6 +855,61 @@ body{
     }
 }
 
+/* ===== SAVINGS MODAL SIZE FIX ===== */
+
+#dailyPlanModal .modal-dialog,
+#weeklyPlanModal .modal-dialog,
+#monthlyPlanModal .modal-dialog{
+    max-width:450px;
+}
+
+#dailyPlanModal .modal-content,
+#weeklyPlanModal .modal-content,
+#monthlyPlanModal .modal-content{
+    max-height:90vh;
+    display:flex;
+    flex-direction:column;
+}
+
+#dailyPlanModal .modal-body,
+#weeklyPlanModal .modal-body,
+#monthlyPlanModal .modal-body{
+    flex:1;
+    overflow-y:auto;
+    max-height:60vh;
+}
+
+#dailyPlanModal .modal-footer,
+#weeklyPlanModal .modal-footer,
+#monthlyPlanModal .modal-footer{
+    position:sticky;
+    bottom:0;
+    background:#fff;
+    z-index:10;
+}
+
+@media (max-width:768px){
+
+    #dailyPlanModal .modal-dialog,
+    #weeklyPlanModal .modal-dialog,
+    #monthlyPlanModal .modal-dialog{
+        width:95%;
+        margin:auto;
+    }
+
+    #dailyPlanModal .modal-content,
+    #weeklyPlanModal .modal-content,
+    #monthlyPlanModal .modal-content{
+        max-height:95vh;
+    }
+
+    #dailyPlanModal .modal-body,
+    #weeklyPlanModal .modal-body,
+    #monthlyPlanModal .modal-body{
+        max-height:58vh;
+        padding:16px;
+    }
+}
 
         
 </style>
