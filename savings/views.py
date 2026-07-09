@@ -828,205 +828,161 @@ def request_loan(request):
 # 🔐 ADMIN DASHBOARD
 # =====================================================
 
-
 @staff_member_required
 def admin_dashboard(request):
 
-
     users = User.objects.filter(
-
         is_staff=False,
-
         is_superuser=False
-
     )
-
-
 
     transactions = Transaction.objects.all().order_by(
         "-created_at"
     )
 
-
     savings = transactions.filter(
         txn_type="saving"
     )
-
-
 
     loans = LoanRequest.objects.all().order_by(
         "-created_at"
     )
 
-
     withdrawals = WithdrawalRequest.objects.all().order_by(
         "-created_at"
     )
 
-
-
     total_users = users.count()
 
 
-
     total_savings = (
-
         Transaction.objects.filter(
-
             txn_type="saving",
-
             status="approved"
-
         )
         .aggregate(
             total=Sum("amount")
-        )
-        ["total"]
-
+        )["total"]
         or Decimal("0.00")
-
     )
-
 
 
     total_commission = (
-
         Transaction.objects.filter(
-
             status="approved"
-
         )
         .aggregate(
             total=Sum("commission")
-        )
-        ["total"]
-
+        )["total"]
         or Decimal("0.00")
-
     )
 
 
-
     total_withdrawals = (
-
         WithdrawalRequest.objects.filter(
-
             status__in=[
                 "approved",
                 "paid"
             ]
-
         )
         .aggregate(
             total=Sum("amount")
-        )
-        ["total"]
-
+        )["total"]
         or Decimal("0.00")
-
     )
-
 
 
     total_loans = (
-
         LoanRequest.objects.filter(
-
             status="approved"
-
         )
         .aggregate(
             total=Sum("amount")
-        )
-        ["total"]
-
+        )["total"]
         or Decimal("0.00")
-
     )
-      for s in transactions:
+
+
+    # Add saving duration display
+    for s in transactions:
 
         if s.txn_type == "saving":
 
-            days = (timezone.now().date() - s.created_at.date()).days
+            days = (
+                timezone.now().date()
+                - s.created_at.date()
+            ).days
+
 
             if s.plan_type == "daily":
+
                 s.duration_display = f"Day {days + 1}"
 
+
             elif s.plan_type == "weekly":
+
                 weeks = (days // 7) + 1
                 s.duration_display = f"Week {weeks}"
 
+
             elif s.plan_type == "monthly":
+
                 months = (days // 30) + 1
                 s.duration_display = f"Month {months}"
 
+
             else:
+
                 s.duration_display = "-"
 
+
     return render(
-
         request,
-
         "savings/admin_dashboard.html",
-
         {
-
-
             "users": users,
-
 
             "transactions": transactions,
 
-
             "savings": savings,
-
 
             "loans": loans,
 
-
             "withdrawals": withdrawals,
-
 
             "total_users": total_users,
 
-
             "total_savings": total_savings,
-
 
             "total_commission": total_commission,
 
-
             "total_withdrawals": total_withdrawals,
-
 
             "total_loans": total_loans,
 
-
             "total_transactions": transactions.count(),
 
-
             "approved_transactions":
-                transactions.filter(status="approved").count(),
-
+                transactions.filter(
+                    status="approved"
+                ).count(),
 
             "pending_transactions":
-                transactions.filter(status="pending").count(),
-
+                transactions.filter(
+                    status="pending"
+                ).count(),
 
             "rejected_transactions":
-                transactions.filter(status="rejected").count(),
-
+                transactions.filter(
+                    status="rejected"
+                ).count(),
 
             "total_savings_plans":
-                SavingsCard.objects.filter(active=True).count(),
-
-
+                SavingsCard.objects.filter(
+                    active=True
+                ).count(),
         }
-
     )
-
-
-
 
 
 # =====================================================
