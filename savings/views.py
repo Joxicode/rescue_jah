@@ -943,7 +943,7 @@ def admin_dashboard(request):
         or Decimal("0.00")
 
     )
-for s in transactions:
+  for s in transactions:
 
     if s.txn_type == "saving":
 
