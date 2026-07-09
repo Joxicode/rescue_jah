@@ -943,30 +943,25 @@ def admin_dashboard(request):
         or Decimal("0.00")
 
     )
-  for s in transactions:
+      for s in transactions:
 
-    if s.txn_type == "saving":
+        if s.txn_type == "saving":
 
-        days = (timezone.now().date() - s.created_at.date()).days
+            days = (timezone.now().date() - s.created_at.date()).days
 
+            if s.plan_type == "daily":
+                s.duration_display = f"Day {days + 1}"
 
-        if s.plan_type == "daily":
-            s.duration_display = f"Day {days + 1}"
+            elif s.plan_type == "weekly":
+                weeks = (days // 7) + 1
+                s.duration_display = f"Week {weeks}"
 
+            elif s.plan_type == "monthly":
+                months = (days // 30) + 1
+                s.duration_display = f"Month {months}"
 
-        elif s.plan_type == "weekly":
-            weeks = (days // 7) + 1
-            s.duration_display = f"Week {weeks}"
-
-
-        elif s.plan_type == "monthly":
-            months = (days // 30) + 1
-            s.duration_display = f"Month {months}"
-
-
-        else:
-            s.duration_display = "-"
-
+            else:
+                s.duration_display = "-"
 
     return render(
 
