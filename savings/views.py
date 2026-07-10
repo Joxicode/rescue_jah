@@ -341,44 +341,31 @@ def logout_view(request):
 
 @login_required
 def dashboard(request):
-
     user = request.user
-
 
     transactions = Transaction.objects.filter(
         user=user
-    ).order_by(
-        "-created_at"
-    )
-
+    ).order_by("-created_at")
 
     savings_transactions = transactions.filter(
         txn_type="saving"
     )
 
-
     withdrawal_transactions = WithdrawalRequest.objects.filter(
         user=user
     )
-
 
     loan_transactions = LoanRequest.objects.filter(
         user=user
     )
 
-
     notifications = Notification.objects.filter(
         user=user
-    ).order_by(
-        "-id"
-    )
-
+    ).order_by("-id")
 
     unread_notifications = notifications.filter(
         is_read=False
     ).count()
-
-
 
     total_savings = sum(
         tx.amount
@@ -386,117 +373,90 @@ def dashboard(request):
         if tx.status == "approved"
     )
 
-
-
     total_withdrawals = sum(
         item.amount
         for item in withdrawal_transactions
-        if item.status in [
-            "approved",
-            "paid"
-        ]
+        if item.status in ["approved", "paid"]
     )
-
-
 
     total_loans = (
-        LoanRequest.objects
-        .filter(
+        LoanRequest.objects.filter(
             user=user,
             status="approved"
-        )
-        .aggregate(
+        ).aggregate(
             total=Sum("amount")
-        )
-        ["total"]
+        )["total"]
         or Decimal("0.00")
     )
-
-
 
     total_commission = sum(
         tx.commission or Decimal("0.00")
         for tx in savings_transactions
     )
 
-
-
     wallet_balance = (
         user.wallet_balance
         or Decimal("0.00")
     )
 
-
-
     reminders = []
 
-
-    for tx in savings_transactions.filter(
-        status="approved"
-    ):
-
+    for tx in savings_transactions.filter(status="approved"):
 
         if tx.plan_type == "daily":
-
             reminders.append(
                 f"Daily saving due ₦{tx.amount}"
             )
 
-
         elif tx.plan_type == "weekly":
-
             reminders.append(
                 f"Weekly saving due ₦{tx.amount}"
             )
 
-
         elif tx.plan_type == "monthly":
-
             reminders.append(
                 f"Monthly saving due ₦{tx.amount}"
             )
 
+    # ==========================
+    # Calculate Duration Display
+    # ==========================
+    for tx in savings_transactions:
+        days = (timezone.now().date() - tx.created_at.date()).days
 
+        if tx.plan_type == "daily":
+            tx.duration_display = f"Day {days + 1}"
+
+        elif tx.plan_type == "weekly":
+            weeks = (days // 7) + 1
+            tx.duration_display = f"Week {weeks}"
+
+        elif tx.plan_type == "monthly":
+            months = (days // 30) + 1
+            tx.duration_display = f"Month {months}"
+
+        else:
+            tx.duration_display = "-"
 
     return render(
         request,
         "savings/dashboard_user.html",
         {
-
             "transactions": transactions,
-
             "savings_transactions": savings_transactions,
-
             "withdrawal_transactions": withdrawal_transactions,
-
             "loan_transactions": loan_transactions,
-
-
             "notifications": notifications,
-
             "unread_notifications": unread_notifications,
-
-
             "total_savings": total_savings,
-
             "total_withdrawals": total_withdrawals,
-
             "total_loans": total_loans,
-
             "total_commission": total_commission,
-
-
             "wallet_balance": wallet_balance,
-
-
             "reminders": reminders,
-
             "reminder_count": len(reminders),
-
         }
     )
-
-
 
 
 
