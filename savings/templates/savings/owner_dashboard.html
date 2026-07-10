@@ -563,6 +563,7 @@ No pending admin requests.
     <th>Amount</th>
     <th>Status</th>
     <th>Plan</th>
+    <th>Duration</th>
     <th>Date</th>
     <th>Screenshot</th>
     <th>Actions</th>
@@ -593,6 +594,9 @@ No pending admin requests.
 
 {% endif %}
 
+</td>
+    <td>
+    {{ s.duration_display }}
 </td>
     <td>{{ s.created_at|date:"Y-m-d" }}</td>
 
