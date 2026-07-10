@@ -1129,6 +1129,11 @@ body{
 .section-header button:hover{
     transform:translateY(-2px);
 }
+    .toggle-icon{
+    font-size:18px;
+    color:#16a34a;
+    font-weight:bold;
+    }
 </style>
 
 <div class="container dashboard-wrapper">
@@ -1288,11 +1293,8 @@ autocomplete="off">
 
     <div class="section-body" id="savingsHistory" style="display:none;">
 
-        <div class="history-grid">
+                    <div class="history-grid">
 
-            {% for tx in savings_transactions %}
-
-            <div class="history-item">
 {% for tx in savings_transactions %}
 
 <div class="history-item">
@@ -1320,7 +1322,6 @@ autocomplete="off">
     </div>
 
 
-    <!-- DETAILS INSIDE SAME CARD -->
     <div class="history-content">
 
         <hr>
@@ -1375,21 +1376,18 @@ autocomplete="off">
 
     </div>
 
-
 </div>
 
 
 {% empty %}
 
 <div class="empty-box">
-
     No savings yet
-
 </div>
 
 {% endfor %}
 
-        </div>
+</div>
 
     </div>
 
