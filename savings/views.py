@@ -2178,9 +2178,7 @@ def owner_send_notification(request):
 
     if request.method == "POST":
 
-        text = request.POST.get(
-            "message"
-        )
+        text = request.POST.get("message", "").strip()
 
 
         if text:
