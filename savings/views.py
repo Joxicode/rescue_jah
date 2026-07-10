@@ -341,31 +341,63 @@ def logout_view(request):
 
 @login_required
 def dashboard(request):
+
     user = request.user
+
+
+    # ==========================
+    # USER TRANSACTIONS
+    # ==========================
 
     transactions = Transaction.objects.filter(
         user=user
-    ).order_by("-created_at")
+    ).select_related(
+        "card"
+    ).order_by(
+        "-created_at"
+    )
+
 
     savings_transactions = transactions.filter(
         txn_type="saving"
     )
 
+
     withdrawal_transactions = WithdrawalRequest.objects.filter(
         user=user
+    ).order_by(
+        "-created_at"
     )
+
 
     loan_transactions = LoanRequest.objects.filter(
         user=user
+    ).order_by(
+        "-created_at"
     )
+
+
+    # ==========================
+    # USER NOTIFICATIONS
+    # OWNER ONLY SENDS THESE
+    # ==========================
 
     notifications = Notification.objects.filter(
         user=user
-    ).order_by("-id")
+    ).order_by(
+        "-created_at"
+    )
+
 
     unread_notifications = notifications.filter(
         is_read=False
     ).count()
+
+
+
+    # ==========================
+    # TOTAL SAVINGS
+    # ==========================
 
     total_savings = sum(
         tx.amount
@@ -373,92 +405,218 @@ def dashboard(request):
         if tx.status == "approved"
     )
 
+
+
+    # ==========================
+    # TOTAL WITHDRAWALS
+    # ==========================
+
     total_withdrawals = sum(
         item.amount
         for item in withdrawal_transactions
-        if item.status in ["approved", "paid"]
+        if item.status in [
+            "approved",
+            "paid"
+        ]
     )
+
+
+
+    # ==========================
+    # TOTAL LOANS
+    # ==========================
 
     total_loans = (
         LoanRequest.objects.filter(
             user=user,
             status="approved"
-        ).aggregate(
+        )
+        .aggregate(
             total=Sum("amount")
         )["total"]
         or Decimal("0.00")
     )
+
+
+
+    # ==========================
+    # COMMISSION
+    # ==========================
 
     total_commission = sum(
         tx.commission or Decimal("0.00")
         for tx in savings_transactions
     )
 
+
+
+    # ==========================
+    # WALLET
+    # ==========================
+
     wallet_balance = (
         user.wallet_balance
         or Decimal("0.00")
     )
 
+
+
+    # ==========================
+    # SAVING REMINDERS
+    # ==========================
+
     reminders = []
 
-    for tx in savings_transactions.filter(status="approved"):
 
-        if tx.plan_type == "daily":
+    for tx in savings_transactions.filter(
+        status="approved"
+    ):
+
+        plan = tx.plan_type
+
+
+        if not plan and tx.card:
+
+            plan = tx.card.frequency
+
+
+
+        if plan == "daily":
+
             reminders.append(
                 f"Daily saving due ₦{tx.amount}"
             )
 
-        elif tx.plan_type == "weekly":
+
+        elif plan == "weekly":
+
             reminders.append(
                 f"Weekly saving due ₦{tx.amount}"
             )
 
-        elif tx.plan_type == "monthly":
+
+        elif plan == "monthly":
+
             reminders.append(
                 f"Monthly saving due ₦{tx.amount}"
             )
 
+
+
     # ==========================
-    # Calculate Duration Display
+    # DURATION DISPLAY
     # ==========================
+
     for tx in savings_transactions:
-        days = (timezone.now().date() - tx.created_at.date()).days
 
-        if tx.plan_type == "daily":
-            tx.duration_display = f"Day {days + 1}"
 
-        elif tx.plan_type == "weekly":
-            weeks = (days // 7) + 1
-            tx.duration_display = f"Week {weeks}"
+        days = (
+            timezone.now().date()
+            -
+            tx.created_at.date()
+        ).days
 
-        elif tx.plan_type == "monthly":
-            months = (days // 30) + 1
-            tx.duration_display = f"Month {months}"
+
+        plan = tx.plan_type
+
+
+        if not plan and tx.card:
+
+            plan = tx.card.frequency
+
+
+
+        if plan == "daily":
+
+            tx.duration_display = (
+                f"Day {days + 1}"
+            )
+
+
+        elif plan == "weekly":
+
+            weeks = (
+                days // 7
+            ) + 1
+
+            tx.duration_display = (
+                f"Week {weeks}"
+            )
+
+
+        elif plan == "monthly":
+
+            months = (
+                days // 30
+            ) + 1
+
+            tx.duration_display = (
+                f"Month {months}"
+            )
+
 
         else:
+
             tx.duration_display = "-"
+
+
 
     return render(
         request,
         "savings/dashboard_user.html",
         {
-            "transactions": transactions,
-            "savings_transactions": savings_transactions,
-            "withdrawal_transactions": withdrawal_transactions,
-            "loan_transactions": loan_transactions,
-            "notifications": notifications,
-            "unread_notifications": unread_notifications,
-            "total_savings": total_savings,
-            "total_withdrawals": total_withdrawals,
-            "total_loans": total_loans,
-            "total_commission": total_commission,
-            "wallet_balance": wallet_balance,
-            "reminders": reminders,
-            "reminder_count": len(reminders),
+
+            "transactions":
+                transactions,
+
+            "savings_transactions":
+                savings_transactions,
+
+            "withdrawal_transactions":
+                withdrawal_transactions,
+
+            "loan_transactions":
+                loan_transactions,
+
+
+            # notifications
+
+            "notifications":
+                notifications,
+
+            "unread_notifications":
+                unread_notifications,
+
+
+            # totals
+
+            "total_savings":
+                total_savings,
+
+            "total_withdrawals":
+                total_withdrawals,
+
+            "total_loans":
+                total_loans,
+
+            "total_commission":
+                total_commission,
+
+
+            "wallet_balance":
+                wallet_balance,
+
+
+            # reminders
+
+            "reminders":
+                reminders,
+
+            "reminder_count":
+                len(reminders),
+
         }
     )
-
-
 
 @login_required
 def mark_notifications_read(request):
@@ -791,29 +949,81 @@ def request_loan(request):
 @staff_member_required
 def admin_dashboard(request):
 
+    # ==========================
+    # CLIENT USERS
+    # ==========================
+
     users = User.objects.filter(
         is_staff=False,
         is_superuser=False
-    )
+    ).order_by("-date_joined")
 
-    transactions = Transaction.objects.all().order_by(
+
+    # ==========================
+    # TRANSACTIONS
+    # ==========================
+
+    transactions = Transaction.objects.select_related(
+        "user",
+        "card"
+    ).order_by(
         "-created_at"
     )
+
 
     savings = transactions.filter(
         txn_type="saving"
     )
 
-    loans = LoanRequest.objects.all().order_by(
+
+    # ==========================
+    # LOANS
+    # ==========================
+
+    loans = LoanRequest.objects.select_related(
+        "user"
+    ).order_by(
         "-created_at"
     )
 
-    withdrawals = WithdrawalRequest.objects.all().order_by(
+
+    # ==========================
+    # WITHDRAWALS
+    # ==========================
+
+    withdrawals = WithdrawalRequest.objects.select_related(
+        "user"
+    ).order_by(
         "-created_at"
     )
+
+
+    # ==========================
+    # OWNER NOTIFICATIONS
+    # ==========================
+
+    notifications = Notification.objects.order_by(
+        "-created_at"
+    )
+
+
+    unread_notifications = Notification.objects.filter(
+        is_read=False
+    ).count()
+
+
+
+    # ==========================
+    # TOTAL MEMBERS
+    # ==========================
 
     total_users = users.count()
 
+
+
+    # ==========================
+    # TOTAL SAVINGS
+    # ==========================
 
     total_savings = (
         Transaction.objects.filter(
@@ -827,6 +1037,11 @@ def admin_dashboard(request):
     )
 
 
+
+    # ==========================
+    # TOTAL COMMISSION
+    # ==========================
+
     total_commission = (
         Transaction.objects.filter(
             status="approved"
@@ -837,6 +1052,11 @@ def admin_dashboard(request):
         or Decimal("0.00")
     )
 
+
+
+    # ==========================
+    # TOTAL WITHDRAWALS
+    # ==========================
 
     total_withdrawals = (
         WithdrawalRequest.objects.filter(
@@ -852,6 +1072,11 @@ def admin_dashboard(request):
     )
 
 
+
+    # ==========================
+    # TOTAL LOANS
+    # ==========================
+
     total_loans = (
         LoanRequest.objects.filter(
             status="approved"
@@ -863,32 +1088,86 @@ def admin_dashboard(request):
     )
 
 
-    # Add saving duration display
+
+    # ==========================
+    # PENDING COUNTS
+    # ==========================
+
+    pending_withdrawals = WithdrawalRequest.objects.filter(
+        status="pending"
+    ).count()
+
+
+    pending_loans = LoanRequest.objects.filter(
+        status="pending"
+    ).count()
+
+
+
+    # ==========================
+    # WALLET BALANCE
+    # ==========================
+
+    total_balance = (
+        User.objects.aggregate(
+            total=Sum("wallet_balance")
+        )["total"]
+        or Decimal("0.00")
+    )
+
+
+
+    # ==========================
+    # SAVING DURATION DISPLAY
+    # ==========================
+
     for s in transactions:
 
         if s.txn_type == "saving":
 
             days = (
                 timezone.now().date()
-                - s.created_at.date()
+                -
+                s.created_at.date()
             ).days
 
 
-            if s.plan_type == "daily":
-
-                s.duration_display = f"Day {days + 1}"
+            plan = s.plan_type
 
 
-            elif s.plan_type == "weekly":
+            if not plan and s.card:
 
-                weeks = (days // 7) + 1
-                s.duration_display = f"Week {weeks}"
+                plan = s.card.frequency
 
 
-            elif s.plan_type == "monthly":
 
-                months = (days // 30) + 1
-                s.duration_display = f"Month {months}"
+            if plan == "daily":
+
+                s.duration_display = (
+                    f"Day {days + 1}"
+                )
+
+
+            elif plan == "weekly":
+
+                weeks = (
+                    days // 7
+                ) + 1
+
+                s.duration_display = (
+                    f"Week {weeks}"
+                )
+
+
+            elif plan == "monthly":
+
+                months = (
+                    days // 30
+                ) + 1
+
+                s.duration_display = (
+                    f"Month {months}"
+                )
 
 
             else:
@@ -896,10 +1175,12 @@ def admin_dashboard(request):
                 s.duration_display = "-"
 
 
+
     return render(
         request,
         "savings/admin_dashboard.html",
         {
+
             "users": users,
 
             "transactions": transactions,
@@ -910,41 +1191,76 @@ def admin_dashboard(request):
 
             "withdrawals": withdrawals,
 
-            "total_users": total_users,
 
-            "total_savings": total_savings,
+            # notifications
 
-            "total_commission": total_commission,
+            "notifications": notifications,
 
-            "total_withdrawals": total_withdrawals,
+            "unread_notifications":
+                unread_notifications,
 
-            "total_loans": total_loans,
 
-            "total_transactions": transactions.count(),
+            # totals
+
+            "total_users":
+                total_users,
+
+            "total_savings":
+                total_savings,
+
+            "total_commission":
+                total_commission,
+
+            "total_withdrawals":
+                total_withdrawals,
+
+            "total_loans":
+                total_loans,
+
+
+            # dashboard cards
+
+            "pending_withdrawals":
+                pending_withdrawals,
+
+            "pending_loans":
+                pending_loans,
+
+            "total_balance":
+                total_balance,
+
+
+            # reports
+
+            "total_transactions":
+                transactions.count(),
+
 
             "approved_transactions":
                 transactions.filter(
                     status="approved"
                 ).count(),
 
+
             "pending_transactions":
                 transactions.filter(
                     status="pending"
                 ).count(),
+
 
             "rejected_transactions":
                 transactions.filter(
                     status="rejected"
                 ).count(),
 
+
             "total_savings_plans":
                 SavingsCard.objects.filter(
                     active=True
                 ).count(),
+
         }
     )
-
-
 # =====================================================
 # ✅ ADMIN VERIFY SAVINGS PAYMENT
 # =====================================================
@@ -1185,70 +1501,94 @@ def owner_logout(request):
     )
 
 
-
-
-
-# =====================================================
-# OWNER DASHBOARD
-# =====================================================
-
-
 @login_required
 @user_passes_test(is_owner)
 def owner_dashboard(request):
 
     users = User.objects.all()
 
+
     transactions = Transaction.objects.select_related(
         "user"
-    ).order_by("-id")
+    ).order_by(
+        "-id"
+    )
+
 
     savings = transactions.filter(
         txn_type="saving"
     )
 
+
     loans = LoanRequest.objects.select_related(
         "user"
-    ).order_by("-id")
+    ).order_by(
+        "-id"
+    )
+
 
     withdrawals = WithdrawalRequest.objects.select_related(
         "user"
-    ).order_by("-id")
+    ).order_by(
+        "-id"
+    )
 
-    notifications = Notification.objects.order_by("-id")
+
+    # ==============================
+    # OWNER NOTIFICATIONS
+    # OWNER CAN SEE ALL NOTICES
+    # ==============================
+
+    notifications = Notification.objects.order_by(
+        "-created_at"
+    )
+
+
 
     total_clients = users.filter(
         is_staff=False,
         is_superuser=False
     ).count()
 
+
+
     total_admins = users.filter(
-        is_staff=True
+        role="admin"
     ).count()
+
+
 
     pending_admins = User.objects.filter(
         role="admin",
         is_active=False
     )
 
+
+
     total_savings = (
         Transaction.objects.filter(
             txn_type="saving",
             status="approved"
-        ).aggregate(
+        )
+        .aggregate(
             total=Sum("amount")
         )["total"]
         or Decimal("0.00")
     )
 
+
+
     total_loans = (
         LoanRequest.objects.filter(
             status="approved"
-        ).aggregate(
+        )
+        .aggregate(
             total=Sum("amount")
         )["total"]
         or Decimal("0.00")
     )
+
+
 
     total_withdrawals = (
         WithdrawalRequest.objects.filter(
@@ -1256,67 +1596,127 @@ def owner_dashboard(request):
                 "approved",
                 "paid"
             ]
-        ).aggregate(
+        )
+        .aggregate(
             total=Sum("amount")
         )["total"]
         or Decimal("0.00")
     )
 
+
+
     total_commission = (
         Transaction.objects.filter(
             status="approved"
-        ).aggregate(
+        )
+        .aggregate(
             total=Sum("commission")
         )["total"]
         or Decimal("0.00")
     )
 
-    # Calculate duration for each saving
+
+
+    # ==============================
+    # SAVING DURATION DISPLAY
+    # ==============================
+
     for s in savings:
 
-        if s.txn_type == "saving":
 
-            days = (timezone.now().date() - s.created_at.date()).days
+        days = (
+            timezone.now().date()
+            - s.created_at.date()
+        ).days
 
-            plan = s.plan_type
 
-            if not plan and getattr(s, "card", None):
-                plan = getattr(s.card, "frequency", None)
+        plan = s.plan_type
 
-            if plan == "daily":
-                s.duration_display = f"Day {days + 1}"
 
-            elif plan == "weekly":
-                weeks = (days // 7) + 1
-                s.duration_display = f"Week {weeks}"
+        if not plan and getattr(s, "card", None):
 
-            elif plan == "monthly":
-                months = (days // 30) + 1
-                s.duration_display = f"Month {months}"
+            plan = getattr(
+                s.card,
+                "frequency",
+                None
+            )
 
-            else:
-                s.duration_display = "-"
+
+        if plan == "daily":
+
+            s.duration_display = (
+                f"Day {days + 1}"
+            )
+
+
+        elif plan == "weekly":
+
+            weeks = (days // 7) + 1
+
+            s.duration_display = (
+                f"Week {weeks}"
+            )
+
+
+        elif plan == "monthly":
+
+            months = (days // 30) + 1
+
+            s.duration_display = (
+                f"Month {months}"
+            )
+
+
+        else:
+
+            s.duration_display = "-"
+
+
 
     return render(
+
         request,
+
         "savings/owner_dashboard.html",
+
         {
+
             "users": users,
+
             "transactions": transactions,
+
             "savings": savings,
+
             "loans": loans,
+
             "withdrawals": withdrawals,
+
+
             "notifications": notifications,
+
+
             "total_clients": total_clients,
+
             "total_admins": total_admins,
+
             "pending_admins": pending_admins,
+
+
             "total_savings": total_savings,
+
             "total_loans": total_loans,
+
             "total_withdrawals": total_withdrawals,
+
             "total_commission": total_commission,
-            "total_payout": total_loans + total_withdrawals,
+
+            "total_payout":
+                total_loans + total_withdrawals,
+
         }
+
     )
+
 # =====================================================
 # OWNER APPROVE SAVING
 # =====================================================
@@ -1717,9 +2117,7 @@ def owner_pay_admin(request, user_id):
 @user_passes_test(is_owner)
 def owner_send_notification(request):
 
-
     if request.method == "POST":
-
 
         text = request.POST.get(
             "message"
@@ -1727,6 +2125,15 @@ def owner_send_notification(request):
 
 
         if text:
+
+
+            recipients = User.objects.filter(
+                role__in=[
+                    "admin",
+                    "client"
+                ],
+                is_active=True
+            )
 
 
             Notification.objects.bulk_create(
@@ -1743,12 +2150,11 @@ def owner_send_notification(request):
 
                     )
 
-                    for user in User.objects.all()
+                    for user in recipients
 
                 ]
 
             )
-
 
 
         return redirect(
@@ -1760,10 +2166,6 @@ def owner_send_notification(request):
         request,
         "savings/owner_notify.html"
     )
-
-
-
-
 
 # =====================================================
 # 💸 WITHDRAWAL SYSTEM
