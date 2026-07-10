@@ -1237,175 +1237,126 @@ def owner_logout(request):
 @user_passes_test(is_owner)
 def owner_dashboard(request):
 
-
     users = User.objects.all()
-
 
     transactions = Transaction.objects.select_related(
         "user"
-    ).order_by(
-        "-id"
-    )
-
+    ).order_by("-id")
 
     savings = transactions.filter(
         txn_type="saving"
     )
 
-
     loans = LoanRequest.objects.select_related(
         "user"
-    ).order_by(
-        "-id"
-    )
-
+    ).order_by("-id")
 
     withdrawals = WithdrawalRequest.objects.select_related(
         "user"
-    ).order_by(
-        "-id"
-    )
+    ).order_by("-id")
 
-
-    notifications = Notification.objects.order_by(
-        "-id"
-    )
-
-
+    notifications = Notification.objects.order_by("-id")
 
     total_clients = users.filter(
         is_staff=False,
         is_superuser=False
     ).count()
 
-
-
     total_admins = users.filter(
         is_staff=True
     ).count()
 
     pending_admins = User.objects.filter(
-    role="admin",
-    is_active=False
+        role="admin",
+        is_active=False
     )
 
-
-
     total_savings = (
-
         Transaction.objects.filter(
             txn_type="saving",
             status="approved"
-        )
-        .aggregate(
+        ).aggregate(
             total=Sum("amount")
-        )
-        ["total"]
-
+        )["total"]
         or Decimal("0.00")
-
     )
-
-
 
     total_loans = (
-
         LoanRequest.objects.filter(
             status="approved"
-        )
-        .aggregate(
+        ).aggregate(
             total=Sum("amount")
-        )
-        ["total"]
-
+        )["total"]
         or Decimal("0.00")
-
     )
 
-
-
     total_withdrawals = (
-
         WithdrawalRequest.objects.filter(
             status__in=[
                 "approved",
                 "paid"
             ]
-        )
-        .aggregate(
+        ).aggregate(
             total=Sum("amount")
-        )
-        ["total"]
-
+        )["total"]
         or Decimal("0.00")
-
     )
-
-
 
     total_commission = (
-
         Transaction.objects.filter(
             status="approved"
-        )
-        .aggregate(
+        ).aggregate(
             total=Sum("commission")
-        )
-        ["total"]
-
+        )["total"]
         or Decimal("0.00")
-
     )
 
+    # Calculate duration for each saving
+    for s in savings:
 
+        if s.txn_type == "saving":
+
+            days = (timezone.now().date() - s.created_at.date()).days
+
+            plan = s.plan_type
+
+            if not plan and getattr(s, "card", None):
+                plan = getattr(s.card, "frequency", None)
+
+            if plan == "daily":
+                s.duration_display = f"Day {days + 1}"
+
+            elif plan == "weekly":
+                weeks = (days // 7) + 1
+                s.duration_display = f"Week {weeks}"
+
+            elif plan == "monthly":
+                months = (days // 30) + 1
+                s.duration_display = f"Month {months}"
+
+            else:
+                s.duration_display = "-"
 
     return render(
-
         request,
-
         "savings/owner_dashboard.html",
-
         {
-
             "users": users,
-
             "transactions": transactions,
-
             "savings": savings,
-
             "loans": loans,
-
             "withdrawals": withdrawals,
-
             "notifications": notifications,
-
-
             "total_clients": total_clients,
-
             "total_admins": total_admins,
-
             "pending_admins": pending_admins,
-
             "total_savings": total_savings,
-
             "total_loans": total_loans,
-
             "total_withdrawals": total_withdrawals,
-
             "total_commission": total_commission,
-
-
-            "total_payout":
-                total_loans + total_withdrawals,
-
+            "total_payout": total_loans + total_withdrawals,
         }
-
     )
-
-
-
-
-
 # =====================================================
 # OWNER APPROVE SAVING
 # =====================================================
