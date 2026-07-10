@@ -1500,282 +1500,222 @@ def owner_logout(request):
         "owner_login"
     )
 
-
 @login_required
 @user_passes_test(is_owner)
 def owner_dashboard(request):
 
-    users = User.objects.all()
+    # =====================================
+    # USERS
+    # =====================================
 
-
-    # ==============================
-    # TRANSACTIONS
-    # ==============================
-
-    transactions = Transaction.objects.select_related(
-        "user"
-    ).order_by(
-        "-id"
-    )
-
-
-    savings = transactions.filter(
-        txn_type="saving"
-    )
-
-
-    loans = LoanRequest.objects.select_related(
-        "user"
-    ).order_by(
-        "-id"
-    )
-
-
-    withdrawals = WithdrawalRequest.objects.select_related(
-        "user"
-    ).order_by(
-        "-id"
-    )
-
-
-
-    # ==============================
-    # NOTIFICATIONS
-    # OWNER VIEW
-    # ADMIN ONLY
-    # CLIENT ONLY
-    # ==============================
-
-    notifications = Notification.objects.order_by(
-        "-created_at"
-    )
-
-
-    admin_notifications = Notification.objects.filter(
-        user__role="admin"
-    ).order_by(
-        "-created_at"
-    )
-
-
-    client_notifications = Notification.objects.filter(
-        user__role="client"
-    ).order_by(
-        "-created_at"
-    )
-
-
-
-    # ==============================
-    # COUNTS
-    # ==============================
-
-    total_clients = users.filter(
-        is_staff=False,
-        is_superuser=False
-    ).count()
-
-
-
-    total_admins = users.filter(
-        role="admin"
-    ).count()
-
-
+    users = User.objects.all().order_by("username")
 
     pending_admins = User.objects.filter(
         role="admin",
         is_active=False
     )
 
+    # =====================================
+    # TRANSACTIONS
+    # =====================================
 
+    transactions = (
+        Transaction.objects
+        .select_related("user")
+        .order_by("-created_at")
+    )
 
-    # ==============================
+    savings = transactions.filter(
+        txn_type="saving"
+    )
+
+    loans = (
+        LoanRequest.objects
+        .select_related("user")
+        .order_by("-created_at")
+    )
+
+    withdrawals = (
+        WithdrawalRequest.objects
+        .select_related("user")
+        .order_by("-created_at")
+    )
+
+    # =====================================
+    # NOTIFICATIONS
+    # =====================================
+
+    notifications = Notification.objects.order_by(
+        "-created_at"
+    )
+
+    admin_notifications = notifications.filter(
+        user__role="admin"
+    )
+
+    client_notifications = notifications.filter(
+        user__role="client"
+    )
+
+    # =====================================
+    # TOTAL COUNTS
+    # =====================================
+
+    total_clients = users.filter(
+        role="client"
+    ).count()
+
+    total_admins = users.filter(
+        role="admin"
+    ).count()
+
+    # =====================================
     # TOTAL SAVINGS
-    # ==============================
+    # =====================================
 
     total_savings = (
         Transaction.objects.filter(
             txn_type="saving",
             status="approved"
-        )
-        .aggregate(
+        ).aggregate(
             total=Sum("amount")
         )["total"]
         or Decimal("0.00")
     )
 
-
-
-    # ==============================
+    # =====================================
     # TOTAL LOANS
-    # ==============================
+    # =====================================
 
     total_loans = (
         LoanRequest.objects.filter(
             status="approved"
-        )
-        .aggregate(
+        ).aggregate(
             total=Sum("amount")
         )["total"]
         or Decimal("0.00")
     )
 
-
-
-    # ==============================
+    # =====================================
     # TOTAL WITHDRAWALS
-    # ==============================
+    # =====================================
 
     total_withdrawals = (
         WithdrawalRequest.objects.filter(
-            status__in=[
-                "approved",
-                "paid"
-            ]
-        )
-        .aggregate(
+            status__in=["approved", "paid"]
+        ).aggregate(
             total=Sum("amount")
         )["total"]
         or Decimal("0.00")
     )
 
-
-
-    # ==============================
+    # =====================================
     # TOTAL COMMISSION
-    # ==============================
+    # =====================================
 
     total_commission = (
         Transaction.objects.filter(
             status="approved"
-        )
-        .aggregate(
+        ).aggregate(
             total=Sum("commission")
         )["total"]
         or Decimal("0.00")
     )
 
+    # =====================================
+    # TOTAL PAYOUT
+    # =====================================
 
+    total_payout = (
+        total_loans +
+        total_withdrawals
+    )
 
-    # ==============================
-    # SAVING DURATION DISPLAY
-    # ==============================
+    # =====================================
+    # SAVING DURATION
+    # =====================================
 
-    for s in savings:
+    today = timezone.now().date()
 
+    for saving in savings:
 
         days = (
-            timezone.now().date()
-            - s.created_at.date()
+            today -
+            saving.created_at.date()
         ).days
 
+        plan = saving.plan_type
 
-
-        plan = s.plan_type
-
-
-
-        if not plan and getattr(s, "card", None):
-
+        if (
+            not plan and
+            getattr(saving, "card", None)
+        ):
             plan = getattr(
-                s.card,
+                saving.card,
                 "frequency",
                 None
             )
 
-
-
         if plan == "daily":
 
-            s.duration_display = (
+            saving.duration_display = (
                 f"Day {days + 1}"
             )
 
-
         elif plan == "weekly":
 
-            weeks = (days // 7) + 1
-
-            s.duration_display = (
-                f"Week {weeks}"
+            saving.duration_display = (
+                f"Week {(days // 7) + 1}"
             )
-
 
         elif plan == "monthly":
 
-            months = (days // 30) + 1
-
-            s.duration_display = (
-                f"Month {months}"
+            saving.duration_display = (
+                f"Month {(days // 30) + 1}"
             )
-
 
         else:
 
-            s.duration_display = "-"
+            saving.duration_display = "-"
 
-
-
-    # ==============================
-    # SEND TO TEMPLATE
-    # ==============================
+    # =====================================
+    # CONTEXT
+    # =====================================
 
     context = {
 
-
+        # USERS
         "users": users,
-
-        "transactions": transactions,
-
-        "savings": savings,
-
-        "loans": loans,
-
-        "withdrawals": withdrawals,
-
-
-
-        # Notifications
-
-        "notifications": notifications,
-
-        "admin_notifications": admin_notifications,
-
-        "client_notifications": client_notifications,
-
-
-
-        # Stats
-
-        "total_clients": total_clients,
-
-        "total_admins": total_admins,
-
         "pending_admins": pending_admins,
 
+        # RECORDS
+        "transactions": transactions,
+        "savings": savings,
+        "loans": loans,
+        "withdrawals": withdrawals,
 
+        # NOTIFICATIONS
+        "notifications": notifications,
+        "admin_notifications": admin_notifications,
+        "client_notifications": client_notifications,
+
+        # DASHBOARD STATS
+        "total_clients": total_clients,
+        "total_admins": total_admins,
         "total_savings": total_savings,
-
         "total_loans": total_loans,
-
         "total_withdrawals": total_withdrawals,
-
         "total_commission": total_commission,
-
-
-        "total_payout":
-            total_loans + total_withdrawals,
+        "total_payout": total_payout,
 
     }
-
-
 
     return render(
         request,
         "savings/owner_dashboard.html",
-        context
+        context,
     )
+
 # =====================================================
 # OWNER APPROVE SAVING
 # =====================================================
