@@ -952,7 +952,7 @@ body{
 #dailyPlanModal .modal-content,
 #weeklyPlanModal .modal-content,
 #monthlyPlanModal .modal-content{
-    max-height:80vh;
+    max-height:70vh;
     border-radius:20px;
 }
 
@@ -970,7 +970,7 @@ body{
 #weeklyPlanModal .modal-body,
 #monthlyPlanModal .modal-body{
     padding:12px;
-    max-height:50vh;
+    max-height:40vh;
     overflow-y:auto;
 }
 
@@ -1198,7 +1198,9 @@ autocomplete="off">
                 </div>
 
                 <div class="amount">₦{{ tx.amount|floatformat:2 }}</div>
-
+                <div class="history-info">
+                <strong>Duration:</strong> {{ tx.duration_display }}
+                </div>
                 <div class="history-info">{{ tx.created_at|date:"M d, Y h:i A" }}</div>
                 <div class="history-info">Tap to view details →</div>
 
@@ -2061,18 +2063,7 @@ autocomplete="off">
 
 <p>
     <strong>Duration:</strong>
-
-    {% if tx.days %}
-        {{ tx.days }} Days
-    {% endif %}
-
-    {% if tx.weeks %}
-        {{ tx.weeks }} Weeks
-    {% endif %}
-
-    {% if tx.months %}
-        {{ tx.months }} Months
-    {% endif %}
+    {{ tx.duration_display }}
 </p>
 
 <p>
