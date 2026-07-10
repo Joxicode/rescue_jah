@@ -1508,6 +1508,10 @@ def owner_dashboard(request):
     users = User.objects.all()
 
 
+    # ==============================
+    # TRANSACTIONS
+    # ==============================
+
     transactions = Transaction.objects.select_related(
         "user"
     ).order_by(
@@ -1534,24 +1538,37 @@ def owner_dashboard(request):
     )
 
 
+
     # ==============================
-    # OWNER NOTIFICATIONS
-    # OWNER CAN SEE ALL NOTICES
+    # NOTIFICATIONS
+    # OWNER VIEW
+    # ADMIN ONLY
+    # CLIENT ONLY
     # ==============================
 
     notifications = Notification.objects.order_by(
         "-created_at"
     )
 
+
     admin_notifications = Notification.objects.filter(
         user__role="admin"
-    ).order_by("-created_at")
+    ).order_by(
+        "-created_at"
+    )
 
 
-   client_notifications = Notification.objects.filter(
-    user__role="client"
-    ).order_by("-created_at")
+    client_notifications = Notification.objects.filter(
+        user__role="client"
+    ).order_by(
+        "-created_at"
+    )
 
+
+
+    # ==============================
+    # COUNTS
+    # ==============================
 
     total_clients = users.filter(
         is_staff=False,
@@ -1573,6 +1590,10 @@ def owner_dashboard(request):
 
 
 
+    # ==============================
+    # TOTAL SAVINGS
+    # ==============================
+
     total_savings = (
         Transaction.objects.filter(
             txn_type="saving",
@@ -1586,6 +1607,10 @@ def owner_dashboard(request):
 
 
 
+    # ==============================
+    # TOTAL LOANS
+    # ==============================
+
     total_loans = (
         LoanRequest.objects.filter(
             status="approved"
@@ -1597,6 +1622,10 @@ def owner_dashboard(request):
     )
 
 
+
+    # ==============================
+    # TOTAL WITHDRAWALS
+    # ==============================
 
     total_withdrawals = (
         WithdrawalRequest.objects.filter(
@@ -1612,6 +1641,10 @@ def owner_dashboard(request):
     )
 
 
+
+    # ==============================
+    # TOTAL COMMISSION
+    # ==============================
 
     total_commission = (
         Transaction.objects.filter(
@@ -1638,7 +1671,9 @@ def owner_dashboard(request):
         ).days
 
 
+
         plan = s.plan_type
+
 
 
         if not plan and getattr(s, "card", None):
@@ -1648,6 +1683,7 @@ def owner_dashboard(request):
                 "frequency",
                 None
             )
+
 
 
         if plan == "daily":
@@ -1681,52 +1717,65 @@ def owner_dashboard(request):
 
 
 
+    # ==============================
+    # SEND TO TEMPLATE
+    # ==============================
+
+    context = {
+
+
+        "users": users,
+
+        "transactions": transactions,
+
+        "savings": savings,
+
+        "loans": loans,
+
+        "withdrawals": withdrawals,
+
+
+
+        # Notifications
+
+        "notifications": notifications,
+
+        "admin_notifications": admin_notifications,
+
+        "client_notifications": client_notifications,
+
+
+
+        # Stats
+
+        "total_clients": total_clients,
+
+        "total_admins": total_admins,
+
+        "pending_admins": pending_admins,
+
+
+        "total_savings": total_savings,
+
+        "total_loans": total_loans,
+
+        "total_withdrawals": total_withdrawals,
+
+        "total_commission": total_commission,
+
+
+        "total_payout":
+            total_loans + total_withdrawals,
+
+    }
+
+
+
     return render(
-
         request,
-
         "savings/owner_dashboard.html",
-
-        {
-
-            "users": users,
-
-            "transactions": transactions,
-
-            "savings": savings,
-
-            "loans": loans,
-
-            "withdrawals": withdrawals,
-
-
-            "notifications": notifications,
-
-            "admin_notifications": admin_notifications,
-            "client_notifications": client_notifications,
-             
-            "total_clients": total_clients,
-
-            "total_admins": total_admins,
-
-            "pending_admins": pending_admins,
-
-
-            "total_savings": total_savings,
-
-            "total_loans": total_loans,
-
-            "total_withdrawals": total_withdrawals,
-
-            "total_commission": total_commission,
-
-            "total_payout":
-                total_loans + total_withdrawals,
-
-        }
-
+        context
     )
-
 # =====================================================
 # OWNER APPROVE SAVING
 # =====================================================
