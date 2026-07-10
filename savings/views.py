@@ -1516,12 +1516,12 @@ def owner_dashboard(request):
     )
 
     # =====================================
-    # TRANSACTIONS
+    # ALL RECORDS
     # =====================================
 
     transactions = (
         Transaction.objects
-        .select_related("user")
+        .select_related("user", "card")
         .order_by("-created_at")
     )
 
@@ -1542,6 +1542,57 @@ def owner_dashboard(request):
     )
 
     # =====================================
+    # CALCULATE SAVING DURATION
+    # =====================================
+
+    today = timezone.now().date()
+
+    for saving in savings:
+
+        days = (
+            today -
+            saving.created_at.date()
+        ).days
+
+        plan = saving.plan_type
+
+        if not plan and saving.card:
+            plan = saving.card.frequency
+
+        if plan == "daily":
+            saving.duration_display = f"Day {days + 1}"
+
+        elif plan == "weekly":
+            saving.duration_display = f"Week {(days // 7) + 1}"
+
+        elif plan == "monthly":
+            saving.duration_display = f"Month {(days // 30) + 1}"
+
+        else:
+            saving.duration_display = "-"
+
+    # =====================================
+    # ATTACH RECORDS TO EACH USER
+    # =====================================
+
+    for user in users:
+
+        user.savings = [
+            s for s in savings
+            if s.user_id == user.id
+        ]
+
+        user.loans = [
+            loan for loan in loans
+            if loan.user_id == user.id
+        ]
+
+        user.withdrawals = [
+            w for w in withdrawals
+            if w.user_id == user.id
+        ]
+
+    # =====================================
     # NOTIFICATIONS
     # =====================================
 
@@ -1558,7 +1609,7 @@ def owner_dashboard(request):
     )
 
     # =====================================
-    # TOTAL COUNTS
+    # DASHBOARD TOTALS
     # =====================================
 
     total_clients = users.filter(
@@ -1568,10 +1619,6 @@ def owner_dashboard(request):
     total_admins = users.filter(
         role="admin"
     ).count()
-
-    # =====================================
-    # TOTAL SAVINGS
-    # =====================================
 
     total_savings = (
         Transaction.objects.filter(
@@ -1583,10 +1630,6 @@ def owner_dashboard(request):
         or Decimal("0.00")
     )
 
-    # =====================================
-    # TOTAL LOANS
-    # =====================================
-
     total_loans = (
         LoanRequest.objects.filter(
             status="approved"
@@ -1595,10 +1638,6 @@ def owner_dashboard(request):
         )["total"]
         or Decimal("0.00")
     )
-
-    # =====================================
-    # TOTAL WITHDRAWALS
-    # =====================================
 
     total_withdrawals = (
         WithdrawalRequest.objects.filter(
@@ -1609,10 +1648,6 @@ def owner_dashboard(request):
         or Decimal("0.00")
     )
 
-    # =====================================
-    # TOTAL COMMISSION
-    # =====================================
-
     total_commission = (
         Transaction.objects.filter(
             status="approved"
@@ -1622,61 +1657,10 @@ def owner_dashboard(request):
         or Decimal("0.00")
     )
 
-    # =====================================
-    # TOTAL PAYOUT
-    # =====================================
-
     total_payout = (
         total_loans +
         total_withdrawals
     )
-
-    # =====================================
-    # SAVING DURATION
-    # =====================================
-
-    today = timezone.now().date()
-
-    for saving in savings:
-
-        days = (
-            today -
-            saving.created_at.date()
-        ).days
-
-        plan = saving.plan_type
-
-        if (
-            not plan and
-            getattr(saving, "card", None)
-        ):
-            plan = getattr(
-                saving.card,
-                "frequency",
-                None
-            )
-
-        if plan == "daily":
-
-            saving.duration_display = (
-                f"Day {days + 1}"
-            )
-
-        elif plan == "weekly":
-
-            saving.duration_display = (
-                f"Week {(days // 7) + 1}"
-            )
-
-        elif plan == "monthly":
-
-            saving.duration_display = (
-                f"Month {(days // 30) + 1}"
-            )
-
-        else:
-
-            saving.duration_display = "-"
 
     # =====================================
     # CONTEXT
@@ -1684,22 +1668,19 @@ def owner_dashboard(request):
 
     context = {
 
-        # USERS
         "users": users,
+
         "pending_admins": pending_admins,
 
-        # RECORDS
         "transactions": transactions,
         "savings": savings,
         "loans": loans,
         "withdrawals": withdrawals,
 
-        # NOTIFICATIONS
         "notifications": notifications,
         "admin_notifications": admin_notifications,
         "client_notifications": client_notifications,
 
-        # DASHBOARD STATS
         "total_clients": total_clients,
         "total_admins": total_admins,
         "total_savings": total_savings,
@@ -1715,7 +1696,6 @@ def owner_dashboard(request):
         "savings/owner_dashboard.html",
         context,
     )
-
 # =====================================================
 # OWNER APPROVE SAVING
 # =====================================================
