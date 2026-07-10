@@ -1543,6 +1543,14 @@ def owner_dashboard(request):
         "-created_at"
     )
 
+    admin_notifications = Notification.objects.filter(
+        user__role="admin"
+    ).order_by("-created_at")
+
+
+   client_notifications = Notification.objects.filter(
+    user__role="client"
+    ).order_by("-created_at")
 
 
     total_clients = users.filter(
@@ -1694,7 +1702,9 @@ def owner_dashboard(request):
 
             "notifications": notifications,
 
-
+            "admin_notifications": admin_notifications,
+            "client_notifications": client_notifications,
+             
             "total_clients": total_clients,
 
             "total_admins": total_admins,
