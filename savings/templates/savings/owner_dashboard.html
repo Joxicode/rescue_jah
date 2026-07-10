@@ -516,6 +516,102 @@ margin:5px 0;
 font-size:14px;
 
 }
+
+/* ==================================
+        CLIENT RECORDS
+================================== */
+
+.record-item{
+    background:#ffffff;
+    border:1px solid #e5e7eb;
+    border-radius:12px;
+    padding:15px;
+    margin:15px 0;
+}
+
+.record-item p{
+    margin:8px 0;
+    color:#475569;
+}
+
+.record-item strong{
+    color:#0f172a;
+}
+
+.record-item hr{
+    border:none;
+    border-top:1px solid #e5e7eb;
+    margin:18px 0;
+}
+
+/* ==================================
+        CLIENT ACTIONS
+================================== */
+
+.admin-actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-top:20px;
+}
+
+/* ==================================
+        APPROVED BADGE
+================================== */
+
+.approved-badge{
+    display:inline-block;
+    margin-top:6px;
+    background:#dcfce7;
+    color:#166534;
+    padding:5px 12px;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:700;
+}
+
+/* ==================================
+        CLIENT RECORD TOGGLE
+================================== */
+
+.client-records{
+    display:none;
+    margin-top:20px;
+}
+
+.client-records.active{
+    display:block;
+}
+
+/* ==================================
+        RECORD BUTTON
+================================== */
+
+.record-toggle{
+    margin-top:15px;
+}
+
+/* ==================================
+        MOBILE
+================================== */
+
+@media (max-width:768px){
+
+    .admin-actions,
+    .actions{
+        flex-direction:column;
+    }
+
+    .btn{
+        width:100%;
+        text-align:center;
+    }
+
+    .client-grid{
+        grid-template-columns:1fr;
+    }
+
+}
     
 </style>
 </head>
@@ -768,10 +864,6 @@ No pending admin requests.
 </div>
 
 
-
-
-
-
 <!-- ===========================
         OWNER NOTIFICATIONS
 =========================== -->
@@ -782,11 +874,9 @@ No pending admin requests.
 
 <div class="notify-head">
 
-
 <h3>
 📢 Send Notification
 </h3>
-
 
 
 <button class="toggle-btn"
@@ -796,9 +886,7 @@ Toggle
 
 </button>
 
-
 </div>
-
 
 
 
@@ -815,12 +903,46 @@ action="{% url 'owner_send_notification' %}">
 
 
 
+<label>
+Send Notification To:
+</label>
+
+
+<select name="recipient" required>
+
+<option value="">
+-- Select Recipient --
+</option>
+
+
+<option value="admin">
+🛡 Admins Only
+</option>
+
+
+<option value="client">
+👥 Clients Only
+</option>
+
+
+<option value="all">
+📢 Everyone (Admins + Clients)
+</option>
+
+
+</select>
+
+
+
+
+
 <textarea
 name="message"
 required
-placeholder="Write notification for users...">
+placeholder="Write notification message...">
 
 </textarea>
+
 
 
 
@@ -835,1197 +957,528 @@ Send Notification
 </form>
 
 
+</div>
+
 
 </div>
 
 
-
-</div>
-
-<!-- ===============================
+<!-- ==================================
         ADMIN RECORDS
-================================ -->
-
-
-<div class="section">
-
-
-<div class="section-head">
-
-<h3>
-🛡 Admin Records
-</h3>
-
-
-<button class="toggle-btn"
-onclick="toggleSection('admins')">
-
-Toggle
-
-</button>
-
-
-</div>
-
-
-
-
-<div class="table-wrap"
-id="admins">
-
-
-
-<table>
-
-
-<tr>
-
-<th>
-Username
-</th>
-
-
-<th>
-Email
-</th>
-
-
-<th>
-Phone
-</th>
-
-
-<th>
-Status
-</th>
-
-
-<th>
-Actions
-</th>
-
-
-</tr>
-
-
-
-
-
-{% for user in users %}
-
-
-{% if user.role == "admin" %}
-
-
-
-<tr>
-
-
-<td>
-{{ user.username }}
-</td>
-
-
-<td>
-{{ user.email|default:"-" }}
-</td>
-
-
-
-<td>
-{{ user.phone_number|default:"-" }}
-</td>
-
-
-
-<td>
-
-{% if user.is_active %}
-
-Active
-
-{% else %}
-
-Pending
-
-{% endif %}
-
-
-</td>
-
-
-
-
-<td class="actions">
-
-
-<a href="{% url 'admin_view_user' user.id %}"
-class="btn blue">
-
-View
-
-</a>
-
-
-
-<a href="{% url 'admin_block_user' user.id %}"
-class="btn yellow">
-
-Block
-
-</a>
-
-
-
-<a href="{% url 'admin_delete_user' user.id %}"
-class="btn red">
-
-Delete
-
-</a>
-
-
-
-</td>
-
-
-
-</tr>
-
-
-
-{% endif %}
-
-
-
-{% endfor %}
-
-
-
-</table>
-
-
-</div>
-
-
-</div>
-
-
-
-
-
-
-
-
-
-<!-- ===============================
-        CLIENT CARDS
-================================ -->
-
-
-<div class="section">
-
-
-
-<div class="section-head">
-
-
-<h3>
-
-👥 Client Accounts
-
-</h3>
-
-
-
-<button class="toggle-btn"
-onclick="toggleSection('clients')">
-
-Toggle
-
-</button>
-
-
-
-</div>
-
-
-
-
-
-<div class="client-grid"
-id="clients">
-
-
-
-
-
-{% for user in users %}
-
-
-
-{% if not user.is_staff and not user.is_superuser %}
-
-
-
-
-
-<div class="client-card">
-
-
-
-
-
-<div class="client-header">
-
-
-<div class="client-avatar">
-
-👤
-
-</div>
-
-
-
-<div>
-
-
-<h3>
-
-{{ user.username }}
-
-</h3>
-
-
-<p>
-
-{{ user.email|default:"-" }}
-
-</p>
-
-
-</div>
-
-
-</div>
-
-
-
-
-
-
-
-<div class="client-details">
-
-
-<p>
-
-<strong>Phone:</strong>
-
-{{ user.phone_number|default:"-" }}
-
-</p>
-
-
-<p>
-
-<strong>Joined:</strong>
-
-{{ user.date_joined|date:"M d, Y" }}
-
-</p>
-
-
-</div>
-
-
-
-
-
-
-
-
-
-<!-- CLIENT SAVINGS -->
-
-<div class="client-box">
-
-
-<h4>
-💰 Savings
-</h4>
-
-
-
-{% for s in savings %}
-
-
-
-{% if s.user.id == user.id %}
-
-
-<p>
-
-₦{{ s.amount }}
-
--
-
-{{ s.status }}
-
-</p>
-
-
-{% endif %}
-
-
-
-{% empty %}
-
-
-<p>
-No savings records
-</p>
-
-
-{% endfor %}
-
-
-
-</div>
-
-
-
-
-
-
-
-
-
-<!-- CLIENT LOANS -->
-
-
-<div class="client-box">
-
-
-<h4>
-🏦 Loans
-</h4>
-
-
-
-{% for loan in loans %}
-
-
-
-{% if loan.user.id == user.id %}
-
-
-<p>
-
-₦{{ loan.amount }}
-
--
-
-{{ loan.status }}
-
-</p>
-
-
-{% endif %}
-
-
-
-{% empty %}
-
-
-<p>
-No loan records
-</p>
-
-
-{% endfor %}
-
-
-
-
-</div>
-
-
-
-
-
-
-
-
-
-<!-- CLIENT WITHDRAWALS -->
-
-
-<div class="client-box">
-
-
-<h4>
-💸 Withdrawals
-</h4>
-
-
-
-
-{% for w in withdrawals %}
-
-
-
-{% if w.user.id == user.id %}
-
-
-
-<p>
-
-₦{{ w.amount }}
-
--
-
-{{ w.status }}
-
-</p>
-
-
-
-{% endif %}
-
-
-
-{% empty %}
-
-
-<p>
-No withdrawal records
-</p>
-
-
-{% endfor %}
-
-
-
-</div>
-
-
-
-
-
-
-
-
-
-
-<div class="actions">
-
-
-<a href="{% url 'admin_view_user' user.id %}"
-class="btn blue">
-
-View
-
-</a>
-
-
-
-<a href="{% url 'admin_block_user' user.id %}"
-class="btn yellow">
-
-Block
-
-</a>
-
-
-
-<a href="{% url 'admin_delete_user' user.id %}"
-class="btn red">
-
-Delete
-
-</a>
-
-
-
-</div>
-
-
-
-
-
-</div>
-
-
-
-
-
-{% endif %}
-
-
-
-{% endfor %}
-
-
-
-
-</div>
-
-
-</div>
-
-
-<!-- ==================================
-        SAVINGS MANAGEMENT
 ================================== -->
 
-
 <div class="section">
 
+    <div class="section-head">
+        <h3>🛡 Admin Records</h3>
 
-<div class="section-head">
+        <button
+            class="toggle-btn"
+            onclick="toggleSection('admins')">
+            Toggle
+        </button>
+    </div>
 
+    <div class="table-wrap active" id="admins">
 
-<h3>
-💰 Savings Management
-</h3>
+        {% for user in users %}
 
+            {% if user.role == "admin" %}
 
+            <div class="admin-card">
 
-<button class="toggle-btn"
-onclick="toggleSection('savings')">
+                <div class="admin-header">
 
-Toggle
+                    <div class="admin-avatar">
+                        👤
+                    </div>
 
-</button>
+                    <div>
 
+                        <h3>{{ user.username }}</h3>
 
+                        {% if user.is_active %}
+                            <span class="approved-badge">
+                                Active
+                            </span>
+                        {% else %}
+                            <span class="pending-badge">
+                                Pending Approval
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+                <div class="admin-details">
+
+                    <p>
+                        <strong>Email:</strong>
+                        {{ user.email|default:"-" }}
+                    </p>
+
+                    <p>
+                        <strong>Phone:</strong>
+                        {{ user.phone_number|default:"-" }}
+                    </p>
+
+                    <p>
+                        <strong>Joined:</strong>
+                        {{ user.date_joined|date:"M d, Y" }}
+                    </p>
+
+                </div>
+
+                <div class="admin-actions">
+
+                    <a
+                        href="{% url 'admin_view_user' user.id %}"
+                        class="btn blue">
+                        View
+                    </a>
+
+                    <a
+                        href="{% url 'admin_block_user' user.id %}"
+                        class="btn yellow">
+                        Block
+                    </a>
+
+                    <a
+                        href="{% url 'admin_delete_user' user.id %}"
+                        class="btn red">
+                        Delete
+                    </a>
+
+                </div>
+
+            </div>
+
+            {% endif %}
+
+        {% empty %}
+
+        <div class="empty-box">
+            No admin accounts found.
+        </div>
+
+        {% endfor %}
+
+    </div>
 
 </div>
 
-
-
-
-
-<div class="table-wrap"
-id="savings">
-
-
-
-<table>
-
-
-<tr>
-
-<th>User</th>
-
-<th>Amount</th>
-
-<th>Status</th>
-
-<th>Plan</th>
-
-<th>Duration</th>
-
-<th>Date</th>
-
-<th>Screenshot</th>
-
-<th>Actions</th>
-
-
-</tr>
-
-
-
-
-
-{% for s in savings %}
-
-
-<tr>
-
-
-<td>
-
-{{ s.user.username }}
-
-</td>
-
-
-
-<td>
-
-₦{{ s.amount }}
-
-</td>
-
-
-
-<td>
-
-{{ s.status }}
-
-</td>
-
-
-
-
-
-<td>
-
-
-{% if s.plan_type %}
-
-
-<span class="plan-badge {{ s.plan_type }}">
-
-{{ s.plan_type|title }}
-
-</span>
-
-
-
-{% elif s.card and s.card.frequency %}
-
-
-
-<span class="plan-badge {{ s.card.frequency }}">
-
-{{ s.card.frequency|title }}
-
-</span>
-
-
-
-{% else %}
-
--
-
-{% endif %}
-
-
-
-</td>
-
-
-
-
-
-<td>
-
-{{ s.duration_display }}
-
-</td>
-
-
-
-
-
-<td>
-
-{{ s.created_at|date:"Y-m-d" }}
-
-</td>
-
-
-
-
-
-<td>
-
-
-
-{% if s.screenshot %}
-
-
-<div class="shot-box">
-
-
-<a href="{{ s.screenshot.url }}"
-target="_blank">
-
-
-<img src="{{ s.screenshot.url }}"
-class="thumb">
-
-
-</a>
-
-
-
-
-<div class="shot-actions">
-
-
-<a href="{{ s.screenshot.url }}"
-target="_blank"
-class="mini-btn blue">
-
-View
-
-</a>
-
-
-
-
-<a href="{{ s.screenshot.url }}?fl_attachment"
-class="mini-btn green">
-
-Download
-
-</a>
-
-
-
-</div>
-
-
-</div>
-
-
-
-{% else %}
-
--
-
-{% endif %}
-
-
-
-</td>
-
-
-
-
-
-<td class="actions">
-
-
-<a href="{% url 'approve_saving' s.id %}"
-class="btn green">
-
-Approve
-
-</a>
-
-
-
-
-<a href="{% url 'payout_saving' s.id %}"
-class="btn blue">
-
-Payout
-
-</a>
-
-
-
-
-<a href="{% url 'reject_saving' s.id %}"
-class="btn red">
-
-Reject
-
-</a>
-
-
-
-</td>
-
-
-
-</tr>
-
-
-
-{% endfor %}
-
-
-
-</table>
-
-
-
-</div>
-
-
-</div>
-
-
-
-
-
-
-
-
-
-<!-- ==================================
-        LOANS MANAGEMENT
+    <!-- ==================================
+        CLIENT ACCOUNTS
 ================================== -->
 
-
 <div class="section">
 
+    <div class="section-head">
 
-<div class="section-head">
+        <h3>
+            👥 Client Accounts
+        </h3>
 
+        <button
+            class="toggle-btn"
+            onclick="toggleSection('clients')">
 
-<h3>
+            Toggle
 
-🏦 Loan Management
+        </button>
 
-</h3>
+    </div>
 
+    <div class="table-wrap active" id="clients">
 
+        {% for user in users %}
 
-<button class="toggle-btn"
-onclick="toggleSection('loans')">
+        {% if not user.is_staff and not user.is_superuser %}
 
-Toggle
+        <div class="admin-card">
 
-</button>
+            <!-- CLIENT HEADER -->
 
+            <div class="admin-header">
+
+                <div class="admin-avatar">
+                    👤
+                </div>
+
+                <div>
+
+                    <h3>
+                        {{ user.username }}
+                    </h3>
+
+                    <span class="approved-badge">
+                        Client Account
+                    </span>
+
+                </div>
+
+            </div>
+
+            <!-- CLIENT DETAILS -->
+
+            <div class="admin-details">
+
+                <p>
+                    <strong>Email:</strong>
+                    {{ user.email|default:"-" }}
+                </p>
+
+                <p>
+                    <strong>Phone:</strong>
+                    {{ user.phone_number|default:"-" }}
+                </p>
+
+                <p>
+                    <strong>Joined:</strong>
+                    {{ user.date_joined|date:"M d, Y" }}
+                </p>
+
+            </div>
+
+            <!-- RECORD TOGGLE -->
+
+            <button
+                class="toggle-btn"
+                onclick="toggleSection('client{{ user.id }}')">
+
+                View Records
+
+            </button>
+
+            <!-- CLIENT RECORDS -->
+
+           <div class="client-records" id="client{{ user.id }}">
+
+                <!-- SAVINGS -->
+
+                <div class="client-box">
+
+                    <h4>
+                        💰 Savings
+                    </h4>
+
+                    {% for s in savings %}
+
+                        {% if s.user.id == user.id %}
+
+                        <div class="record-item">
+
+                            <p>
+
+                                <strong>Amount:</strong>
+
+                                ₦{{ s.amount }}
+
+                            </p>
+
+                            <p>
+
+                                <strong>Status:</strong>
+
+                                {{ s.status }}
+
+                            </p>
+
+                            <p>
+
+                                <strong>Plan:</strong>
+
+                                {% if s.plan_type %}
+
+                                    {{ s.plan_type|title }}
+
+                                {% elif s.card and s.card.frequency %}
+
+                                    {{ s.card.frequency|title }}
+
+                                {% else %}
+
+                                    -
+
+                                {% endif %}
+
+                            </p>
+
+                            <p>
+
+                                <strong>Duration:</strong>
+
+                                {{ s.duration_display }}
+
+                            </p>
+
+                            <p>
+
+                                <strong>Date:</strong>
+
+                                {{ s.created_at|date:"M d, Y" }}
+
+                            </p>
+
+                            {% if s.screenshot %}
+
+                            <a
+                                href="{{ s.screenshot.url }}"
+                                target="_blank"
+                                class="btn blue">
+
+                                Screenshot
+
+                            </a>
+
+                            {% endif %}
+
+                            <div class="actions">
+
+                                <a
+                                    href="{% url 'approve_saving' s.id %}"
+                                    class="btn green">
+
+                                    Approve
+
+                                </a>
+
+                                <a
+                                    href="{% url 'payout_saving' s.id %}"
+                                    class="btn blue">
+
+                                    Payout
+
+                                </a>
+
+                                <a
+                                    href="{% url 'reject_saving' s.id %}"
+                                    class="btn red">
+
+                                    Reject
+
+                                </a>
+
+                            </div>
+
+                            <hr>
+
+                        </div>
+
+                        {% endif %}
+
+                    {% empty %}
+
+                    <p>No savings records.</p>
+
+                    {% endfor %}
+
+                </div>
+
+                <!-- LOANS -->
+
+                <div class="client-box">
+
+                    <h4>
+                        🏦 Loans
+                    </h4>
+
+                    {% for loan in loans %}
+
+                        {% if loan.user.id == user.id %}
+
+                        <div class="record-item">
+
+                            <p>
+
+                                <strong>Amount:</strong>
+
+                                ₦{{ loan.amount }}
+
+                            </p>
+
+                            <p>
+
+                                <strong>Status:</strong>
+
+                                {{ loan.status }}
+
+                            </p>
+
+                            <div class="actions">
+
+                                <a
+                                    href="{% url 'approve_loan' loan.id %}"
+                                    class="btn green">
+
+                                    Approve
+
+                                </a>
+
+                                <a
+                                    href="{% url 'disburse_loan' loan.id %}"
+                                    class="btn blue">
+
+                                    Payout
+
+                                </a>
+
+                                <a
+                                    href="{% url 'reject_loan' loan.id %}"
+                                    class="btn red">
+
+                                    Reject
+
+                                </a>
+
+                            </div>
+
+                            <hr>
+
+                        </div>
+
+                        {% endif %}
+
+                    {% empty %}
+
+                    <p>No loan records.</p>
+
+                    {% endfor %}
+
+                </div>
+
+                <!-- WITHDRAWALS -->
+
+                <div class="client-box">
+
+                    <h4>
+                        💸 Withdrawals
+                    </h4>
+
+                    {% for w in withdrawals %}
+
+                        {% if w.user.id == user.id %}
+
+                        <div class="record-item">
+
+                            <p>
+
+                                <strong>Amount:</strong>
+
+                                ₦{{ w.amount }}
+
+                            </p>
+
+                            <p>
+
+                                <strong>Status:</strong>
+
+                                {{ w.status }}
+
+                            </p>
+
+                            <div class="actions">
+
+                                <a
+                                    href="{% url 'withdraw_approve' w.id %}"
+                                    class="btn green">
+
+                                    Approve
+
+                                </a>
+
+                                <a
+                                    href="{% url 'withdraw_reject' w.id %}"
+                                    class="btn red">
+
+                                    Reject
+
+                                </a>
+
+                                <a
+                                    href="{% url 'withdraw_delete' w.id %}"
+                                    class="btn blue">
+
+                                    Delete
+
+                                </a>
+
+                            </div>
+
+                            <hr>
+
+                        </div>
+
+                        {% endif %}
+
+                    {% empty %}
+
+                    <p>No withdrawal records.</p>
+
+                    {% endfor %}
+
+                </div>
+
+                <!-- CLIENT ACTIONS -->
+
+                <div class="admin-actions">
+
+                    <a
+                        href="{% url 'admin_view_user' user.id %}"
+                        class="btn blue">
+
+                        View Profile
+
+                    </a>
+
+                    <a
+                        href="{% url 'admin_block_user' user.id %}"
+                        class="btn yellow">
+
+                        Block
+
+                    </a>
+
+                    <a
+                        href="{% url 'admin_delete_user' user.id %}"
+                        class="btn red">
+
+                        Delete
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
+        {% endfor %}
+
+    </div>
 
 </div>
 
-
-
-
-
-<div class="table-wrap"
-id="loans">
-
-
-<table>
-
-
-
-<tr>
-
-<th>User</th>
-
-<th>Phone</th>
-
-<th>Amount</th>
-
-<th>Status</th>
-
-<th>Actions</th>
-
-
-</tr>
-
-
-
-
-
-{% for loan in loans %}
-
-
-
-<tr>
-
-
-<td>
-
-{{ loan.user.username }}
-
-</td>
-
-
-
-<td>
-
-{{ loan.user.phone_number|default:"-" }}
-
-</td>
-
-
-
-
-<td>
-
-₦{{ loan.amount }}
-
-</td>
-
-
-
-
-<td>
-
-{{ loan.status }}
-
-</td>
-
-
-
-
-
-<td class="actions">
-
-
-<a href="{% url 'approve_loan' loan.id %}"
-class="btn green">
-
-Approve
-
-</a>
-
-
-
-
-<a href="{% url 'disburse_loan' loan.id %}"
-class="btn blue">
-
-Payout
-
-</a>
-
-
-
-
-<a href="{% url 'reject_loan' loan.id %}"
-class="btn red">
-
-Reject
-
-</a>
-
-
-
-</td>
-
-
-
-</tr>
-
-
-
-{% endfor %}
-
-
-
-</table>
-
-
-
-</div>
-
-
-</div>
-
-
-
-
-
-
-
-
-
-<!-- ==================================
-        WITHDRAWAL MANAGEMENT
-================================== -->
-
-
-<div class="section">
-
-
-
-<div class="section-head">
-
-
-<h3>
-
-💸 Withdrawal Management
-
-</h3>
-
-
-
-<button class="toggle-btn"
-onclick="toggleSection('withdrawals')">
-
-Toggle
-
-</button>
-
-
-</div>
-
-
-
-
-
-
-
-<div class="table-wrap"
-id="withdrawals">
-
-
-<table>
-
-
-<tr>
-
-<th>User</th>
-
-<th>Phone</th>
-
-<th>Amount</th>
-
-<th>Status</th>
-
-<th>Actions</th>
-
-
-</tr>
-
-
-
-
-
-{% for w in withdrawals %}
-
-
-
-
-<tr>
-
-
-
-<td>
-
-{{ w.user.username }}
-
-</td>
-
-
-
-
-<td>
-
-{{ w.user.phone_number|default:"-" }}
-
-</td>
-
-
-
-
-
-<td>
-
-₦{{ w.amount }}
-
-</td>
-
-
-
-
-<td>
-
-{{ w.status }}
-
-</td>
-
-
-
-
-
-
-<td class="actions">
-
-
-<a href="{% url 'withdraw_approve' w.id %}"
-class="btn green">
-
-Approve
-
-</a>
-
-
-
-
-
-<a href="{% url 'withdraw_reject' w.id %}"
-class="btn red">
-
-Reject
-
-</a>
-
-
-
-
-
-<a href="{% url 'withdraw_delete' w.id %}"
-class="btn blue">
-
-Delete
-
-</a>
-
-
-
-</td>
-
-
-
-</tr>
-
-
-
-
-{% endfor %}
-
-
-
-
-</table>
-
-
-</div>
-
-
-
-</div>
-
-
-
-
-
-
-
-
-
-<!-- ==================================
+    <!-- ==================================
         JAVASCRIPT
 ================================== -->
 
-
 <script>
 
+function toggleSection(id) {
 
-function toggleSection(id){
+    const section = document.getElementById(id);
 
+    if (!section) {
+        return;
+    }
 
-let section =
-document.getElementById(id);
-
-
-
-if(section){
-
-section.classList.toggle("active");
-
+    section.classList.toggle("active");
 
 }
-
-
-}
-
-
 
 </script>
 
@@ -2035,8 +1488,7 @@ section.classList.toggle("active");
 
 </html>
     
-    
-</html>
+
 
 
 
