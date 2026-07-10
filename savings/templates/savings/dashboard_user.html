@@ -590,7 +590,59 @@ body{
 
 }
 
+/* ================= HISTORY CONTENT ================= */
 
+.history-content{
+
+    margin-top:15px;
+
+}
+
+
+.history-content hr{
+
+    margin:12px 0;
+
+}
+
+
+.history-content p{
+
+    margin-bottom:10px;
+    font-size:14px;
+    color:#475569;
+
+}
+
+
+/* MOBILE HISTORY SIZE */
+
+@media(max-width:768px){
+
+    .history-item{
+
+        padding:14px;
+        border-radius:16px;
+
+    }
+
+
+    .history-content p{
+
+        font-size:13px;
+
+    }
+
+
+    .history-content .btn{
+
+        padding:10px;
+        font-size:13px;
+        border-radius:12px;
+
+    }
+
+}
 
 /* MODAL */
 
@@ -1241,85 +1293,101 @@ autocomplete="off">
             {% for tx in savings_transactions %}
 
             <div class="history-item">
+{% for tx in savings_transactions %}
 
-                
+<div class="history-item">
 
-                    <div class="history-top">
+    <div class="history-top">
 
-                        <span class="badge bg-success">
-                            {{ tx.plan_type|title }}
-                        </span>
+        <span class="badge bg-success">
+            {{ tx.plan_type|title }}
+        </span>
 
-                        <span class="toggle-icon">
-                            ▼
-                        </span>
+        <span class="toggle-icon">
+            ▼
+        </span>
 
-                    </div>
+    </div>
 
-                    <div class="amount">
-                        ₦{{ tx.amount|floatformat:2 }}
-                    </div>
 
-                    <div class="history-info">
-                        {{ tx.created_at|date:"M d, Y h:i A" }}
-                    </div>
+    <div class="amount">
+        ₦{{ tx.amount|floatformat:2 }}
+    </div>
 
-                </div>
 
-                <div class="history-content">
+    <div class="history-info">
+        {{ tx.created_at|date:"M d, Y h:i A" }}
+    </div>
 
-                    <hr>
 
-                    <p>
-                        <strong>Duration:</strong>
-                        {{ tx.duration_display }}
-                    </p>
+    <!-- DETAILS INSIDE SAME CARD -->
+    <div class="history-content">
 
-                    <p>
-                        <strong>Commission:</strong>
-                        ₦{{ tx.commission|floatformat:2 }}
-                    </p>
+        <hr>
 
-                    <p>
-                        <strong>Status:</strong>
+        <p>
+            <strong>Duration:</strong>
+            {{ tx.duration_display }}
+        </p>
 
-                        {% if tx.status == "approved" %}
-                            <span class="badge-status approved">
-                                Approved
-                            </span>
-                        {% elif tx.status == "pending" %}
-                            <span class="badge-status pending">
-                                Pending
-                            </span>
-                        {% else %}
-                            <span class="badge-status rejected">
-                                Rejected
-                            </span>
-                        {% endif %}
-                    </p>
 
-                    <button
-                        class="btn btn-success w-100"
-                        data-bs-toggle="modal"
-                        data-bs-target="#saving{{ tx.id }}">
+        <p>
+            <strong>Commission:</strong>
+            ₦{{ tx.commission|floatformat:2 }}
+        </p>
 
-                        View Full Details
 
-                    </button>
+        <p>
+            <strong>Status:</strong>
 
-                </div>
+            {% if tx.status == "approved" %}
 
-            </div>
+                <span class="badge-status approved">
+                    Approved
+                </span>
 
-            {% empty %}
+            {% elif tx.status == "pending" %}
 
-            <div class="empty-box">
+                <span class="badge-status pending">
+                    Pending
+                </span>
 
-                No savings yet
+            {% else %}
 
-            </div>
+                <span class="badge-status rejected">
+                    Rejected
+                </span>
 
-            {% endfor %}
+            {% endif %}
+
+        </p>
+
+
+        <button
+            class="btn btn-success w-100"
+            data-bs-toggle="modal"
+            data-bs-target="#saving{{ tx.id }}">
+
+            View Full Details
+
+        </button>
+
+
+    </div>
+
+
+</div>
+
+
+{% empty %}
+
+<div class="empty-box">
+
+    No savings yet
+
+</div>
+
+{% endfor %}
 
         </div>
 
