@@ -1,11 +1,20 @@
-<form method="POST">
+<form method="POST" action="{% url 'owner_send_notification' %}">
     {% csrf_token %}
 
-    <h3>Send Notification</h3>
+    <h3>📢 Send Notification</h3>
 
-    <textarea name="message" class="form-control" placeholder="Write message..." required></textarea>
+    <textarea
+        name="message"
+        class="form-control"
+        placeholder="Write notification for all active admins and clients..."
+        required>
+    </textarea>
 
-    <button class="btn btn-primary mt-3">
+    <button
+        type="submit"
+        class="btn btn-primary mt-3">
+
         Send Notification
+
     </button>
 </form>
