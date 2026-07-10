@@ -1031,6 +1031,30 @@ body{
     border-radius:14px;
     font-size:14px;
 }
+
+.notification-toolbar{
+    display:flex;
+    gap:15px;
+    margin:20px 0;
+    flex-wrap:wrap;
+}
+
+.notification-toolbar .tool-btn{
+    flex:1;
+    min-width:250px;
+}
+
+@media(max-width:768px){
+
+.notification-toolbar{
+    flex-direction:column;
+}
+
+.notification-toolbar .tool-btn{
+    width:100%;
+}
+
+}
     
 </style>
 
@@ -1074,7 +1098,7 @@ body{
 <input
 type="text"
 id="supportSearch"
-placeholder="🔎 Search admin or agent by name, location, phone..."
+placeholder="🔎 Search by name, phone number or role..."
 autocomplete="off">
 
 
@@ -1089,28 +1113,34 @@ autocomplete="off">
 
 </div>
 
+<div class="notification-toolbar">
+
     <button class="tool-btn btn btn-success"
             data-bs-toggle="modal"
             data-bs-target="#notificationModal">
+
         🔔 Notifications
 
         {% if unread_notifications > 0 %}
-<span class="badge bg-danger rounded-pill notification-badge">
-    {{ unread_notifications }}
-</span>
-{% endif %}
+        <span class="badge bg-danger rounded-pill notification-badge">
+            {{ unread_notifications }}
+        </span>
+        {% endif %}
+
     </button>
 
     <button class="tool-btn btn btn-warning"
             data-bs-toggle="modal"
             data-bs-target="#reminderModal">
+
         ⏰ Savings Reminder
 
         {% if reminder_count > 0 %}
-<span class="badge bg-danger rounded-pill notification-badge">
-    {{ reminder_count }}
-</span>
-{% endif %}
+        <span class="badge bg-danger rounded-pill notification-badge">
+            {{ reminder_count }}
+        </span>
+        {% endif %}
+
     </button>
 
 </div>
@@ -2244,7 +2274,7 @@ resultsBox.innerHTML +=
 
 <strong>${person.name}</strong><br>
 
-📍 ${person.location}<br>
+👤 ${person.role}<br>
 
 📞
 <a href="tel:${person.phone}">
