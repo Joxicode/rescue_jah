@@ -2336,75 +2336,31 @@ def generate_monthly_report(request):
 # 🔎 SEARCH ADMIN / AGENT SUPPORT
 # =====================================================
 
+from django.http import JsonResponse
+from django.db.models import Q
+
 def search_support(request):
-
-    query = request.GET.get(
-        "q",
-        ""
-    ).strip()
-
+    query = request.GET.get("q", "").strip()
 
     results = []
 
-
     if query:
 
-
         admins = User.objects.filter(
-
             is_staff=True,
-
             is_superuser=False
-
         ).filter(
-
-
             Q(username__icontains=query) |
-
             Q(first_name__icontains=query) |
-
             Q(last_name__icontains=query) |
-
-
             Q(phone_number__icontains=query)
-
         )[:10]
 
-
-
         for admin in admins:
-
-
             results.append({
-
-                "name":
-                    admin.get_full_name()
-                    or admin.username,
-
-
-                "phone":
-                    getattr(
-                        admin,
-                        "phone_number",
-                        "No phone added"
-                    ),
-
-
-                "role":
-                    "Admin / Agent",
-
-
-                "location":
-                    getattr(
-                        admin,
-                        "location",
-                        "Location not added"
-                    )
-
+                "name": admin.get_full_name() or admin.username,
+                "phone": getattr(admin, "phone_number", "No phone added"),
+                "role": "Admin /Agent"
             })
 
-
-    return JsonResponse(
-        results,
-        safe=False
-    )
+    return JsonResponse(results, safe=False)
