@@ -1055,7 +1055,36 @@ body{
 }
 
 }
-    
+
+/* ===== HISTORY TOGGLE ===== */
+
+.history-toggle{
+    cursor:pointer;
+    transition:.3s;
+}
+
+.history-toggle:hover{
+    transform:translateY(-3px);
+}
+
+.history-content{
+    display:none;
+    margin-top:15px;
+}
+
+.history-item.active .history-content{
+    display:block;
+}
+
+.toggle-icon{
+    float:right;
+    font-size:18px;
+    transition:.3s;
+}
+
+.history-item.active .toggle-icon{
+    transform:rotate(180deg);
+}    
 </style>
 
 <div class="container dashboard-wrapper">
@@ -1199,135 +1228,371 @@ autocomplete="off">
     </div>
 
 </div>
-
-<!-- ================= ALL YOUR HISTORY SECTIONS RESTORED ================= -->
-
-<!-- SAVINGS HISTORY -->
+<!-- ===========================================================
+                    SAVINGS HISTORY
+=========================================================== -->
 <div class="section-card">
-    <div class="section-header header-green">💰 Savings History</div>
+
+    <div class="section-header header-green">
+        💰 Savings History
+    </div>
 
     <div class="section-body">
 
         <div class="history-grid">
 
             {% for tx in savings_transactions %}
-            <div class="history-item"
-                 data-bs-toggle="modal"
-                 data-bs-target="#saving{{ tx.id }}">
 
-                <div class="history-top">
-                    <span class="badge bg-success">{{ tx.plan_type|title }}</span>
+            <div class="history-item">
 
-                    {% if tx.status == "approved" %}
-                        <span class="badge-status approved">Approved</span>
-                    {% elif tx.status == "pending" %}
-                        <span class="badge-status pending">Pending</span>
-                    {% else %}
-                        <span class="badge-status rejected">Rejected</span>
-                    {% endif %}
+                <div class="history-toggle"
+                     onclick="toggleHistory(this)">
+
+                    <div class="history-top">
+
+                        <span class="badge bg-success">
+                            {{ tx.plan_type|title }}
+                        </span>
+
+                        <span class="toggle-icon">
+                            ▼
+                        </span>
+
+                    </div>
+
+                    <div class="amount">
+                        ₦{{ tx.amount|floatformat:2 }}
+                    </div>
+
+                    <div class="history-info">
+                        {{ tx.created_at|date:"M d, Y h:i A" }}
+                    </div>
+
                 </div>
 
-                <div class="amount">₦{{ tx.amount|floatformat:2 }}</div>
-                <div class="history-info">
-                <strong>Duration:</strong> {{ tx.duration_display }}
+                <div class="history-content">
+
+                    <hr>
+
+                    <p>
+                        <strong>Duration:</strong>
+                        {{ tx.duration_display }}
+                    </p>
+
+                    <p>
+                        <strong>Commission:</strong>
+                        ₦{{ tx.commission|floatformat:2 }}
+                    </p>
+
+                    <p>
+                        <strong>Status:</strong>
+
+                        {% if tx.status == "approved" %}
+                            <span class="badge-status approved">
+                                Approved
+                            </span>
+                        {% elif tx.status == "pending" %}
+                            <span class="badge-status pending">
+                                Pending
+                            </span>
+                        {% else %}
+                            <span class="badge-status rejected">
+                                Rejected
+                            </span>
+                        {% endif %}
+                    </p>
+
+                    <button
+                        class="btn btn-success w-100"
+                        data-bs-toggle="modal"
+                        data-bs-target="#saving{{ tx.id }}">
+
+                        View Full Details
+
+                    </button>
+
                 </div>
-                <div class="history-info">{{ tx.created_at|date:"M d, Y h:i A" }}</div>
-                <div class="history-info">Tap to view details →</div>
 
             </div>
+
             {% empty %}
-            <div class="empty-box">No savings yet</div>
+
+            <div class="empty-box">
+
+                No savings yet
+
+            </div>
+
             {% endfor %}
 
         </div>
 
     </div>
+
 </div>
 
 
-<!-- WITHDRAWAL HISTORY -->
+<!-- ===========================================================
+                WITHDRAWAL HISTORY
+=========================================================== -->
+
 <div class="section-card">
-    <div class="section-header header-yellow">💸 Withdrawal History</div>
+
+    <div class="section-header header-yellow">
+
+        💸 Withdrawal History
+
+    </div>
 
     <div class="section-body">
 
         <div class="history-grid">
 
             {% for tx in withdrawal_transactions %}
-            <div class="history-item"
-                 data-bs-toggle="modal"
-                 data-bs-target="#withdraw{{ tx.id }}">
 
-                <div class="history-top">
-                    <strong>{{ tx.bank_name }}</strong>
+            <div class="history-item">
 
-                    {% if tx.status == "approved" %}
-                        <span class="badge-status approved">Approved</span>
-                    {% elif tx.status == "pending" %}
-                        <span class="badge-status pending">Pending</span>
-                    {% else %}
-                        <span class="badge-status rejected">Rejected</span>
-                    {% endif %}
+                <div class="history-toggle"
+                     onclick="toggleHistory(this)">
+
+                    <div class="history-top">
+
+                        <strong>
+
+                            {{ tx.bank_name }}
+
+                        </strong>
+
+                        <span class="toggle-icon">
+
+                            ▼
+
+                        </span>
+
+                    </div>
+
+                    <div class="amount">
+
+                        ₦{{ tx.amount|floatformat:2 }}
+
+                    </div>
+
+                    <div class="history-info">
+
+                        {{ tx.created_at|date:"M d, Y" }}
+
+                    </div>
+
                 </div>
 
-                <div class="amount">₦{{ tx.amount|floatformat:2 }}</div>
+                <div class="history-content">
 
-                <div class="history-info">{{ tx.created_at|date:"M d, Y" }}</div>
-                <div class="history-info">Tap to view details →</div>
+                    <hr>
+
+                    <p>
+
+                        <strong>Bank:</strong>
+
+                        {{ tx.bank_name }}
+
+                    </p>
+
+                    <p>
+
+                        <strong>Account:</strong>
+
+                        {{ tx.account_number }}
+
+                    </p>
+
+                    <p>
+
+                        <strong>Phone:</strong>
+
+                        {{ tx.phone_number }}
+
+                    </p>
+
+                    <p>
+
+                        <strong>Status:</strong>
+
+                        {% if tx.status == "approved" %}
+                            <span class="badge-status approved">
+                                Approved
+                            </span>
+                        {% elif tx.status == "pending" %}
+                            <span class="badge-status pending">
+                                Pending
+                            </span>
+                        {% else %}
+                            <span class="badge-status rejected">
+                                Rejected
+                            </span>
+                        {% endif %}
+
+                    </p>
+
+                    <button
+                        class="btn btn-warning w-100"
+                        data-bs-toggle="modal"
+                        data-bs-target="#withdraw{{ tx.id }}">
+
+                        View Full Details
+
+                    </button>
+
+                </div>
 
             </div>
+
             {% empty %}
-            <div class="empty-box">No withdrawals</div>
+
+            <div class="empty-box">
+
+                No withdrawals
+
+            </div>
+
             {% endfor %}
 
         </div>
 
     </div>
+
 </div>
 
 
-<!-- LOAN HISTORY -->
+
+<!-- ===========================================================
+                    LOAN HISTORY
+=========================================================== -->
+
 <div class="section-card">
-    <div class="section-header header-blue">🏦 Loan History</div>
+
+    <div class="section-header header-blue">
+
+        🏦 Loan History
+
+    </div>
 
     <div class="section-body">
 
         <div class="history-grid">
 
             {% for tx in loan_transactions %}
-            <div class="history-item"
-                 data-bs-toggle="modal"
-                 data-bs-target="#loan{{ tx.id }}">
 
-                <div class="history-top">
-                    <strong>Loan Request</strong>
+            <div class="history-item">
 
-                    {% if tx.status == "approved" %}
-                        <span class="badge-status approved">Approved</span>
-                    {% elif tx.status == "pending" %}
-                        <span class="badge-status pending">Pending</span>
-                    {% else %}
-                        <span class="badge-status rejected">Rejected</span>
-                    {% endif %}
+                <div class="history-toggle"
+                     onclick="toggleHistory(this)">
+
+                    <div class="history-top">
+
+                        <strong>
+
+                            Loan Request
+
+                        </strong>
+
+                        <span class="toggle-icon">
+
+                            ▼
+
+                        </span>
+
+                    </div>
+
+                    <div class="amount">
+
+                        ₦{{ tx.amount|floatformat:2 }}
+
+                    </div>
+
+                    <div class="history-info">
+
+                        {{ tx.created_at|date:"M d, Y" }}
+
+                    </div>
+
                 </div>
 
-                <div class="amount">₦{{ tx.amount|floatformat:2 }}</div>
+                <div class="history-content">
 
-                <div class="history-info">{{ tx.created_at|date:"M d, Y" }}</div>
-                <div class="history-info">Tap to view details →</div>
+                    <hr>
+
+                    <p>
+
+                        <strong>Amount:</strong>
+
+                        ₦{{ tx.amount|floatformat:2 }}
+
+                    </p>
+
+                    <p>
+
+                        <strong>Reason:</strong>
+
+                        {{ tx.reason }}
+
+                    </p>
+
+                    <p>
+
+                        <strong>Duration:</strong>
+
+                        {{ tx.duration }} Days
+
+                    </p>
+
+                    <p>
+
+                        <strong>Status:</strong>
+
+                        {% if tx.status == "approved" %}
+                            <span class="badge-status approved">
+                                Approved
+                            </span>
+                        {% elif tx.status == "pending" %}
+                            <span class="badge-status pending">
+                                Pending
+                            </span>
+                        {% else %}
+                            <span class="badge-status rejected">
+                                Rejected
+                            </span>
+                        {% endif %}
+
+                    </p>
+
+                    <button
+                        class="btn btn-primary w-100"
+                        data-bs-toggle="modal"
+                        data-bs-target="#loan{{ tx.id }}">
+
+                        View Full Details
+
+                    </button>
+
+                </div>
 
             </div>
+
             {% empty %}
-            <div class="empty-box">No loans</div>
+
+            <div class="empty-box">
+
+                No loans
+
+            </div>
+
             {% endfor %}
 
         </div>
 
     </div>
-</div>
 
 </div>
-
 <!-- ================= CHOOSE PLAN MODAL ================= -->
 <div class="modal fade" id="choosePlanModal">
   <div class="modal-dialog modal-dialog-centered modal-sm">
@@ -2385,7 +2650,13 @@ resetInactivityTimer
 
 resetInactivityTimer();
 
+function toggleHistory(element){
 
+    const card = element.parentElement;
+
+    card.classList.toggle("active");
+
+}
 
 </script>
 
