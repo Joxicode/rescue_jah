@@ -1056,35 +1056,27 @@ body{
 
 }
 
-/* ===== HISTORY TOGGLE ===== */
+/* ===== HISTORY SECTION TOGGLE ===== */
 
-.history-toggle{
+.section-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.section-header button{
+    border:none;
+    border-radius:50px;
+    padding:8px 18px;
+    font-size:14px;
+    font-weight:700;
     cursor:pointer;
-    transition:.3s;
+    transition:.3s ease;
 }
 
-.history-toggle:hover{
-    transform:translateY(-3px);
+.section-header button:hover{
+    transform:translateY(-2px);
 }
-
-.history-content{
-    display:none;
-    margin-top:15px;
-}
-
-.history-item.active .history-content{
-    display:block;
-}
-
-.toggle-icon{
-    float:right;
-    font-size:18px;
-    transition:.3s;
-}
-
-.history-item.active .toggle-icon{
-    transform:rotate(180deg);
-}    
 </style>
 
 <div class="container dashboard-wrapper">
@@ -1233,11 +1225,16 @@ autocomplete="off">
 =========================================================== -->
 <div class="section-card">
 
-    <div class="section-header header-green">
-        💰 Savings History
+    <div class="section-header header-green d-flex justify-content-between align-items-center">
+    <span>💰 Savings History</span>
+
+    <button class="btn btn-light btn-sm fw-bold"
+            onclick="toggleSection('savingsHistory', this)">
+        Show Records
+    </button>
     </div>
 
-    <div class="section-body">
+    <div class="section-body" id="savingsHistory" style="display:none;">
 
         <div class="history-grid">
 
@@ -1245,8 +1242,7 @@ autocomplete="off">
 
             <div class="history-item">
 
-                <div class="history-toggle"
-                     onclick="toggleHistory(this)">
+                
 
                     <div class="history-top">
 
@@ -1338,13 +1334,16 @@ autocomplete="off">
 
 <div class="section-card">
 
-    <div class="section-header header-yellow">
+    <div class="section-header header-yellow d-flex justify-content-between align-items-center">
+    <span>💸 Withdrawal History</span>
 
-        💸 Withdrawal History
+    <button class="btn btn-light btn-sm fw-bold"
+            onclick="toggleSection('withdrawHistory', this)">
+        Show Records
+    </button>
+</div>
 
-    </div>
-
-    <div class="section-body">
+<div class="section-body" id="withdrawHistory" style="display:none;">
 
         <div class="history-grid">
 
@@ -1352,8 +1351,7 @@ autocomplete="off">
 
             <div class="history-item">
 
-                <div class="history-toggle"
-                     onclick="toggleHistory(this)">
+                
 
                     <div class="history-top">
 
@@ -1469,14 +1467,17 @@ autocomplete="off">
 =========================================================== -->
 
 <div class="section-card">
+<div class="section-header header-blue d-flex justify-content-between align-items-center">
+    <span>🏦 Loan History</span>
 
-    <div class="section-header header-blue">
+    <button class="btn btn-light btn-sm fw-bold"
+            onclick="toggleSection('loanHistory', this)">
+        Show Records
+    </button>
+</div>
+    
 
-        🏦 Loan History
-
-    </div>
-
-    <div class="section-body">
+<div class="section-body" id="loanHistory" style="display:none;">
 
         <div class="history-grid">
 
@@ -1484,8 +1485,7 @@ autocomplete="off">
 
             <div class="history-item">
 
-                <div class="history-toggle"
-                     onclick="toggleHistory(this)">
+                
 
                     <div class="history-top">
 
@@ -2654,14 +2654,24 @@ resetInactivityTimer
 
 resetInactivityTimer();
 
-function toggleHistory(element){
 
-    const card = element.parentElement;
+  function toggleSection(id, btn){
 
-    card.classList.toggle("active");
+    const section = document.getElementById(id);
 
-}
+    if(section.style.display === "none" || section.style.display === ""){
 
+        section.style.display = "block";
+        btn.innerHTML = "Hide Records";
+
+    }else{
+
+        section.style.display = "none";
+        btn.innerHTML = "Show Records";
+
+    }
+
+}  
 </script>
 
 {% endblock %}
