@@ -311,173 +311,332 @@ background:#16a34a;
 
 <body>
 
-<!-- HEADER -->
+
+<!-- ===============================
+        OWNER HEADER
+================================ -->
+
 <div class="header">
-    <h2>👑 Owner Dashboard</h2>
-    <a href="{% url 'owner_logout' %}" style="color:white;text-decoration:none;">Logout</a>
+
+<h2>
+👑 Owner Dashboard
+</h2>
+
+
+<a href="{% url 'owner_logout' %}"
+style="color:white;text-decoration:none;">
+
+Logout
+
+</a>
+
+
 </div>
 
-<!-- STATS -->
+
+
+
+
+<!-- ===============================
+        DASHBOARD STATISTICS
+================================ -->
+
+
 <div class="grid">
 
-<div class="card">
-<h4>Total Clients</h4>
-<h2>{{ total_clients }}</h2>
-</div>
 
 <div class="card">
-<h4>Total Admins</h4>
-<h2>{{ total_admins }}</h2>
+
+<h4>
+Total Clients
+</h4>
+
+<h2>
+{{ total_clients }}
+</h2>
+
 </div>
+
+
+
 
 <div class="card">
-<h4>Total Savings</h4>
-<h2>₦{{ total_savings }}</h2>
+
+<h4>
+Total Admins
+</h4>
+
+<h2>
+{{ total_admins }}
+</h2>
+
 </div>
+
+
+
+
 
 <div class="card">
-<h4>Total Loans</h4>
-<h2>₦{{ total_loans }}</h2>
+
+<h4>
+Total Savings
+</h4>
+
+<h2>
+₦{{ total_savings }}
+</h2>
+
 </div>
+
+
+
+
 
 <div class="card">
-<h4>Total Withdrawals</h4>
-<h2>₦{{ total_withdrawals }}</h2>
+
+<h4>
+Total Loans
+</h4>
+
+<h2>
+₦{{ total_loans }}
+</h2>
+
 </div>
+
+
+
+
 
 <div class="card">
-<h4>Total Payout</h4>
-<h2>₦{{ total_payout }}</h2>
+
+<h4>
+Total Withdrawals
+</h4>
+
+<h2>
+₦{{ total_withdrawals }}
+</h2>
+
 </div>
+
+
+
+
 
 <div class="card">
-<h4>Total Commission</h4>
-<h2>₦{{ total_commission }}</h2>
-</div>
+
+<h4>
+Total Payout
+</h4>
+
+<h2>
+₦{{ total_payout }}
+</h2>
 
 </div>
 
-    <!-- PENDING ADMIN VERIFICATION SECTION -->
-<!-- PENDING ADMIN VERIFICATION SECTION -->
+
+
+
+
+<div class="card">
+
+<h4>
+Total Commission
+</h4>
+
+<h2>
+₦{{ total_commission }}
+</h2>
+
+</div>
+
+
+
+</div>
+
+
+
+
+
+
+
+<!-- =================================
+        PENDING ADMIN APPROVAL
+================================== -->
+
 
 <div class="section">
 
-<div class="section-head">
-    <h3>🛡 Pending Admin Verification</h3>
 
-    <button class="toggle-btn" onclick="toggleSection('pending-admins')">
-        Toggle
-    </button>
+<div class="section-head">
+
+
+<h3>
+🛡 Pending Admin Verification
+</h3>
+
+
+
+<button class="toggle-btn"
+onclick="toggleSection('pendingAdmins')">
+
+Toggle
+
+</button>
+
+
 </div>
 
 
-<div class="table-wrap active" id="pending-admins">
+
+
+
+<div class="table-wrap active"
+id="pendingAdmins">
+
+
+
+
 
 {% for admin in pending_admins %}
 
-<div class="admin-card">
 
 
-    <div class="admin-header">
-
-        <div class="admin-avatar">
-            👤
-        </div>
+<div class="client-card">
 
 
-        <div>
-            <h3>
-                {{ admin.username }}
-            </h3>
-
-            <span class="pending-badge">
-                Awaiting Approval
-            </span>
-
-        </div>
-
-    </div>
+<div class="client-header">
 
 
-
-    <div class="admin-details">
-
-
-        <p>
-            <strong>Username:</strong>
-            {{ admin.username }}
-        </p>
+<div>
 
 
-        <p>
-            <strong>Email:</strong>
-            {{ admin.email|default:"-" }}
-        </p>
+<h3>
+
+👤 {{admin.username}}
+
+</h3>
 
 
-        <p>
-            <strong>Phone:</strong>
-            {{ admin.phone_number|default:"-" }}
-        </p>
+<small>
 
+{{admin.email|default:"No Email"}}
 
-        <p>
-            <strong>Role:</strong>
-            Admin
-        </p>
-
-
-        <p>
-            <strong>Registered:</strong>
-            {{ admin.date_joined|date:"M d, Y" }}
-        </p>
-
-
-    </div>
-
-
-
-    <div class="admin-actions">
-
-
-        <a href="{% url 'approve_admin' admin.id %}"
-           class="btn green">
-
-            Approve
-
-        </a>
-
-
-        {% if admin.phone_number %}
-
-        <a href="https://wa.me/{{ admin.phone_number }}"
-           target="_blank"
-           class="btn blue">
-
-            WhatsApp
-
-        </a>
-
-
-        <a href="tel:{{ admin.phone_number }}"
-           class="btn yellow">
-
-            Call
-
-        </a>
-
-        {% endif %}
-
-
-    </div>
+</small>
 
 
 </div>
+
+
+<span class="btn yellow">
+
+Pending
+
+</span>
+
+
+</div>
+
+
+
+
+
+<div style="padding:20px;">
+
+
+<p>
+
+<b>Phone:</b>
+
+{{admin.phone_number|default:"-"}}
+
+</p>
+
+
+
+<p>
+
+<b>Date Joined:</b>
+
+{{admin.date_joined|date:"M d, Y"}}
+
+</p>
+
+
+
+<p>
+
+<b>Role:</b>
+
+Admin
+
+</p>
+
+
+
+
+<div class="actions">
+
+
+<a href="{% url 'approve_admin' admin.id %}"
+
+class="btn green">
+
+Approve
+
+</a>
+
+
+
+
+{% if admin.phone_number %}
+
+
+<a href="https://wa.me/{{admin.phone_number}}"
+
+target="_blank"
+
+class="btn blue">
+
+WhatsApp
+
+</a>
+
+
+
+<a href="tel:{{admin.phone_number}}"
+
+class="btn yellow">
+
+Call
+
+</a>
+
+
+
+{% endif %}
+
+
+
+</div>
+
+
+
+</div>
+
+
+
+</div>
+
+
 
 
 {% empty %}
 
-<div class="empty-box">
+
+<div style="padding:20px;">
 
 No pending admin requests.
 
@@ -487,106 +646,452 @@ No pending admin requests.
 {% endfor %}
 
 
-</div>
 
 </div>
 
 
+</div>
 
-<!-- NOTIFICATIONS -->
+
+
+
+
+
+
+<!-- =================================
+        OWNER NOTIFICATIONS
+================================== -->
+
+
 <div class="notify-box">
-    <div class="notify-head">
-        <h3>📢 Notifications</h3>
-        <button class="toggle-btn" onclick="toggleSection('notify')">Toggle</button>
-    </div>
 
-    <div class="notify-body" id="notify">
-        <form method="POST" action="{% url 'owner_send_notification' %}">
-            {% csrf_token %}
-            <textarea name="message" required placeholder="Write notification..."></textarea>
-            <button class="send-btn">Send</button>
-        </form>
-    </div>
+
+<div class="notify-head">
+
+
+<h3>
+📢 Owner Notifications
+</h3>
+
+
+
+<button class="toggle-btn"
+onclick="toggleSection('ownerNotify')">
+
+Toggle
+
+</button>
+
+
+
 </div>
 
-<!-- USERS -->
+
+
+
+
+
+<div class="notify-body"
+id="ownerNotify">
+
+
+
+
+
+
+<!-- SEND TO ADMINS -->
+
+
+<h4>
+🛡 Send To Admins
+</h4>
+
+
+
+<form method="POST"
+action="{% url 'owner_send_notification' %}">
+
+
+{% csrf_token %}
+
+
+<input type="hidden"
+name="receiver_type"
+value="admin">
+
+
+
+<textarea
+name="message"
+required
+placeholder="Message for admins...">
+
+</textarea>
+
+
+
+<button class="send-btn">
+
+Send To Admins
+
+</button>
+
+
+
+</form>
+
+
+
+
+
+
+
+<hr>
+
+
+
+
+
+
+
+<!-- SEND TO CLIENTS -->
+
+
+<h4>
+👥 Send To Clients
+</h4>
+
+
+
+
+<form method="POST"
+action="{% url 'owner_send_notification' %}">
+
+
+{% csrf_token %}
+
+
+
+<input type="hidden"
+name="receiver_type"
+value="client">
+
+
+
+
+
+<textarea
+name="message"
+required
+placeholder="Message for clients...">
+
+</textarea>
+
+
+
+
+<button class="send-btn">
+
+Send To Clients
+
+</button>
+
+
+
+</form>
+
+
+
+
+</div>
+
+
+</div>
+
+    <!-- ======================================
+        CLIENT RECORDS
+======================================= -->
+
+
 <div class="section">
+
+
 <div class="section-head">
-    <h3>Users</h3>
-    <button class="toggle-btn" onclick="toggleSection('users')">Toggle</button>
+
+
+<h3>
+👥 Client Records
+</h3>
+
+
+<button class="toggle-btn"
+onclick="toggleSection('clientRecords')">
+
+Toggle
+
+</button>
+
+
 </div>
 
-<div class="table-wrap" id="users">
-<table>
-<tr>
-    <th>User</th>
-    <th>Role</th>
-    <th>Phone</th>
-    <th>Email</th>
-    <th>Actions</th>
-</tr>
 
-{% for user in users %}
-<tr>
-    <td>{{ user.username }}</td>
-    <td>
-        {% if user.is_superuser %}Owner
-        {% elif user.is_staff %}Admin
-        {% else %}Client{% endif %}
-    </td>
-    <td>{{ user.phone_number|default:"-" }}</td>
-    <td>{{ user.email|default:"-" }}</td>
 
-    <td class="actions">
-        <a href="{% url 'admin_view_user' user.id %}" class="btn blue">View</a>
-        <a href="{% url 'admin_block_user' user.id %}" class="btn yellow">Block</a>
-        <a href="{% url 'admin_delete_user' user.id %}" class="btn red">Delete</a>
-    </td>
-</tr>
-{% endfor %}
-</table>
+
+
+<div class="table-wrap active"
+id="clientRecords">
+
+
+
+
+
+{% for client in clients %}
+
+
+
+
+
+<div class="client-card">
+
+
+
+
+
+<!-- CLIENT HEADER -->
+
+
+<div class="client-header">
+
+
+<div>
+
+
+<h3>
+
+👤 {{client.username}}
+
+</h3>
+
+
+
+<small>
+
+{{client.email|default:"No Email"}}
+
+{% if client.phone_number %}
+
+<br>
+
+📞 {{client.phone_number}}
+
+{% endif %}
+
+
+</small>
+
+
 </div>
+
+
+
+
+<button class="btn blue"
+
+onclick="toggleSection('client{{client.id}}')">
+
+Open
+
+</button>
+
+
+
 </div>
 
-    
-<!-- SAVINGS (FULL DETAILS FIXED) -->
+
+
+
+
+
+
+<!-- CLIENT DETAILS BODY -->
+
+
+<div id="client{{client.id}}"
+style="display:none;padding:20px;">
+
+
+
+
+
+
+
+<!-- PROFILE -->
+
+
 <div class="section">
+
+
 <div class="section-head">
-    <h3>Savings</h3>
-    <button class="toggle-btn" onclick="toggleSection('savings')">Toggle</button>
+
+<h4>
+👤 Client Profile
+</h4>
+
 </div>
 
-<div class="table-wrap" id="savings">
+
+
+<div style="padding:20px;">
+
+
+
+<p>
+
+<b>Username:</b>
+
+{{client.username}}
+
+</p>
+
+
+
+<p>
+
+<b>Email:</b>
+
+{{client.email|default:"-"}}
+
+</p>
+
+
+
+<p>
+
+<b>Phone:</b>
+
+{{client.phone_number|default:"-"}}
+
+</p>
+
+
+
+<p>
+
+<b>Date Joined:</b>
+
+{{client.date_joined|date:"M d, Y"}}
+
+</p>
+
+
+
+</div>
+
+
+</div>
+
+
+
+
+
+
+
+
+
+<!-- ===============================
+        SAVINGS HISTORY
+================================ -->
+
+
+<div class="section">
+
+
+<div class="section-head">
+
+<h4>
+💰 Savings History
+</h4>
+
+
+</div>
+
+
+
+
+
+<div class="table-wrap active">
+
+
 <table>
+
+
 <tr>
-    <th>User</th>
-    <th>Amount</th>
-    <th>Status</th>
-    <th>Plan</th>
-    <th>Duration</th>
-    <th>Date</th>
-    <th>Screenshot</th>
-    <th>Actions</th>
+
+<th>
+Date
+</th>
+
+
+<th>
+Amount
+</th>
+
+
+<th>
+Plan
+</th>
+
+
+<th>
+Status
+</th>
+
+
+<th>
+Action
+</th>
+
+
 </tr>
+
+
+
+
 
 {% for s in savings %}
+
+
+
+{% if s.user.id == client.id %}
+
+
+
 <tr>
-    <td>{{ s.user.username }}</td>
-    <td>₦{{ s.amount }}</td>
-    <td>{{ s.status }}</td>
-  <td>
+
+
+<td>
+
+{{s.created_at|date:"M d, Y"}}
+
+</td>
+
+
+
+<td>
+
+₦{{s.amount}}
+
+</td>
+
+
+
+
+<td>
+
 
 {% if s.plan_type %}
 
-<span class="plan-badge {{ s.plan_type }}">
-    {{ s.plan_type|title }}
-</span>
-
-{% elif s.card and s.card.frequency %}
-
-<span class="plan-badge {{ s.card.frequency }}">
-    {{ s.card.frequency|title }}
-</span>
+{{s.plan_type|title}}
 
 {% else %}
 
@@ -594,141 +1099,830 @@ No pending admin requests.
 
 {% endif %}
 
+
 </td>
-    <td>
-    {{ s.duration_display }}
+
+
+
+
+<td>
+
+{{s.status}}
+
 </td>
-    <td>{{ s.created_at|date:"Y-m-d" }}</td>
 
-   <td>
 
-{% if s.screenshot %}
 
-<div class="shot-box">
 
-    <!-- Preview -->
-    <a href="{{ s.screenshot.url }}" target="_blank">
-        <img
-            src="{{ s.screenshot.url }}"
-            class="thumb"
-        >
-    </a>
+<td class="actions">
 
-    <!-- Buttons -->
-    <div class="shot-actions">
 
-        <!-- View -->
-        <a
-            href="{{ s.screenshot.url }}"
-            target="_blank"
-            class="mini-btn blue"
-        >
-            View
-        </a>
+<a href="{% url 'approve_saving' s.id %}"
 
-       <a href="{{ s.screenshot.url }}?fl_attachment" class="mini-btn green">
-    Download
+class="btn green">
+
+Approve
+
 </a>
 
-    </div>
 
-</div>
 
-{% else %}
-—
+<a href="{% url 'reject_saving' s.id %}"
+
+class="btn red">
+
+Reject
+
+</a>
+
+
+</td>
+
+
+
+</tr>
+
+
 
 {% endif %}
 
+
+
+{% empty %}
+
+
+
+<tr>
+
+<td colspan="5">
+
+No savings records.
+
 </td>
 
-    <td class="actions">
-        <a href="{% url 'approve_saving' s.id %}" class="btn green">Approve</a>
-        <a href="{% url 'payout_saving' s.id %}" class="btn blue">Payout</a>
-        <a href="{% url 'reject_saving' s.id %}" class="btn red">Reject</a>
-    </td>
 </tr>
+
+
 {% endfor %}
+
+
+
 </table>
-</div>
+
+
 </div>
 
-<!-- LOANS -->
+
+
+</div>
+
+
+
+
+
+
+
+
+
+<!-- ===============================
+        WITHDRAWAL HISTORY
+================================ -->
+
+
 <div class="section">
+
+
 <div class="section-head">
-    <h3>Loans</h3>
-    <button onclick="toggleSection('loans')" class="toggle-btn">Toggle</button>
+
+<h4>
+💸 Withdrawal History
+</h4>
+
 </div>
 
-<div class="table-wrap" id="loans">
+
+
+
+
+
+<div class="table-wrap active">
+
+
 <table>
+
+
+
 <tr>
-    <th>User</th>
-    <th>Phone</th>
-    <th>Amount</th>
-    <th>Status</th>
-    <th>Actions</th>
+
+<th>
+Date
+</th>
+
+
+<th>
+Amount
+</th>
+
+
+<th>
+Status
+</th>
+
+
+<th>
+Action
+</th>
+
+
 </tr>
 
-{% for loan in loans %}
-<tr>
-    <td>{{ loan.user.username }}</td>
-    <td>{{ loan.user.phone_number|default:"-" }}</td>
-    <td>₦{{ loan.amount }}</td>
-    <td>{{ loan.status }}</td>
 
-    <td class="actions">
-        <a href="{% url 'approve_loan' loan.id %}" class="btn green">Approve</a>
-        <a href="{% url 'disburse_loan' loan.id %}" class="btn blue">Payout</a>
-        <a href="{% url 'reject_loan' loan.id %}" class="btn red">Reject</a>
-    </td>
-</tr>
-{% endfor %}
-</table>
-</div>
-</div>
 
-<!-- WITHDRAWALS -->
-<div class="section">
-<div class="section-head">
-    <h3>Withdrawals</h3>
-    <button onclick="toggleSection('withdrawals')" class="toggle-btn">Toggle</button>
-</div>
 
-<div class="table-wrap" id="withdrawals">
-<table>
-<tr>
-    <th>User</th>
-    <th>Phone</th>
-    <th>Amount</th>
-    <th>Status</th>
-    <th>Actions</th>
-</tr>
 
 {% for w in withdrawals %}
+
+
+
+{% if w.user.id == client.id %}
+
+
+
+
+
 <tr>
-    <td>{{ w.user.username }}</td>
-     <!-- ✅ PHONE NUMBER ADDED -->
-    <td>{{ w.user.phone_number|default:"-" }}</td>
 
-    <td>₦{{ w.amount }}</td>
-    <td>{{ w.status }}</td>
 
-    <td class="actions">
-        <a href="{% url 'withdraw_approve' w.id %}" class="btn green">Approve</a>
-        <a href="{% url 'withdraw_reject' w.id %}" class="btn red">Reject</a>
-        <a href="{% url 'withdraw_delete' w.id %}" class="btn blue">Delete</a>
-    </td>
+<td>
+
+{{w.created_at|date:"M d, Y"}}
+
+</td>
+
+
+
+
+<td>
+
+₦{{w.amount}}
+
+</td>
+
+
+
+<td>
+
+{{w.status}}
+
+</td>
+
+
+
+
+<td class="actions">
+
+
+<a href="{% url 'withdraw_approve' w.id %}"
+
+class="btn green">
+
+Approve
+
+</a>
+
+
+
+<a href="{% url 'withdraw_reject' w.id %}"
+
+class="btn red">
+
+Reject
+
+</a>
+
+
+
+</td>
+
+
+
 </tr>
+
+
+
+
+{% endif %}
+
+
+
+{% empty %}
+
+
+<tr>
+
+<td colspan="4">
+
+No withdrawal records.
+
+</td>
+
+</tr>
+
+
+
 {% endfor %}
+
+
+
+
+
 </table>
+
+
 </div>
+
+
+
 </div>
+
+
+
+
+
+
+
+
+
+<!-- ===============================
+            LOAN HISTORY
+================================ -->
+
+
+<div class="section">
+
+
+<div class="section-head">
+
+<h4>
+🏦 Loan History
+</h4>
+
+
+</div>
+
+
+
+
+
+
+<div class="table-wrap active">
+
+
+<table>
+
+
+
+<tr>
+
+<th>
+Date
+</th>
+
+
+<th>
+Amount
+</th>
+
+
+<th>
+Reason
+</th>
+
+
+<th>
+Status
+</th>
+
+
+<th>
+Action
+</th>
+
+
+</tr>
+
+
+
+
+
+
+
+{% for loan in loans %}
+
+
+
+{% if loan.user.id == client.id %}
+
+
+
+
+
+
+<tr>
+
+
+
+<td>
+
+{{loan.created_at|date:"M d, Y"}}
+
+</td>
+
+
+
+
+<td>
+
+₦{{loan.amount}}
+
+</td>
+
+
+
+
+<td>
+
+{{loan.reason|default:"-"}}
+
+</td>
+
+
+
+
+<td>
+
+{{loan.status}}
+
+</td>
+
+
+
+
+<td class="actions">
+
+
+<a href="{% url 'approve_loan' loan.id %}"
+
+class="btn green">
+
+Approve
+
+</a>
+
+
+
+<a href="{% url 'disburse_loan' loan.id %}"
+
+class="btn blue">
+
+Payout
+
+</a>
+
+
+
+
+<a href="{% url 'reject_loan' loan.id %}"
+
+class="btn red">
+
+Reject
+
+</a>
+
+
+
+
+</td>
+
+
+
+</tr>
+
+
+
+
+{% endif %}
+
+
+
+
+{% empty %}
+
+
+
+<tr>
+
+<td colspan="5">
+
+No loan records.
+
+</td>
+
+</tr>
+
+
+
+{% endfor %}
+
+
+
+
+
+</table>
+
+
+</div>
+
+
+
+</div>
+
+
+
+
+
+
+
+
+</div>
+<!-- END CLIENT BODY -->
+
+
+
+</div>
+<!-- END CLIENT CARD -->
+
+
+
+
+
+{% empty %}
+
+
+
+<div style="padding:20px;">
+
+No registered clients found.
+
+</div>
+
+
+
+{% endfor %}
+
+
+
+
+
+</div>
+
+
+</div>
+
+<!-- ======================================
+            ADMIN RECORDS
+======================================= -->
+
+
+<div class="section">
+
+
+<div class="section-head">
+
+
+<h3>
+🛡 Admin Records
+</h3>
+
+
+
+<button class="toggle-btn"
+onclick="toggleSection('adminRecords')">
+
+Toggle
+
+</button>
+
+
+
+</div>
+
+
+
+
+
+
+<div class="table-wrap active"
+id="adminRecords">
+
+
+
+
+
+
+{% for admin in admins %}
+
+
+
+
+
+
+<div class="client-card">
+
+
+
+
+
+<div class="client-header">
+
+
+<div>
+
+
+<h3>
+
+🛡 {{admin.username}}
+
+</h3>
+
+
+
+<small>
+
+{{admin.email|default:"No Email"}}
+
+{% if admin.phone_number %}
+
+<br>
+
+📞 {{admin.phone_number}}
+
+{% endif %}
+
+
+</small>
+
+
+</div>
+
+
+
+
+
+<span class="btn blue">
+
+Admin
+
+</span>
+
+
+
+</div>
+
+
+
+
+
+
+
+<div style="padding:20px;">
+
+
+
+<p>
+
+<b>Username:</b>
+
+{{admin.username}}
+
+</p>
+
+
+
+
+<p>
+
+<b>Email:</b>
+
+{{admin.email|default:"-"}}
+
+</p>
+
+
+
+
+<p>
+
+<b>Phone:</b>
+
+{{admin.phone_number|default:"-"}}
+
+</p>
+
+
+
+
+<p>
+
+<b>Date Joined:</b>
+
+{{admin.date_joined|date:"M d, Y"}}
+
+</p>
+
+
+
+
+<p>
+
+<b>Status:</b>
+
+
+{% if admin.is_active %}
+
+<span class="btn green">
+
+Active
+
+</span>
+
+
+{% else %}
+
+<span class="btn red">
+
+Blocked
+
+</span>
+
+
+{% endif %}
+
+
+
+</p>
+
+
+
+
+
+
+
+<div class="actions">
+
+
+
+<a href="{% url 'admin_view_user' admin.id %}"
+
+class="btn blue">
+
+View
+
+</a>
+
+
+
+
+<a href="{% url 'admin_block_user' admin.id %}"
+
+class="btn yellow">
+
+Block
+
+</a>
+
+
+
+
+<a href="{% url 'admin_delete_user' admin.id %}"
+
+class="btn red">
+
+Delete
+
+</a>
+
+
+
+
+</div>
+
+
+
+</div>
+
+
+
+
+</div>
+
+
+
+
+
+
+
+{% empty %}
+
+
+
+<div style="padding:20px;">
+
+No admin records found.
+
+</div>
+
+
+
+
+{% endfor %}
+
+
+
+
+
+
+</div>
+
+
+</div>
+
+
+
+
+
+
+
+
+
+
+<!-- ======================================
+            JAVASCRIPT
+======================================= -->
+
 
 <script>
+
+
 function toggleSection(id){
-    document.getElementById(id).classList.toggle("active");
+
+
+let element=document.getElementById(id);
+
+
+
+if(!element){
+
+return;
+
 }
+
+
+
+if(
+element.style.display==="block"
+){
+
+
+element.style.display="none";
+
+
+}
+
+else{
+
+
+element.style.display="block";
+
+
+}
+
+
+
+}
+
+
+
 </script>
 
+
+ 
 </body>
 </html>
+
+
+
+
+
+
