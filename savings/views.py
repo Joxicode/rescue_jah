@@ -2264,7 +2264,9 @@ def withdraw_view(request):
             request,
             "Withdrawal submitted."
         )
-
+        return redirect(
+           "dashboard"
+        )
         # =====================================================
         # 🚫 ADMIN BLOCK USER
         # =====================================================
