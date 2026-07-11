@@ -1223,7 +1223,8 @@ autocomplete="off">
         <small>Available Balance</small>
 
         <div class="balance">
-            ₦{{ wallet_balance|default:0|floatformat:2 }}
+    Wallet: ₦{{ wallet_balance|floatformat:2 }}<br>
+    User Wallet: ₦{{ request.user.wallet_balance|floatformat:2 }}
         </div>
 
         <div class="action-grid">
