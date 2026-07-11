@@ -1219,14 +1219,12 @@ autocomplete="off">
 <div class="card wallet-card">
 
     <div class="card-body">
+<small>Available Balance</small>
 
-        <small>Available Balance</small>
-
-        <div class="balance">
-    Wallet: ₦{{ wallet_balance|floatformat:2 }}<br>
-    User Wallet: ₦{{ request.user.wallet_balance|floatformat:2 }}
-        </div>
-
+<div class="balance">
+    ₦{{ wallet_balance|default:0|floatformat:2 }}
+</div>
+        
         <div class="action-grid">
 
             <button class="action-btn save-btn"
