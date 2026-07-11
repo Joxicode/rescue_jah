@@ -574,67 +574,91 @@ Logout
 
 <div class="notification-card">
 
-<div class="notification-header">
+    <div class="notification-header d-flex justify-content-between align-items-center">
 
-<h4 class="mb-0">
+        <div class="d-flex align-items-center gap-2">
 
-🔔 Owner Notifications
+            <h4 class="mb-0">
+                🔔 Owner Notifications
+            </h4>
 
-</h4>
+            {% if unread_notifications %}
+                <span class="badge bg-danger rounded-pill">
+                    {{ unread_notifications }}
+                </span>
+            {% endif %}
 
-{% if unread_notifications %}
+        </div>
 
-<span class="badge bg-danger rounded-pill">
+        <button class="btn btn-light btn-sm fw-bold"
+                onclick="toggleSection('notificationBody', this)">
+            Show Notifications
+        </button>
 
-{{ unread_notifications }}
+    </div>
 
-</span>
+    <div class="notification-body"
+         id="notificationBody"
+         style="display:none;">
 
-{% endif %}
+        {% for notification in notifications %}
+
+        <div class="notification-item">
+
+            <h6 class="fw-bold mb-2">
+                {{ notification.title }}
+            </h6>
+
+            <p class="mb-3">
+                {{ notification.message }}
+            </p>
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                <small class="notification-time">
+                    {{ notification.created_at|date:"M d, Y h:i A" }}
+                </small>
+
+                {% if notification.is_read %}
+
+                    <span class="badge bg-success">
+                        ✓ Read
+                    </span>
+
+                {% else %}
+
+                    <a href="{% url 'mark_notification_read' notification.id %}"
+                       class="btn btn-success btn-sm">
+                        ✓ Mark as Read
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="text-center text-muted py-5">
+
+            <i class="fs-1">🔔</i>
+
+            <h5 class="mt-3">
+                No notifications available
+            </h5>
+
+            <p class="mb-0">
+                New notifications from the owner will appear here.
+            </p>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
 
 </div>
-
-<div class="notification-body">
-
-{% for notification in notifications %}
-
-<div class="notification-item">
-
-<h6 class="fw-bold">
-
-{{ notification.title }}
-
-</h6>
-
-<p class="mb-2">
-
-{{ notification.message }}
-
-</p>
-
-<div class="notification-time">
-
-{{ notification.created_at|date:"M d, Y h:i A" }}
-
-</div>
-
-</div>
-
-{% empty %}
-
-<div class="text-center text-muted py-5">
-
-No notifications available.
-
-</div>
-
-{% endfor %}
-
-</div>
-
-</div>
-
-
 <!-- ===========================================
             MONTHLY REPORT
 ============================================ -->
@@ -682,32 +706,46 @@ Generate Report
 <div class="section-card">
 
 
-<div class="section-top">
+<div class="section-top d-flex justify-content-between align-items-center flex-wrap">
 
-<h4 class="mb-0">
-    👥 Client Records
-</h4>
+    <div class="d-flex align-items-center gap-2">
 
+        <h4 class="mb-0">
+            👥 Client Records
+        </h4>
 
-<div class="search-box">
+        <span class="badge bg-primary rounded-pill">
+            {{ users|length }}
+        </span>
 
-<input
-type="text"
-id="clientSearch"
-placeholder="Search client username, phone or email..."
->
+    </div>
+
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+
+        <div class="search-box">
+
+            <input
+                type="text"
+                id="clientSearch"
+                placeholder="🔍 Search username, email or phone...">
+
+        </div>
+
+        <button
+            class="btn btn-primary btn-sm fw-bold"
+            onclick="toggleSection('clientRecords', this)">
+
+            Show Clients
+
+        </button>
+
+    </div>
 
 </div>
-
-
-</div>
-
-
 
 <div class="section-body"
-id="clientRecords"
-style="display:block;">
-
+     id="clientRecords"
+     style="display:none;">
 
 
 {% for u in users %}
@@ -790,15 +828,13 @@ Inactive
 
 <div class="p-3 text-end">
 
+    <button
+        class="btn btn-success"
+        onclick="toggleSection('client{{u.id}}', this)">
 
-<button
-class="btn btn-success"
-onclick="toggleSection('client{{u.id}}')">
+        👁 Open Client Records
 
-👁 Open Client Records
-
-</button>
-
+    </button>
 
 </div>
 
@@ -811,8 +847,8 @@ onclick="toggleSection('client{{u.id}}')">
 
 
 <div class="client-body"
-id="client{{u.id}}">
-
+     id="client{{u.id}}"
+     style="display:none;">
 
 
 
@@ -838,7 +874,7 @@ id="client{{u.id}}">
 
 <button
 class="open-btn"
-onclick="toggleSection('profile{{u.id}}')">
+onclick="toggleSection('profile{{u.id}}', this)">
 
 Open
 
@@ -983,7 +1019,7 @@ Inactive
 
 
 <button class="open-btn"
-onclick="toggleSection('saving{{u.id}}')">
+onclick="toggleSection('saving{{u.id}}', this)">
 
 Open
 
@@ -1291,7 +1327,7 @@ No savings records found.
 
 
 <button class="open-btn"
-onclick="toggleSection('withdraw{{u.id}}')">
+onclick="toggleSection('withdraw{{u.id}}', this)">
 
 Open
 
@@ -1590,7 +1626,7 @@ No withdrawal records found.
 
 
         <button class="open-btn"
-                onclick="toggleSection('loan{{u.id}}')">
+                onclick="toggleSection('loan{{u.id}}', this)">
 
             Open
 
@@ -1854,7 +1890,7 @@ No withdrawal records found.
 
 <button class="btn btn-outline-danger"
 
-onclick="toggleSection('client{{u.id}}')">
+onclick="toggleSection('client{{u.id}}', this)"
 
 
 Close Client
@@ -2023,93 +2059,117 @@ Close
 
 <script>
 
-
 /* =====================================
         COLLAPSIBLE SECTIONS
 ===================================== */
 
+function toggleSection(id, btn){
 
-function toggleSection(id){
+    const section = document.getElementById(id);
 
+    if(!section) return;
 
-    let section = document.getElementById(id);
+    if(section.style.display === "none" || section.style.display === ""){
 
+        section.style.display = "block";
 
-    if(section.style.display === "block"){
+        if(btn){
 
-        section.style.display="none";
+            let text = btn.innerText;
+
+            text = text.replace("Show", "Hide");
+            text = text.replace("Open", "Close");
+
+            btn.innerText = text;
+        }
+
+    }else{
+
+        section.style.display = "none";
+
+        if(btn){
+
+            let text = btn.innerText;
+
+            text = text.replace("Hide", "Show");
+            text = text.replace("Close", "Open");
+
+            btn.innerText = text;
+        }
 
     }
-
-    else{
-
-        section.style.display="block";
-
-    }
-
 
 }
 
 
+/* =====================================
+        CLIENT SEARCH
+===================================== */
 
+document.addEventListener("DOMContentLoaded", function(){
 
+    const search = document.getElementById("clientSearch");
+
+    if(search){
+
+        search.addEventListener("keyup", function(){
+
+            const value = this.value.toLowerCase().trim();
+
+            document.querySelectorAll(".client-card").forEach(function(card){
+
+                const data = (card.dataset.client || "").toLowerCase();
+
+                if(data.includes(value)){
+
+                    card.style.display = "";
+
+                }else{
+
+                    card.style.display = "none";
+
+                }
+
+            });
+
+        });
+
+    }
+
+});
 
 
 /* =====================================
         USER MODAL
 ===================================== */
 
-
 function openUserModal(
-username,
-email,
-phone,
-date,
-status
+    username,
+    email,
+    phone,
+    date,
+    status
 ){
 
+    document.getElementById("m_username").innerText = username;
+    document.getElementById("m_email").innerText = email;
+    document.getElementById("m_phone").innerText = phone;
+    document.getElementById("m_date").innerText = date;
 
-document.getElementById("m_username").innerText=username;
+    document.getElementById("m_status").innerText =
+        status == "True" ? "Active" : "Inactive";
 
-
-document.getElementById("m_email").innerText=email;
-
-
-document.getElementById("m_phone").innerText=phone;
-
-
-document.getElementById("m_date").innerText=date;
-
-
-
-document.getElementById("m_status").innerText =
-status=="True" ? "Active" : "Inactive";
-
-
-
-document.getElementById("userModal").style.display="flex";
-
+    document.getElementById("userModal").style.display = "flex";
 
 }
-
-
-
-
 
 
 function closeUserModal(){
 
-
-document.getElementById("userModal").style.display="none";
-
+    document.getElementById("userModal").style.display = "none";
 
 }
 
-
-
-
 </script>
-
-
 
 {% endblock %}
