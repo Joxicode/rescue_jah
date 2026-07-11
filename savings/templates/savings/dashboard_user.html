@@ -452,143 +452,108 @@ body{
 
 }
 
-
-
-/* HISTORY CARDS */
-
-
+/* ================= HISTORY CARDS ================= */
 
 .history-grid{
-
     display:grid;
-
     grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
-
     gap:18px;
-
+    align-items:stretch;
 }
-
-
 
 .history-item{
-
+    display:flex;
+    flex-direction:column;
     background:#f8fafc;
-
     border-radius:24px;
-
     padding:20px;
-
     border:1px solid #e5e7eb;
-
-    transition:0.3s ease;
-
+    transition:.3s ease;
     cursor:pointer;
-
+    min-height:340px;
+    height:100%;
 }
-
-
 
 .history-item:hover{
-
     transform:translateY(-4px);
-
-    box-shadow:0 15px 25px rgba(0,0,0,0.08);
-
+    box-shadow:0 15px 25px rgba(0,0,0,.08);
 }
-
-
 
 .history-top{
-
     display:flex;
-
     justify-content:space-between;
-
     align-items:center;
-
     margin-bottom:15px;
-
 }
-
-
 
 .amount{
-
     font-size:1.3rem;
-
     font-weight:800;
-
     color:var(--rj-dark);
-
 }
-
-
 
 .history-info{
-
-    margin-bottom:10px;
-
+    margin-bottom:12px;
     color:var(--rj-muted);
-
     font-size:14px;
-
 }
 
+.history-content{
+    display:flex;
+    flex-direction:column;
+    flex:1;
+    margin-top:15px;
+}
 
+.history-content hr{
+    margin:12px 0;
+}
+
+.history-content p{
+    margin-bottom:10px;
+    font-size:14px;
+    color:#475569;
+}
+
+.history-content .btn{
+    margin-top:auto;
+}
+
+.loan-reason{
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+}
 
 .badge-status{
-
     padding:7px 12px;
-
     border-radius:50px;
-
     font-size:12px;
-
     font-weight:700;
-
 }
-
-
 
 .approved{
-
     background:#dcfce7;
-
     color:#166534;
-
 }
-
-
 
 .pending{
-
     background:#fef3c7;
-
     color:#92400e;
-
 }
-
-
 
 .rejected{
-
     background:#fee2e2;
-
     color:#991b1b;
-
 }
-
-
 
 .empty-box{
-
     text-align:center;
-
     padding:30px;
-
     color:var(--rj-muted);
-
 }
+
 
 /* ================= HISTORY CONTENT ================= */
 
@@ -1400,7 +1365,6 @@ autocomplete="off">
 
 </div>
 
-
 <!-- ===========================================================
                 WITHDRAWAL HISTORY
 =========================================================== -->
@@ -1408,15 +1372,15 @@ autocomplete="off">
 <div class="section-card">
 
     <div class="section-header header-yellow d-flex justify-content-between align-items-center">
-    <span>💸 Withdrawal History</span>
+        <span>💸 Withdrawal History</span>
 
-    <button class="btn btn-light btn-sm fw-bold"
-            onclick="toggleSection('withdrawHistory', this)">
-        Show Records
-    </button>
-</div>
+        <button class="btn btn-light btn-sm fw-bold"
+                onclick="toggleSection('withdrawHistory', this)">
+            Show Records
+        </button>
+    </div>
 
-<div class="section-body" id="withdrawHistory" style="display:none;">
+    <div class="section-body" id="withdrawHistory" style="display:none;">
 
         <div class="history-grid">
 
@@ -1424,36 +1388,17 @@ autocomplete="off">
 
             <div class="history-item">
 
-                
+                <div class="history-top">
+                    <strong>{{ tx.bank_name }}</strong>
+                    <span class="toggle-icon">▼</span>
+                </div>
 
-                    <div class="history-top">
+                <div class="amount">
+                    ₦{{ tx.amount|floatformat:2 }}
+                </div>
 
-                        <strong>
-
-                            {{ tx.bank_name }}
-
-                        </strong>
-
-                        <span class="toggle-icon">
-
-                            ▼
-
-                        </span>
-
-                    </div>
-
-                    <div class="amount">
-
-                        ₦{{ tx.amount|floatformat:2 }}
-
-                    </div>
-
-                    <div class="history-info">
-
-                        {{ tx.created_at|date:"M d, Y" }}
-
-                    </div>
-
+                <div class="history-info">
+                    {{ tx.created_at|date:"M d, Y" }}
                 </div>
 
                 <div class="history-content">
@@ -1461,31 +1406,21 @@ autocomplete="off">
                     <hr>
 
                     <p>
-
                         <strong>Bank:</strong>
-
                         {{ tx.bank_name }}
-
                     </p>
 
                     <p>
-
                         <strong>Account:</strong>
-
                         {{ tx.account_number }}
-
                     </p>
 
                     <p>
-
                         <strong>Phone:</strong>
-
                         {{ tx.phone_number }}
-
                     </p>
 
                     <p>
-
                         <strong>Status:</strong>
 
                         {% if tx.status == "approved" %}
@@ -1501,16 +1436,13 @@ autocomplete="off">
                                 Rejected
                             </span>
                         {% endif %}
-
                     </p>
 
                     <button
                         class="btn btn-warning w-100"
                         data-bs-toggle="modal"
                         data-bs-target="#withdraw{{ tx.id }}">
-
                         View Full Details
-
                     </button>
 
                 </div>
@@ -1520,9 +1452,7 @@ autocomplete="off">
             {% empty %}
 
             <div class="empty-box">
-
                 No withdrawals
-
             </div>
 
             {% endfor %}
@@ -1534,23 +1464,22 @@ autocomplete="off">
 </div>
 
 
-
 <!-- ===========================================================
                     LOAN HISTORY
 =========================================================== -->
 
 <div class="section-card">
-<div class="section-header header-blue d-flex justify-content-between align-items-center">
-    <span>🏦 Loan History</span>
 
-    <button class="btn btn-light btn-sm fw-bold"
-            onclick="toggleSection('loanHistory', this)">
-        Show Records
-    </button>
-</div>
-    
+    <div class="section-header header-blue d-flex justify-content-between align-items-center">
+        <span>🏦 Loan History</span>
 
-<div class="section-body" id="loanHistory" style="display:none;">
+        <button class="btn btn-light btn-sm fw-bold"
+                onclick="toggleSection('loanHistory', this)">
+            Show Records
+        </button>
+    </div>
+
+    <div class="section-body" id="loanHistory" style="display:none;">
 
         <div class="history-grid">
 
@@ -1558,36 +1487,17 @@ autocomplete="off">
 
             <div class="history-item">
 
-                
+                <div class="history-top">
+                    <strong>Loan Request</strong>
+                    <span class="toggle-icon">▼</span>
+                </div>
 
-                    <div class="history-top">
+                <div class="amount">
+                    ₦{{ tx.amount|floatformat:2 }}
+                </div>
 
-                        <strong>
-
-                            Loan Request
-
-                        </strong>
-
-                        <span class="toggle-icon">
-
-                            ▼
-
-                        </span>
-
-                    </div>
-
-                    <div class="amount">
-
-                        ₦{{ tx.amount|floatformat:2 }}
-
-                    </div>
-
-                    <div class="history-info">
-
-                        {{ tx.created_at|date:"M d, Y" }}
-
-                    </div>
-
+                <div class="history-info">
+                    {{ tx.created_at|date:"M d, Y" }}
                 </div>
 
                 <div class="history-content">
@@ -1595,31 +1505,23 @@ autocomplete="off">
                     <hr>
 
                     <p>
-
                         <strong>Amount:</strong>
-
                         ₦{{ tx.amount|floatformat:2 }}
-
                     </p>
 
                     <p>
-
                         <strong>Reason:</strong>
-
-                        {{ tx.reason }}
-
+                        <span class="loan-reason">
+                            {{ tx.reason }}
+                        </span>
                     </p>
 
                     <p>
-
                         <strong>Duration:</strong>
-
                         {{ tx.duration }} Days
-
                     </p>
 
                     <p>
-
                         <strong>Status:</strong>
 
                         {% if tx.status == "approved" %}
@@ -1635,16 +1537,13 @@ autocomplete="off">
                                 Rejected
                             </span>
                         {% endif %}
-
                     </p>
 
                     <button
                         class="btn btn-primary w-100"
                         data-bs-toggle="modal"
                         data-bs-target="#loan{{ tx.id }}">
-
                         View Full Details
-
                     </button>
 
                 </div>
@@ -1654,9 +1553,7 @@ autocomplete="off">
             {% empty %}
 
             <div class="empty-box">
-
                 No loans
-
             </div>
 
             {% endfor %}
