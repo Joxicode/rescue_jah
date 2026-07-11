@@ -455,35 +455,35 @@ def dashboard(request):
     # ==========================
 
     approved_savings = (
-    Transaction.objects.filter(
+        Transaction.objects.filter(
         user=user,
         txn_type="saving",
         status="approved"
     ).aggregate(total=Sum("amount"))["total"]
     or Decimal("0.00")
-)
+    )
 
-approved_withdrawals = (
-    WithdrawalRequest.objects.filter(
+    approved_withdrawals = (
+        WithdrawalRequest.objects.filter(
         user=user,
         status__in=["approved", "paid"]
     ).aggregate(total=Sum("amount"))["total"]
     or Decimal("0.00")
-)
+    )
 
-approved_loans = (
-    LoanRequest.objects.filter(
+    approved_loans = (
+        LoanRequest.objects.filter(
         user=user,
         status="approved"
     ).aggregate(total=Sum("amount"))["total"]
     or Decimal("0.00")
-)
+    )
 
-wallet_balance = (
-    approved_savings
+    wallet_balance = (
+      approved_savings
     + approved_loans
     - approved_withdrawals
-)
+    )
 
 
 
