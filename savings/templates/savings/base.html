@@ -1,3 +1,4 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
@@ -804,50 +805,23 @@
 
         <li class="nav-item">
 
-          <a class="nav-link"
-             href="{% url 'home' %}">
-            Home
-          </a>
+          <a class="nav-link" href="{% url 'home' %}"><i class="fas fa-house me-2"></i>Home</a>
 
         </li>
 
         <li class="nav-item">
 
-          <a class="nav-link"
-             href="{% url 'about' %}">
-            About
-          </a>
+          <a class="nav-link" href="{% url 'about' %}"><i class="fas fa-circle-info me-2"></i>About</a>
 
         </li>
-
         <li class="nav-item">
 
-          <a class="nav-link"
-             href="https://m.me/61591983714415"
-             target="_blank">
-            News
-          </a>
+          <a class="nav-link" href="https://wa.me/message/L7HODT3SFPA5J1" target="_blank"><i class="fas fa-headset me-2"></i>Support</a>
 
         </li>
 
-        <li class="nav-item">
-
-          <a class="nav-link"
-             href="https://wa.me/message/L7HODT3SFPA5J1"
-             target="_blank">
-            Support
-          </a>
-
-        </li>
-
-        <li class="nav-item">
-
-          <a class="nav-link btn-start"
-             href="{% url 'signup' %}">
-            Get Started
-          </a>
-
-        </li>
+        <li class="nav-item"><a class="nav-link btn-start" href="{% url 'signup' %}"><i class="fas fa-user-plus me-2"></i>Register</a></li>
+<li class="nav-item"><a class="nav-link" href="{% url 'login' %}"><i class="fas fa-right-to-bracket me-2"></i>Login</a></li>
 
       </ul>
 
