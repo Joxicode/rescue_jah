@@ -660,18 +660,31 @@ def mark_notifications_read(request):
 @login_required
 def mark_reminders_read(request):
 
-    reminders = SavingsReminder.objects.filter(
+    savings_transactions = Transaction.objects.filter(
         user=request.user,
-        is_read=False
+        txn_type="saving",
+        status="approved"
     )
 
 
-    reminders.update(
-        is_read=True
+    reminder_ids = []
+
+
+    for tx in savings_transactions:
+
+        reminder_ids.append(
+            str(tx.id)
+        )
+
+
+    request.session["read_reminders"] = reminder_ids
+
+    request.session.modified = True
+
+
+    return redirect(
+        "dashboard"
     )
-
-
-    return redirect("dashboard")
     
     # =====================================================
 # 💰 SAVINGS SYSTEM
