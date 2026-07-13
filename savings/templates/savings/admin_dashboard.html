@@ -511,63 +511,42 @@ Logout
 
 <div class="stats-grid">
 
-<div class="stat-card green">
+    <!-- Total Clients -->
+    <div class="stat-card green">
+        <small>Total Clients</small>
+        <h3>{{ total_users }}</h3>
+        <div class="stat-icon">👥</div>
+    </div>
 
-<small>Total Members</small>
+    <!-- Total Savings -->
+    <div class="stat-card blue">
+        <small>Total Savings</small>
+        <h3>₦{{ total_savings|floatformat:2 }}</h3>
+        <div class="stat-icon">💰</div>
+    </div>
 
-<h3>{{ users|length }}</h3>
+    <!-- Total Withdrawals -->
+    <div class="stat-card orange">
+        <small>Total Withdrawals</small>
+        <h3>₦{{ total_withdrawals|floatformat:2 }}</h3>
+        <div class="stat-icon">💸</div>
+    </div>
 
-<div class="stat-icon">👥</div>
+    <!-- Total Loans -->
+    <div class="stat-card red">
+        <small>Total Loans</small>
+        <h3>₦{{ total_loans|floatformat:2 }}</h3>
+        <div class="stat-icon">🏦</div>
+    </div>
 
-</div>
-
-<div class="stat-card blue">
-
-<small>Total Savings</small>
-
-<h3>{{ transactions|length }}</h3>
-
-<div class="stat-icon">💰</div>
-
-</div>
-
-<div class="stat-card orange">
-
-<small>Pending Withdrawals</small>
-
-<h3>{{ pending_withdrawals }}</h3>
-
-<div class="stat-icon">💸</div>
-
-</div>
-
-<div class="stat-card red">
-
-<small>Pending Loans</small>
-
-<h3>{{ pending_loans }}</h3>
-
-<div class="stat-icon">🏦</div>
+    <!-- Available Balance -->
+    <div class="stat-card purple">
+        <small>Available Balance</small>
+        <h3>₦{{ total_balance|floatformat:2 }}</h3>
+        <div class="stat-icon">💳</div>
+    </div>
 
 </div>
-
-<div class="stat-card purple">
-
-<small>Total Balance</small>
-
-<h3>
-
-₦{{ total_balance|floatformat:2 }}
-
-</h3>
-
-<div class="stat-icon">💳</div>
-
-</div>
-
-</div>
-
-
 <!-- ===========================================
             OWNER NOTIFICATIONS
 ============================================ -->
