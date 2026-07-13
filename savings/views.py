@@ -343,7 +343,6 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
 from django.utils import timezone
 
-
 @login_required
 def dashboard(request):
 
@@ -401,7 +400,7 @@ def dashboard(request):
 
 
     # ==========================
-    # SAVINGS STATISTICS
+    # APPROVED SAVINGS
     # ==========================
 
     approved_savings = savings_transactions.filter(
@@ -416,6 +415,7 @@ def dashboard(request):
 
 
     today = timezone.now().date()
+
 
 
     daily_savings = approved_savings.filter(
@@ -466,6 +466,7 @@ def dashboard(request):
 
 
 
+
     # ==========================
     # LOANS
     # ==========================
@@ -480,7 +481,9 @@ def dashboard(request):
     )["total"] or Decimal("0.00")
 
 
+
     total_borrowed = total_loans
+
 
 
 
@@ -509,8 +512,9 @@ def dashboard(request):
 
 
 
+
     # ==========================
-    # SAVING REMINDERS
+    # SAVINGS REMINDERS
     # ==========================
 
     reminders = []
@@ -575,6 +579,7 @@ def dashboard(request):
         ).days
 
 
+
         plan = tx.plan_type
 
 
@@ -585,17 +590,23 @@ def dashboard(request):
 
         if plan == "daily":
 
-            tx.duration_display = f"Day {days+1}"
+            tx.duration_display = (
+                f"Day {days + 1}"
+            )
 
 
         elif plan == "weekly":
 
-            tx.duration_display = f"Week {(days//7)+1}"
+            tx.duration_display = (
+                f"Week {(days // 7) + 1}"
+            )
 
 
         elif plan == "monthly":
 
-            tx.duration_display = f"Month {(days//30)+1}"
+            tx.duration_display = (
+                f"Month {(days // 30) + 1}"
+            )
 
 
         else:
@@ -604,77 +615,142 @@ def dashboard(request):
 
 
 
+
+
     return render(
         request,
         "savings/dashboard_user.html",
         {
 
-            "transactions":transactions,
-
-            "savings_transactions":savings_transactions,
-
-            "withdrawal_transactions":withdrawal_transactions,
-
-            "loan_transactions":loan_transactions,
+            "transactions":
+                transactions,
 
 
-            # notifications
-
-            "notifications":notifications,
-
-            "unread_notifications":unread_notifications,
+            "savings_transactions":
+                savings_transactions,
 
 
-            # wallet
-
-            "wallet_balance":wallet_balance,
-
-
-            # savings cards
-
-            "total_savings":total_savings,
-
-            "daily_savings":daily_savings,
-
-            "weekly_savings":weekly_savings,
-
-            "monthly_savings":monthly_savings,
+            "withdrawal_transactions":
+                withdrawal_transactions,
 
 
-            # withdrawal
-
-            "total_withdrawals":total_withdrawals,
-
-            "total_withdrawn":total_withdrawn,
+            "loan_transactions":
+                loan_transactions,
 
 
-            # loans
 
-            "total_loans":total_loans,
+            # NOTIFICATIONS
 
-            "total_borrowed":total_borrowed,
-
-
-            # commission
-
-            "total_commission":total_commission,
+            "notifications":
+                notifications,
 
 
-            # reminders
+            "unread_notifications":
+                unread_notifications,
 
-            "reminders":reminders,
 
-            "reminder_count":len(reminders),
+
+            # WALLET
+
+            "wallet_balance":
+                wallet_balance,
+
+
+
+            # SAVINGS
+
+            "total_savings":
+                total_savings,
+
+
+            "daily_savings":
+                daily_savings,
+
+
+            "weekly_savings":
+                weekly_savings,
+
+
+            "monthly_savings":
+                monthly_savings,
+
+
+
+            # WITHDRAWALS
+
+            "total_withdrawals":
+                total_withdrawals,
+
+
+            "total_withdrawn":
+                total_withdrawn,
+
+
+
+            # LOANS
+
+            "total_loans":
+                total_loans,
+
+
+            "total_borrowed":
+                total_borrowed,
+
+
+
+            # COMMISSION
+
+            "total_commission":
+                total_commission,
+
+
+
+            # REMINDERS
+
+            "reminders":
+                reminders,
+
+
+            "reminder_count":
+                len(reminders),
 
         }
     )
 
 
 
+
+# ==============================
+# MARK NOTIFICATIONS READ
+# ==============================
+
+@login_required
+def mark_notifications_read(request):
+
+    Notification.objects.filter(
+        user=request.user,
+        is_read=False
+    ).update(
+        is_read=True
+    )
+
+
+    return redirect(
+        "dashboard"
+    )
+
+
+
+
+
+# ==============================
+# MARK SAVINGS REMINDERS READ
+# ==============================
+
 @login_required
 def mark_reminders_read(request):
 
-    request.session["read_reminders"] = list(
+    reminder_ids = list(
         Transaction.objects.filter(
             user=request.user,
             txn_type="saving",
@@ -685,10 +761,21 @@ def mark_reminders_read(request):
         )
     )
 
-    request.session.modified=True
+
+    request.session[
+        "read_reminders"
+    ] = [
+        str(x)
+        for x in reminder_ids
+    ]
 
 
-    return redirect("dashboard")
+    request.session.modified = True
+
+
+    return redirect(
+        "dashboard"
+    )
 
     # =====================================================
 # 💰 SAVINGS SYSTEM
