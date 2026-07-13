@@ -1361,6 +1361,92 @@ autocomplete="off">
     </div>
 
 </div>
+
+    <!-- ================= FINANCIAL SUMMARY ================= -->
+
+<div class="stats-grid mt-4">
+
+
+<div class="stat-card green">
+
+    <small>Daily Savings</small>
+
+    <h3>
+        ₦{{ daily_savings|floatformat:2 }}
+    </h3>
+
+    <div class="stat-icon">
+        📅
+    </div>
+
+</div>
+
+
+
+<div class="stat-card blue">
+
+    <small>Weekly Savings</small>
+
+    <h3>
+        ₦{{ weekly_savings|floatformat:2 }}
+    </h3>
+
+    <div class="stat-icon">
+        📆
+    </div>
+
+</div>
+
+
+
+<div class="stat-card purple">
+
+    <small>Monthly Savings</small>
+
+    <h3>
+        ₦{{ monthly_savings|floatformat:2 }}
+    </h3>
+
+    <div class="stat-icon">
+        🗓️
+    </div>
+
+</div>
+
+
+
+<div class="stat-card orange">
+
+    <small>Total Withdrawals</small>
+
+    <h3>
+        ₦{{ total_withdrawn|floatformat:2 }}
+    </h3>
+
+    <div class="stat-icon">
+        💸
+    </div>
+
+</div>
+
+
+
+<div class="stat-card red">
+
+    <small>Total Loans</small>
+
+    <h3>
+        ₦{{ total_borrowed|floatformat:2 }}
+    </h3>
+
+    <div class="stat-icon">
+        🏦
+    </div>
+
+</div>
+
+
+</div>
 <!-- ===========================================================
                     SAVINGS HISTORY
 =========================================================== -->
