@@ -164,7 +164,7 @@ path("saving/<int:id>/approve/", views.approve_saving, name="approve_saving"),
     # 🔔 NOTIFICATIONS
     # =====================================================
     path("notifications/read/", views.mark_notifications_read, name="mark_notifications_read"),
-
+    path("reminders/read/", views.mark_reminders_read, name="mark_reminders_read"),
 
     # =====================================================
     # 📄 LEGAL PAGES
