@@ -337,6 +337,12 @@ def logout_view(request):
 # 📊 CLIENT DASHBOARD
 # =====================================================
 
+from decimal import Decimal
+from django.db.models import Sum
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import render, redirect
+from django.utils import timezone
+
 
 @login_required
 def dashboard(request):
@@ -345,7 +351,7 @@ def dashboard(request):
 
 
     # ==========================
-    # USER TRANSACTIONS
+    # TRANSACTIONS
     # ==========================
 
     transactions = Transaction.objects.filter(
@@ -395,45 +401,46 @@ def dashboard(request):
 
 
     # ==========================
-    # TOTAL SAVINGS
+    # SAVINGS STATISTICS
     # ==========================
 
-    total_savings = savings_transactions.filter(
+    approved_savings = savings_transactions.filter(
         status="approved"
+    )
+
+
+    total_savings = approved_savings.aggregate(
+        total=Sum("amount")
+    )["total"] or Decimal("0.00")
+
+
+
+    today = timezone.now().date()
+
+
+    daily_savings = approved_savings.filter(
+        created_at__date=today
     ).aggregate(
         total=Sum("amount")
     )["total"] or Decimal("0.00")
 
 
 
-    # ==========================
-    # SAVINGS BREAKDOWN
-    # ==========================
-
-    daily_savings = savings_transactions.filter(
-        status="approved",
-        plan_type="daily"
+    weekly_savings = approved_savings.filter(
+        created_at__date__gte=today - timezone.timedelta(days=7)
     ).aggregate(
         total=Sum("amount")
     )["total"] or Decimal("0.00")
 
 
 
-    weekly_savings = savings_transactions.filter(
-        status="approved",
-        plan_type="weekly"
+    monthly_savings = approved_savings.filter(
+        created_at__month=today.month,
+        created_at__year=today.year
     ).aggregate(
         total=Sum("amount")
     )["total"] or Decimal("0.00")
 
-
-
-    monthly_savings = savings_transactions.filter(
-        status="approved",
-        plan_type="monthly"
-    ).aggregate(
-        total=Sum("amount")
-    )["total"] or Decimal("0.00")
 
 
 
@@ -441,14 +448,21 @@ def dashboard(request):
     # WITHDRAWALS
     # ==========================
 
-    total_withdrawals = withdrawal_transactions.filter(
+    approved_withdrawals = withdrawal_transactions.filter(
         status__in=[
             "approved",
             "paid"
         ]
-    ).aggregate(
+    )
+
+
+    total_withdrawals = approved_withdrawals.aggregate(
         total=Sum("amount")
     )["total"] or Decimal("0.00")
+
+
+
+    total_withdrawn = total_withdrawals
 
 
 
@@ -456,11 +470,17 @@ def dashboard(request):
     # LOANS
     # ==========================
 
-    total_loans = loan_transactions.filter(
+    approved_loans = loan_transactions.filter(
         status="approved"
-    ).aggregate(
+    )
+
+
+    total_loans = approved_loans.aggregate(
         total=Sum("amount")
     )["total"] or Decimal("0.00")
+
+
+    total_borrowed = total_loans
 
 
 
@@ -468,9 +488,10 @@ def dashboard(request):
     # COMMISSION
     # ==========================
 
-    total_commission = savings_transactions.aggregate(
+    total_commission = approved_savings.aggregate(
         total=Sum("commission")
     )["total"] or Decimal("0.00")
+
 
 
 
@@ -494,72 +515,49 @@ def dashboard(request):
 
     reminders = []
 
+
     read_reminders = request.session.get(
         "read_reminders",
         []
     )
 
 
-    for tx in savings_transactions.filter(
-        status="approved"
-    ):
+    for tx in approved_savings:
+
+
+        if str(tx.id) in read_reminders:
+            continue
+
+
 
         plan = tx.plan_type
 
 
         if not plan and tx.card:
-
             plan = tx.card.frequency
 
 
 
-        message = None
-
-
         if plan == "daily":
 
-            message = (
+            reminders.append(
                 f"Daily saving due ₦{tx.amount}"
             )
 
 
         elif plan == "weekly":
 
-            message = (
+            reminders.append(
                 f"Weekly saving due ₦{tx.amount}"
             )
 
 
         elif plan == "monthly":
 
-            message = (
+            reminders.append(
                 f"Monthly saving due ₦{tx.amount}"
             )
 
-
-
-        if message:
-
-            reminders.append({
-
-                "id": str(tx.id),
-
-                "message": message,
-
-                "created_at": tx.created_at,
-
-                "is_read": str(tx.id) in read_reminders
-
-            })
-
-
-
-    reminder_count = len(
-        [
-            r for r in reminders
-            if not r["is_read"]
-        ]
-    )
 
 
 
@@ -581,30 +579,23 @@ def dashboard(request):
 
 
         if not plan and tx.card:
-
             plan = tx.card.frequency
 
 
 
         if plan == "daily":
 
-            tx.duration_display = (
-                f"Day {days + 1}"
-            )
+            tx.duration_display = f"Day {days+1}"
 
 
         elif plan == "weekly":
 
-            tx.duration_display = (
-                f"Week {(days // 7)+1}"
-            )
+            tx.duration_display = f"Week {(days//7)+1}"
 
 
         elif plan == "monthly":
 
-            tx.duration_display = (
-                f"Month {(days // 30)+1}"
-            )
+            tx.duration_display = f"Month {(days//30)+1}"
 
 
         else:
@@ -618,101 +609,86 @@ def dashboard(request):
         "savings/dashboard_user.html",
         {
 
-            "transactions": transactions,
+            "transactions":transactions,
 
-            "savings_transactions": savings_transactions,
+            "savings_transactions":savings_transactions,
 
-            "withdrawal_transactions": withdrawal_transactions,
+            "withdrawal_transactions":withdrawal_transactions,
 
-            "loan_transactions": loan_transactions,
-
-
-            "notifications": notifications,
-
-            "unread_notifications": unread_notifications,
+            "loan_transactions":loan_transactions,
 
 
-            "total_savings": total_savings,
+            # notifications
 
-            "daily_savings": daily_savings,
+            "notifications":notifications,
 
-            "weekly_savings": weekly_savings,
-
-            "monthly_savings": monthly_savings,
+            "unread_notifications":unread_notifications,
 
 
-            "total_withdrawals": total_withdrawals,
+            # wallet
 
-            "total_loans": total_loans,
-
-
-            "total_commission": total_commission,
+            "wallet_balance":wallet_balance,
 
 
-            "wallet_balance": wallet_balance,
+            # savings cards
+
+            "total_savings":total_savings,
+
+            "daily_savings":daily_savings,
+
+            "weekly_savings":weekly_savings,
+
+            "monthly_savings":monthly_savings,
 
 
-            "reminders": reminders,
+            # withdrawal
 
-            "reminder_count": reminder_count,
+            "total_withdrawals":total_withdrawals,
+
+            "total_withdrawn":total_withdrawn,
+
+
+            # loans
+
+            "total_loans":total_loans,
+
+            "total_borrowed":total_borrowed,
+
+
+            # commission
+
+            "total_commission":total_commission,
+
+
+            # reminders
+
+            "reminders":reminders,
+
+            "reminder_count":len(reminders),
 
         }
     )
 
 
 
-# ==========================
-# MARK NOTIFICATIONS READ
-# ==========================
-
-@login_required
-def mark_notifications_read(request):
-
-    Notification.objects.filter(
-        user=request.user
-    ).update(
-        is_read=True
-    )
-
-
-    return redirect(
-        "dashboard"
-    )
-
-
-
-# ==========================
-# MARK SAVING REMINDERS READ
-# ==========================
-
 @login_required
 def mark_reminders_read(request):
 
-    savings_transactions = Transaction.objects.filter(
-        user=request.user,
-        txn_type="saving",
-        status="approved"
-    )
-
-
-    read_ids = []
-
-
-    for tx in savings_transactions:
-
-        read_ids.append(
-            str(tx.id)
+    request.session["read_reminders"] = list(
+        Transaction.objects.filter(
+            user=request.user,
+            txn_type="saving",
+            status="approved"
+        ).values_list(
+            "id",
+            flat=True
         )
-
-
-    request.session["read_reminders"] = read_ids
-
-    request.session.modified = True
-
-
-    return redirect(
-        "dashboard"
     )
+
+    request.session.modified=True
+
+
+    return redirect("dashboard")
 
     # =====================================================
 # 💰 SAVINGS SYSTEM
