@@ -1181,6 +1181,8 @@ autocomplete="off">
 
    <!-- ================= SAVINGS REMINDER TOOL ================= -->
 
+    <!-- ================= SAVINGS REMINDER BUTTON ================= -->
+
 <button class="tool-btn btn btn-warning"
         data-bs-toggle="modal"
         data-bs-target="#reminderModal">
@@ -1196,57 +1198,6 @@ autocomplete="off">
 </button>
 
 
-<!-- NEXT SAVINGS REMINDER CARD -->
-
-{% if next_savings_reminder %}
-
-<div class="alert alert-success shadow-sm border-0 rounded-4 mt-3">
-
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-
-
-        <div>
-
-            <strong>
-                ⏰ Savings Reminder:
-            </strong>
-
-            <br>
-
-            Your next savings payment of
-
-            <strong>
-                ₦{{ next_savings_reminder.amount|floatformat:2 }}
-            </strong>
-
-            is due on
-
-            <strong>
-                {{ next_savings_reminder.next_due_date|date:"M d, Y" }}
-            </strong>
-
-        </div>
-
-
-        {% if reminder_count > 0 %}
-
-        <a href="{% url 'mark_reminders_read' %}"
-           class="btn btn-success btn-sm fw-bold">
-
-            ✓ Mark as Read
-
-        </a>
-
-        {% endif %}
-
-
-    </div>
-
-</div>
-
-{% endif %}
-
-
 
 <!-- ================= REMINDER MODAL ================= -->
 
@@ -1255,144 +1206,125 @@ autocomplete="off">
      tabindex="-1">
 
 
-<div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
 
 
-<div class="modal-content">
+        <div class="modal-content">
 
 
 
-<div class="modal-header bg-warning">
+            <div class="modal-header bg-warning">
 
 
-<div class="d-flex justify-content-between align-items-center w-100">
+                <div class="d-flex justify-content-between align-items-center w-100">
 
 
-<h5 class="fw-bold mb-0">
+                    <h5 class="fw-bold mb-0">
+                        ⏰ Savings Reminders
+                    </h5>
 
-⏰ Savings Reminders
 
-</h5>
 
+                    {% if reminder_count > 0 %}
 
+                    <a href="{% url 'mark_reminders_read' %}"
+                       class="btn btn-light btn-sm fw-bold">
 
-{% if reminder_count > 0 %}
+                        ✓ Mark All Read
 
-<a href="{% url 'mark_reminders_read' %}"
-   class="btn btn-light btn-sm fw-bold">
+                    </a>
 
-Mark All Read
+                    {% endif %}
 
-</a>
 
-{% endif %}
 
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal">
 
+                    </button>
 
-<button type="button"
-        class="btn-close"
-        data-bs-dismiss="modal">
 
-</button>
+                </div>
 
 
-</div>
+            </div>
 
 
-</div>
 
 
+            <div class="modal-body">
 
 
-<div class="modal-body">
 
+                {% for reminder in reminders %}
 
 
-{% for reminder in reminders %}
+                <div class="card mb-3 border-0 shadow-sm">
 
 
-<div class="card mb-3 border-0 shadow-sm">
+                    <div class="card-body">
 
 
-<div class="card-body">
+                        {% if not reminder.is_read %}
 
+                        <span class="badge bg-danger mb-2">
+                            New
+                        </span>
 
-{% if not reminder.is_read %}
+                        {% endif %}
 
-<span class="badge bg-danger mb-2">
 
-New
 
-</span>
+                        <h6 class="fw-bold">
+                            ⏰ Savings Due
+                        </h6>
 
-{% endif %}
 
 
+                        <p class="mb-1">
+                            {{ reminder.message }}
+                        </p>
 
-<h6 class="fw-bold">
 
-⏰ Savings Due
 
-</h6>
+                    </div>
 
 
-<p class="mb-1">
+                </div>
 
-{{ reminder.message }}
 
-</p>
 
+                {% empty %}
 
 
-<small class="text-muted">
+                <div class="text-center text-muted py-4">
 
-{{ reminder.created_at|date:"M d, Y h:i A" }}
 
-</small>
+                    <div style="font-size:40px;">
+                        ⏰
+                    </div>
 
 
+                    <p class="mb-0">
+                        No reminders available
+                    </p>
 
-</div>
 
+                </div>
 
-</div>
 
+                {% endfor %}
 
 
-{% empty %}
 
+            </div>
 
-<div class="text-center text-muted py-4">
 
+        </div>
 
-<div style="font-size:40px">
 
-⏰
-
-</div>
-
-
-<p class="mb-0">
-
-No reminders available
-
-</p>
-
-
-</div>
-
-
-{% endfor %}
-
-
-
-</div>
-
-
-</div>
-
-
-</div>
+    </div>
 
 
 </div>
