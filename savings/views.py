@@ -407,9 +407,6 @@ def dashboard(request):
     )
 
 
-    today = timezone.now().date()
-
-
     total_savings = approved_savings.aggregate(
         total=Sum("amount")
     )["total"] or Decimal("0.00")
@@ -417,14 +414,14 @@ def dashboard(request):
 
 
     # ==========================
-    # PLAN BASED BALANCES
+    # PLAN TOTALS
     # ==========================
 
-    daily_transactions = []
+    daily_savings = Decimal("0.00")
 
-    weekly_transactions = []
+    weekly_savings = Decimal("0.00")
 
-    monthly_transactions = []
+    monthly_savings = Decimal("0.00")
 
 
 
@@ -440,37 +437,21 @@ def dashboard(request):
 
 
         if plan == "daily":
-            daily_transactions.append(tx)
+
+            daily_savings += tx.amount
+
 
 
         elif plan == "weekly":
-            weekly_transactions.append(tx)
+
+            weekly_savings += tx.amount
+
 
 
         elif plan == "monthly":
-            monthly_transactions.append(tx)
 
+            monthly_savings += tx.amount
 
-
-
-    daily_savings = sum(
-        [tx.amount for tx in daily_transactions],
-        Decimal("0.00")
-    )
-
-
-
-    weekly_savings = sum(
-        [tx.amount for tx in weekly_transactions],
-        Decimal("0.00")
-    )
-
-
-
-    monthly_savings = sum(
-        [tx.amount for tx in monthly_transactions],
-        Decimal("0.00")
-    )
 
 
 
@@ -492,8 +473,8 @@ def dashboard(request):
     )["total"] or Decimal("0.00")
 
 
-
     total_withdrawn = total_withdrawals
+
 
 
 
@@ -512,8 +493,9 @@ def dashboard(request):
     )["total"] or Decimal("0.00")
 
 
-
     total_borrowed = total_loans
+
+
 
 
 
@@ -529,8 +511,10 @@ def dashboard(request):
 
 
 
+
+
     # ==========================
-    # WALLET
+    # WALLET BALANCE
     # ==========================
 
     wallet_balance = (
@@ -540,6 +524,9 @@ def dashboard(request):
         -
         total_withdrawals
     )
+
+
+
 
 
 
@@ -558,7 +545,7 @@ def dashboard(request):
 
 
 
-    for tx in approved_savings:
+    for tx in savings_transactions:
 
 
         if str(tx.id) in read_reminders:
@@ -574,25 +561,48 @@ def dashboard(request):
 
 
 
-        if plan == "daily":
 
-            reminders.append(
-                f"Daily saving due ₦{tx.amount}"
-            )
+        if tx.status == "approved":
 
 
-        elif plan == "weekly":
+            if plan == "daily":
 
-            reminders.append(
-                f"Weekly saving due ₦{tx.amount}"
-            )
+                reminders.append({
+                    "id": tx.id,
+                    "message":
+                    f"Your daily savings of ₦{tx.amount} is active."
+                })
 
 
-        elif plan == "monthly":
+            elif plan == "weekly":
 
-            reminders.append(
-                f"Monthly saving due ₦{tx.amount}"
-            )
+                reminders.append({
+                    "id": tx.id,
+                    "message":
+                    f"Your weekly savings of ₦{tx.amount} is active."
+                })
+
+
+            elif plan == "monthly":
+
+                reminders.append({
+                    "id": tx.id,
+                    "message":
+                    f"Your monthly savings of ₦{tx.amount} is active."
+                })
+
+
+
+        elif tx.status == "pending":
+
+
+            reminders.append({
+                "id": tx.id,
+                "message":
+                f"Your {plan} savings payment of ₦{tx.amount} is waiting for approval."
+            })
+
+
 
 
 
@@ -616,8 +626,11 @@ def dashboard(request):
         plan = tx.plan_type
 
 
+
         if not plan and tx.card:
             plan = tx.card.frequency
+
+
 
 
 
@@ -645,6 +658,9 @@ def dashboard(request):
         else:
 
             tx.duration_display = "-"
+
+
+
 
 
 
@@ -723,6 +739,7 @@ def dashboard(request):
 
 
 
+
 # ==============================
 # MARK NOTIFICATIONS READ
 # ==============================
@@ -744,6 +761,7 @@ def mark_notifications_read(request):
 
 
 
+
 # ==============================
 # MARK SAVINGS REMINDERS READ
 # ==============================
@@ -753,8 +771,7 @@ def mark_reminders_read(request):
 
     reminder_ids = Transaction.objects.filter(
         user=request.user,
-        txn_type="saving",
-        status="approved"
+        txn_type="saving"
     ).values_list(
         "id",
         flat=True
