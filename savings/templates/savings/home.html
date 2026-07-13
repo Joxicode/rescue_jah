@@ -1,3 +1,4 @@
+
 {% extends "savings/base.html" %}
 {% load static %}
 
@@ -188,6 +189,12 @@
 }
 
 /* BUTTON */
+.hero-buttons{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:35px;}
+.btn-register,.btn-login{display:inline-flex;align-items:center;gap:10px;padding:15px 34px;border-radius:50px;font-weight:800;text-decoration:none;transition:.3s;}
+.btn-register{background:var(--gold);color:var(--primary-dark);}
+.btn-register:hover{background:var(--gold-dark);transform:translateY(-3px);}
+.btn-login{border:2px solid #fff;color:#fff;background:rgba(255,255,255,.08);}
+.btn-login:hover{background:#fff;color:var(--primary-dark);transform:translateY(-3px);}
 .btn-hero{
     display:inline-block;
     margin-top:35px;
@@ -328,7 +335,10 @@
 
                     </div>
 
-                    <a href="{% url 'signup' %}" class="btn-hero">Get Started</a>
+                    <div class="hero-buttons">
+<a href="{% url 'signup' %}" class="btn-register"><i class="fas fa-user-plus"></i> Register</a>
+<a href="{% url 'login' %}" class="btn-login"><i class="fas fa-right-to-bracket"></i> Login</a>
+</div>
 
                 </div>
             </div>
@@ -374,7 +384,10 @@
 
                     </div>
 
-                    <a href="{% url 'signup' %}" class="btn-hero">Get Started</a>
+                    <div class="hero-buttons">
+<a href="{% url 'signup' %}" class="btn-register"><i class="fas fa-user-plus"></i> Register</a>
+<a href="{% url 'login' %}" class="btn-login"><i class="fas fa-right-to-bracket"></i> Login</a>
+</div>
 
                 </div>
             </div>
@@ -420,7 +433,10 @@
 
                     </div>
 
-                    <a href="{% url 'signup' %}" class="btn-hero">Get Started</a>
+                    <div class="hero-buttons">
+<a href="{% url 'signup' %}" class="btn-register"><i class="fas fa-user-plus"></i> Register</a>
+<a href="{% url 'login' %}" class="btn-login"><i class="fas fa-right-to-bracket"></i> Login</a>
+</div>
 
                 </div>
             </div>
