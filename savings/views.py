@@ -657,6 +657,22 @@ def mark_notifications_read(request):
     return redirect(
         "dashboard"
     )
+@login_required
+def mark_reminders_read(request):
+
+    reminders = SavingsReminder.objects.filter(
+        user=request.user,
+        is_read=False
+    )
+
+
+    reminders.update(
+        is_read=True
+    )
+
+
+    return redirect("dashboard")
+    
     # =====================================================
 # 💰 SAVINGS SYSTEM
 # =====================================================
