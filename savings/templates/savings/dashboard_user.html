@@ -1166,6 +1166,115 @@ background:linear-gradient(135deg,#ea580c,#f97316);
 background:linear-gradient(135deg,#dc2626,#ef4444);
 
 }
+
+    /* ================= WALLET RESPONSIVE FIX ================= */
+
+.wallet-card{
+    width:100%;
+    overflow:hidden;
+}
+
+
+.wallet-card .card-body{
+    width:100%;
+    padding:25px;
+}
+
+
+.wallet-card small{
+    display:block;
+}
+
+
+.balance{
+    max-width:100%;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+
+
+/* keep wallet buttons inside card */
+
+.wallet-card .action-grid{
+    width:100%;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+}
+
+
+.wallet-card .action-btn{
+    width:100%;
+    min-width:0;
+    overflow:hidden;
+}
+
+
+
+/* Tablet */
+
+@media(max-width:992px){
+
+.wallet-card .action-grid{
+    grid-template-columns:repeat(3,1fr);
+}
+
+
+.balance{
+    font-size:2.2rem;
+}
+
+
+}
+
+
+
+/* Mobile */
+
+@media(max-width:768px){
+
+.wallet-card .card-body{
+    padding:20px 15px;
+}
+
+
+.balance{
+    font-size:1.8rem;
+}
+
+
+.wallet-card .action-grid{
+    grid-template-columns:1fr;
+    gap:12px;
+}
+
+
+.wallet-card .action-btn{
+    width:100%;
+}
+
+
+}
+
+
+
+/* Small phones */
+
+@media(max-width:400px){
+
+.balance{
+    font-size:1.5rem;
+}
+
+
+.wallet-card{
+    border-radius:20px;
+}
+
+
+}
 </style>
 
 <div class="container dashboard-wrapper">
