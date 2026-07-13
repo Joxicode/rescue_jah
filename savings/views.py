@@ -338,7 +338,6 @@ def logout_view(request):
 # =====================================================
 
 
-
 @login_required
 def dashboard(request):
 
@@ -377,9 +376,9 @@ def dashboard(request):
     )
 
 
+
     # ==========================
-    # USER NOTIFICATIONS
-    # OWNER ONLY SENDS THESE
+    # NOTIFICATIONS
     # ==========================
 
     notifications = Notification.objects.filter(
@@ -399,43 +398,69 @@ def dashboard(request):
     # TOTAL SAVINGS
     # ==========================
 
-    total_savings = sum(
-        tx.amount
-        for tx in savings_transactions
-        if tx.status == "approved"
-    )
+    total_savings = savings_transactions.filter(
+        status="approved"
+    ).aggregate(
+        total=Sum("amount")
+    )["total"] or Decimal("0.00")
 
 
 
     # ==========================
-    # TOTAL WITHDRAWALS
+    # SAVINGS BREAKDOWN
     # ==========================
 
-    total_withdrawals = sum(
-        item.amount
-        for item in withdrawal_transactions
-        if item.status in [
+    daily_savings = savings_transactions.filter(
+        status="approved",
+        plan_type="daily"
+    ).aggregate(
+        total=Sum("amount")
+    )["total"] or Decimal("0.00")
+
+
+
+    weekly_savings = savings_transactions.filter(
+        status="approved",
+        plan_type="weekly"
+    ).aggregate(
+        total=Sum("amount")
+    )["total"] or Decimal("0.00")
+
+
+
+    monthly_savings = savings_transactions.filter(
+        status="approved",
+        plan_type="monthly"
+    ).aggregate(
+        total=Sum("amount")
+    )["total"] or Decimal("0.00")
+
+
+
+    # ==========================
+    # WITHDRAWALS
+    # ==========================
+
+    total_withdrawals = withdrawal_transactions.filter(
+        status__in=[
             "approved",
             "paid"
         ]
-    )
+    ).aggregate(
+        total=Sum("amount")
+    )["total"] or Decimal("0.00")
 
 
 
     # ==========================
-    # TOTAL LOANS
+    # LOANS
     # ==========================
 
-    total_loans = (
-        LoanRequest.objects.filter(
-            user=user,
-            status="approved"
-        )
-        .aggregate(
-            total=Sum("amount")
-        )["total"]
-        or Decimal("0.00")
-    )
+    total_loans = loan_transactions.filter(
+        status="approved"
+    ).aggregate(
+        total=Sum("amount")
+    )["total"] or Decimal("0.00")
 
 
 
@@ -443,10 +468,9 @@ def dashboard(request):
     # COMMISSION
     # ==========================
 
-    total_commission = sum(
-        tx.commission or Decimal("0.00")
-        for tx in savings_transactions
-    )
+    total_commission = savings_transactions.aggregate(
+        total=Sum("commission")
+    )["total"] or Decimal("0.00")
 
 
 
@@ -454,35 +478,12 @@ def dashboard(request):
     # WALLET
     # ==========================
 
-    approved_savings = (
-        Transaction.objects.filter(
-        user=user,
-        txn_type="saving",
-        status="approved"
-    ).aggregate(total=Sum("amount"))["total"]
-    or Decimal("0.00")
-    )
-
-    approved_withdrawals = (
-        WithdrawalRequest.objects.filter(
-        user=user,
-        status__in=["approved", "paid"]
-    ).aggregate(total=Sum("amount"))["total"]
-    or Decimal("0.00")
-    )
-
-    approved_loans = (
-        LoanRequest.objects.filter(
-        user=user,
-        status="approved"
-    ).aggregate(total=Sum("amount"))["total"]
-    or Decimal("0.00")
-    )
-
     wallet_balance = (
-      approved_savings
-    + approved_loans
-    - approved_withdrawals
+        total_savings
+        +
+        total_loans
+        -
+        total_withdrawals
     )
 
 
@@ -492,6 +493,11 @@ def dashboard(request):
     # ==========================
 
     reminders = []
+
+    read_reminders = request.session.get(
+        "read_reminders",
+        []
+    )
 
 
     for tx in savings_transactions.filter(
@@ -507,25 +513,53 @@ def dashboard(request):
 
 
 
+        message = None
+
+
         if plan == "daily":
 
-            reminders.append(
+            message = (
                 f"Daily saving due ₦{tx.amount}"
             )
 
 
         elif plan == "weekly":
 
-            reminders.append(
+            message = (
                 f"Weekly saving due ₦{tx.amount}"
             )
 
 
         elif plan == "monthly":
 
-            reminders.append(
+            message = (
                 f"Monthly saving due ₦{tx.amount}"
             )
+
+
+
+        if message:
+
+            reminders.append({
+
+                "id": str(tx.id),
+
+                "message": message,
+
+                "created_at": tx.created_at,
+
+                "is_read": str(tx.id) in read_reminders
+
+            })
+
+
+
+    reminder_count = len(
+        [
+            r for r in reminders
+            if not r["is_read"]
+        ]
+    )
 
 
 
@@ -561,23 +595,15 @@ def dashboard(request):
 
         elif plan == "weekly":
 
-            weeks = (
-                days // 7
-            ) + 1
-
             tx.duration_display = (
-                f"Week {weeks}"
+                f"Week {(days // 7)+1}"
             )
 
 
         elif plan == "monthly":
 
-            months = (
-                days // 30
-            ) + 1
-
             tx.duration_display = (
-                f"Month {months}"
+                f"Month {(days // 30)+1}"
             )
 
 
@@ -592,57 +618,52 @@ def dashboard(request):
         "savings/dashboard_user.html",
         {
 
-            "transactions":
-                transactions,
+            "transactions": transactions,
 
-            "savings_transactions":
-                savings_transactions,
+            "savings_transactions": savings_transactions,
 
-            "withdrawal_transactions":
-                withdrawal_transactions,
+            "withdrawal_transactions": withdrawal_transactions,
 
-            "loan_transactions":
-                loan_transactions,
+            "loan_transactions": loan_transactions,
 
 
-            # notifications
+            "notifications": notifications,
 
-            "notifications":
-                notifications,
-
-            "unread_notifications":
-                unread_notifications,
+            "unread_notifications": unread_notifications,
 
 
-            # totals
+            "total_savings": total_savings,
 
-            "total_savings":
-                total_savings,
+            "daily_savings": daily_savings,
 
-            "total_withdrawals":
-                total_withdrawals,
+            "weekly_savings": weekly_savings,
 
-            "total_loans":
-                total_loans,
-
-            "total_commission":
-                total_commission,
+            "monthly_savings": monthly_savings,
 
 
-            "wallet_balance":
-                wallet_balance,
+            "total_withdrawals": total_withdrawals,
+
+            "total_loans": total_loans,
 
 
-            # reminders
+            "total_commission": total_commission,
 
-            "reminders":
-                reminders,
 
-            "reminder_count":
-                len(reminders),
+            "wallet_balance": wallet_balance,
+
+
+            "reminders": reminders,
+
+            "reminder_count": reminder_count,
 
         }
     )
+
+
+
+# ==========================
+# MARK NOTIFICATIONS READ
+# ==========================
 
 @login_required
 def mark_notifications_read(request):
@@ -657,6 +678,13 @@ def mark_notifications_read(request):
     return redirect(
         "dashboard"
     )
+
+
+
+# ==========================
+# MARK SAVING REMINDERS READ
+# ==========================
+
 @login_required
 def mark_reminders_read(request):
 
@@ -667,17 +695,17 @@ def mark_reminders_read(request):
     )
 
 
-    reminder_ids = []
+    read_ids = []
 
 
     for tx in savings_transactions:
 
-        reminder_ids.append(
+        read_ids.append(
             str(tx.id)
         )
 
 
-    request.session["read_reminders"] = reminder_ids
+    request.session["read_reminders"] = read_ids
 
     request.session.modified = True
 
@@ -685,7 +713,7 @@ def mark_reminders_read(request):
     return redirect(
         "dashboard"
     )
-    
+
     # =====================================================
 # 💰 SAVINGS SYSTEM
 # =====================================================
