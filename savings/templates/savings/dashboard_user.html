@@ -1179,42 +1179,223 @@ autocomplete="off">
 
     </button>
 
-    <button class="tool-btn btn btn-warning"
-            data-bs-toggle="modal"
-            data-bs-target="#reminderModal">
+   <!-- ================= SAVINGS REMINDER TOOL ================= -->
 
-        ⏰ Savings Reminder
+<button class="tool-btn btn btn-warning"
+        data-bs-toggle="modal"
+        data-bs-target="#reminderModal">
 
-        {% if reminder_count > 0 %}
-        <span class="badge bg-danger rounded-pill notification-badge">
-            {{ reminder_count }}
-        </span>
-        {% endif %}
+    ⏰ Savings Reminder
 
-    </button>
+    {% if reminder_count > 0 %}
+    <span class="badge bg-danger rounded-pill notification-badge">
+        {{ reminder_count }}
+    </span>
+    {% endif %}
 
-</div>
+</button>
+
+
+<!-- NEXT SAVINGS REMINDER CARD -->
 
 {% if next_savings_reminder %}
+
 <div class="alert alert-success shadow-sm border-0 rounded-4 mt-3">
 
-    <strong>⏰ Savings Reminder:</strong>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
 
-    Your next savings payment of
 
-    <strong>
-        ₦{{ next_savings_reminder.amount|floatformat:2 }}
-    </strong>
+        <div>
 
-    is due on
+            <strong>
+                ⏰ Savings Reminder:
+            </strong>
 
-    <strong>
-        {{ next_savings_reminder.next_due_date|date:"M d, Y" }}
-    </strong>
+            <br>
+
+            Your next savings payment of
+
+            <strong>
+                ₦{{ next_savings_reminder.amount|floatformat:2 }}
+            </strong>
+
+            is due on
+
+            <strong>
+                {{ next_savings_reminder.next_due_date|date:"M d, Y" }}
+            </strong>
+
+        </div>
+
+
+        {% if reminder_count > 0 %}
+
+        <a href="{% url 'mark_reminders_read' %}"
+           class="btn btn-success btn-sm fw-bold">
+
+            ✓ Mark as Read
+
+        </a>
+
+        {% endif %}
+
+
+    </div>
 
 </div>
+
 {% endif %}
 
+
+
+<!-- ================= REMINDER MODAL ================= -->
+
+<div class="modal fade"
+     id="reminderModal"
+     tabindex="-1">
+
+
+<div class="modal-dialog modal-dialog-centered modal-sm">
+
+
+<div class="modal-content">
+
+
+
+<div class="modal-header bg-warning">
+
+
+<div class="d-flex justify-content-between align-items-center w-100">
+
+
+<h5 class="fw-bold mb-0">
+
+⏰ Savings Reminders
+
+</h5>
+
+
+
+{% if reminder_count > 0 %}
+
+<a href="{% url 'mark_reminders_read' %}"
+   class="btn btn-light btn-sm fw-bold">
+
+Mark All Read
+
+</a>
+
+{% endif %}
+
+
+
+<button type="button"
+        class="btn-close"
+        data-bs-dismiss="modal">
+
+</button>
+
+
+</div>
+
+
+</div>
+
+
+
+
+<div class="modal-body">
+
+
+
+{% for reminder in reminders %}
+
+
+<div class="card mb-3 border-0 shadow-sm">
+
+
+<div class="card-body">
+
+
+{% if not reminder.is_read %}
+
+<span class="badge bg-danger mb-2">
+
+New
+
+</span>
+
+{% endif %}
+
+
+
+<h6 class="fw-bold">
+
+⏰ Savings Due
+
+</h6>
+
+
+<p class="mb-1">
+
+{{ reminder.message }}
+
+</p>
+
+
+
+<small class="text-muted">
+
+{{ reminder.created_at|date:"M d, Y h:i A" }}
+
+</small>
+
+
+
+</div>
+
+
+</div>
+
+
+
+{% empty %}
+
+
+<div class="text-center text-muted py-4">
+
+
+<div style="font-size:40px">
+
+⏰
+
+</div>
+
+
+<p class="mb-0">
+
+No reminders available
+
+</p>
+
+
+</div>
+
+
+{% endfor %}
+
+
+
+</div>
+
+
+</div>
+
+
+</div>
+
+
+</div>
 <!-- ================= WALLET ================= -->
 <div class="card wallet-card">
 
