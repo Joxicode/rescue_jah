@@ -2746,7 +2746,8 @@ def request_deposit(request):
     # =====================================
     # CREATE SAVINGS TRANSACTION
     # =====================================
-
+import traceback
+try:
     transaction = Transaction.objects.create(
         user=request.user,
         txn_type="saving",
@@ -2759,7 +2760,14 @@ def request_deposit(request):
         status="pending",
         reference=str(uuid.uuid4()),
     )
+except Exception as e:
 
+    print("================ ERROR ================")
+    traceback.print_exc()
+    print("=======================================")
+
+    messages.error(request, str(e))
+    return redirect("dashboard")    
     # =====================================
     # NOTIFY ADMINS
     # =====================================
