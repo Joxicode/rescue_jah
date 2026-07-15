@@ -5,7 +5,8 @@
 from decimal import Decimal, InvalidOperation
 import uuid
 import traceback
-
+import os
+from PIL import Image
 from django.shortcuts import (
     render,
     redirect,
@@ -660,135 +661,165 @@ def dashboard(request):
             tx.duration_display = "-"
 
 
+    # =====================================
+    # MONTHLY SAVINGS PROGRESS
+    # =====================================
 
+    from calendar import monthrange
 
+    today = timezone.now().date()
 
+    days_in_month = monthrange(
+        today.year,
+        today.month
+    )[1]
 
+    daily_verified = approved_savings.filter(
+        plan_type="daily",
+        created_at__year=today.year,
+        created_at__month=today.month
+    )
+
+    saved_days = daily_verified.count()
+
+    progress = (
+        int((saved_days / days_in_month) * 100)
+        if days_in_month else 0
+    )
+
+    if progress >= 100:
+        monthly_status = "Completed"
+
+    elif progress >= 70:
+        monthly_status = "Active"
+
+    else:
+        monthly_status = "Behind"
+
+    weekly_total = approved_savings.filter(
+        plan_type="weekly",
+        created_at__year=today.year,
+        created_at__month=today.month
+    ).count()
+
+    weekly_progress = min(
+        int((weekly_total / 5) * 100),
+        100
+    )
+
+    monthly_total = approved_savings.filter(
+        plan_type="monthly",
+        created_at__year=today.year,
+        created_at__month=today.month
+    ).count()
+
+    monthly_plan_progress = min(
+        monthly_total * 100,
+        100
+    )
 
     return render(
         request,
         "savings/dashboard_user.html",
         {
-
+            # Transactions
             "transactions": transactions,
-
             "savings_transactions": savings_transactions,
-
             "withdrawal_transactions": withdrawal_transactions,
-
             "loan_transactions": loan_transactions,
 
-
             # Notifications
-
             "notifications": notifications,
-
             "unread_notifications": unread_notifications,
 
-
-
             # Wallet
-
             "wallet_balance": wallet_balance,
 
-
+            # Monthly Progress
+            "saved_days": saved_days,
+            "days_in_month": days_in_month,
+            "progress": progress,
+            "monthly_status": monthly_status,
+            "weekly_progress": weekly_progress,
+            "monthly_plan_progress": monthly_plan_progress,
 
             # Savings
-
             "total_savings": total_savings,
-
             "daily_savings": daily_savings,
-
             "weekly_savings": weekly_savings,
-
             "monthly_savings": monthly_savings,
 
-
-
             # Withdrawals
-
             "total_withdrawals": total_withdrawals,
-
             "total_withdrawn": total_withdrawn,
 
-
-
             # Loans
-
             "total_loans": total_loans,
-
             "total_borrowed": total_borrowed,
 
-
-
             # Commission
-
             "total_commission": total_commission,
 
-
-
             # Reminders
-
             "reminders": reminders,
-
             "reminder_count": len(reminders),
-
         }
     )
-
-
-
-
-
 # ==============================
-# MARK NOTIFICATIONS READ
+# MARK NOTIFICATIONS AS READ
 # ==============================
 
 @login_required
 def mark_notifications_read(request):
+    """
+    Mark all unread notifications belonging to the
+    currently logged-in client as read.
+    """
 
-    Notification.objects.filter(
+    unread_notifications = Notification.objects.filter(
         user=request.user,
         is_read=False
-    ).update(
-        is_read=True
     )
 
+    if unread_notifications.exists():
+        unread_notifications.update(is_read=True)
 
-    return redirect("dashboard")
-
-
-
-
+    return redirect(request.META.get("HTTP_REFERER", "dashboard"))
 
 
 # ==============================
-# MARK SAVINGS REMINDERS READ
+# MARK SAVINGS REMINDERS AS READ
 # ==============================
 
 @login_required
 def mark_reminders_read(request):
+    """
+    Mark all savings reminders for the logged-in client
+    as read by storing their transaction IDs in the session.
+    """
 
-    reminder_ids = Transaction.objects.filter(
-        user=request.user,
-        txn_type="saving"
-    ).values_list(
-        "id",
-        flat=True
+    reminder_ids = list(
+        Transaction.objects.filter(
+            user=request.user,
+            txn_type="saving"
+        ).values_list(
+            "id",
+            flat=True
+        )
     )
 
+    existing_read = set(
+        request.session.get("read_reminders", [])
+    )
 
-    request.session["read_reminders"] = [
-        str(x)
-        for x in reminder_ids
-    ]
+    for reminder_id in reminder_ids:
+        existing_read.add(str(reminder_id))
 
-
+    request.session["read_reminders"] = list(existing_read)
     request.session.modified = True
 
-
-    return redirect("dashboard")
-    # =====================================================
+    return redirect(request.META.get("HTTP_REFERER", "dashboard"))
+# =====================================================
 # 💰 SAVINGS SYSTEM
 # =====================================================
 
@@ -2591,16 +2622,16 @@ def request_deposit(request):
 
     amount = request.POST.get("amount")
     plan_type = request.POST.get("plan_type")
-
     days = request.POST.get("days")
     weeks = request.POST.get("weeks")
     months = request.POST.get("months")
 
     screenshot = request.FILES.get("screenshot")
+    payment_confirmed = request.POST.get("payment_confirmed")
 
-    payment_confirmed = request.POST.get(
-        "payment_confirmed"
-    )
+    # =====================================
+    # VALIDATE AMOUNT
+    # =====================================
 
     try:
         amount = Decimal(amount)
@@ -2612,7 +2643,6 @@ def request_deposit(request):
         )
         return redirect("dashboard")
 
-
     if amount <= 0:
         messages.error(
             request,
@@ -2620,10 +2650,9 @@ def request_deposit(request):
         )
         return redirect("dashboard")
 
-
-    # ==========================
-    # PAYMENT CHECK
-    # ==========================
+    # =====================================
+    # PAYMENT CONFIRMATION
+    # =====================================
 
     if not payment_confirmed:
         messages.error(
@@ -2632,27 +2661,91 @@ def request_deposit(request):
         )
         return redirect("dashboard")
 
+    # =====================================
+    # RECEIPT REQUIRED
+    # =====================================
 
     if not screenshot:
         messages.error(
             request,
-            "Please upload payment receipt."
+            "Please upload your payment receipt."
         )
         return redirect("dashboard")
 
+    # =====================================
+    # RECEIPT VALIDATION
+    # =====================================
 
-    if screenshot.size > 10 * 1024 * 1024:
+    allowed_extensions = [
+        ".jpg",
+        ".jpeg",
+        ".png",
+        ".webp",
+    ]
+
+    ext = os.path.splitext(
+        screenshot.name
+    )[1].lower()
+
+    if ext not in allowed_extensions:
         messages.error(
             request,
-            "Receipt cannot exceed 10MB."
+            "Only JPG, JPEG, PNG and WEBP images are allowed."
         )
         return redirect("dashboard")
 
+    if screenshot.size > 5 * 1024 * 1024:
+        messages.error(
+            request,
+            "Receipt size must not exceed 5MB."
+        )
+        return redirect("dashboard")
 
-    days = int(days) if days else None
-    weeks = int(weeks) if weeks else None
-    months = int(months) if months else None
+    try:
 
+        image = Image.open(screenshot)
+
+        width, height = image.size
+
+        if width < 300 or height < 300:
+
+            messages.error(
+                request,
+                "Receipt image is too small."
+            )
+
+            return redirect("dashboard")
+
+    except Exception:
+
+        messages.error(
+            request,
+            "Invalid receipt image."
+        )
+
+        return redirect("dashboard")
+
+    # =====================================
+    # CONVERT PLAN DURATION
+    # =====================================
+
+    try:
+        days = int(days) if days else None
+        weeks = int(weeks) if weeks else None
+        months = int(months) if months else None
+
+    except ValueError:
+
+        messages.error(
+            request,
+            "Invalid savings duration."
+        )
+
+        return redirect("dashboard")
+
+    # =====================================
+    # CREATE SAVINGS TRANSACTION
+    # =====================================
 
     transaction = Transaction.objects.create(
         user=request.user,
@@ -2667,33 +2760,40 @@ def request_deposit(request):
         reference=str(uuid.uuid4()),
     )
 
-
-    # Notify admins
+    # =====================================
+    # NOTIFY ADMINS
+    # =====================================
 
     admins = User.objects.filter(
-        is_staff=True
+        is_staff=True,
+        is_active=True
     )
 
     for admin in admins:
-        Notification.objects.create(
+
+        Notification.objects.get_or_create(
             user=admin,
             title="💰 New Savings Payment",
             message=(
                 f"{request.user.username} submitted "
-                f"a {plan_type.title()} savings payment "
-                f"of ₦{amount:,.2f}. "
-                "Please verify payment."
-            )
+                f"a {plan_type.title()} savings payment of "
+                f"₦{amount:,.2f}. Please verify payment."
+            ),
+            defaults={
+                "is_read": False,
+            },
         )
 
+    # =====================================
+    # SUCCESS MESSAGE
+    # =====================================
 
     messages.success(
         request,
-        "Payment submitted successfully. Waiting for verification."
+        "Your savings payment has been submitted successfully and is awaiting verification."
     )
 
-    return redirect("dashboard")
-    
+    return redirect("dashboard")    
 # =====================================================
 # 🚫 ADMIN BLOCK USER
 # =====================================================
