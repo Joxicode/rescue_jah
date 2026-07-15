@@ -2614,6 +2614,10 @@ def delete_loan(request, id):
 # 💰 REQUEST DEPOSIT
 # =====================================================
 
+# =====================================================
+# 💰 REQUEST DEPOSIT
+# =====================================================
+
 @login_required
 def request_deposit(request):
 
@@ -2623,20 +2627,23 @@ def request_deposit(request):
 
     amount = request.POST.get("amount")
     plan_type = request.POST.get("plan_type")
+
     days = request.POST.get("days")
     weeks = request.POST.get("weeks")
     months = request.POST.get("months")
 
     screenshot = request.FILES.get("screenshot")
-    payment_confirmed = request.POST.get("payment_confirmed")
+
+    payment_confirmed = request.POST.get(
+        "payment_confirmed"
+    )
 
 
-    # =====================================
-    # VALIDATE AMOUNT
-    # =====================================
+    # ===============================
+    # AMOUNT VALIDATION
+    # ===============================
 
     try:
-
         amount = Decimal(amount)
 
     except (InvalidOperation, TypeError):
@@ -2660,11 +2667,11 @@ def request_deposit(request):
 
 
 
-    # =====================================
+    # ===============================
     # PAYMENT CONFIRMATION
-    # =====================================
+    # ===============================
 
-    if not payment_confirmed:
+    if payment_confirmed != "yes":
 
         messages.error(
             request,
@@ -2675,30 +2682,30 @@ def request_deposit(request):
 
 
 
-    # =====================================
-    # RECEIPT REQUIRED
-    # =====================================
+    # ===============================
+    # RECEIPT CHECK
+    # ===============================
 
     if not screenshot:
 
         messages.error(
             request,
-            "Please upload your payment receipt."
+            "Upload your payment receipt."
         )
 
         return redirect("dashboard")
 
 
 
-    # =====================================
-    # RECEIPT VALIDATION
-    # =====================================
+    # ===============================
+    # FILE VALIDATION
+    # ===============================
 
-    allowed_extensions = [
+    allowed = [
         ".jpg",
         ".jpeg",
         ".png",
-        ".webp",
+        ".webp"
     ]
 
 
@@ -2707,11 +2714,11 @@ def request_deposit(request):
     )[1].lower()
 
 
-    if ext not in allowed_extensions:
+    if ext not in allowed:
 
         messages.error(
             request,
-            "Only JPG, JPEG, PNG and WEBP images are allowed."
+            "Only image receipts are allowed."
         )
 
         return redirect("dashboard")
@@ -2722,7 +2729,7 @@ def request_deposit(request):
 
         messages.error(
             request,
-            "Receipt size must not exceed 5MB."
+            "Receipt cannot exceed 5MB."
         )
 
         return redirect("dashboard")
@@ -2731,22 +2738,18 @@ def request_deposit(request):
 
     try:
 
-        image = Image.open(screenshot)
+        image = Image.open(
+            screenshot
+        )
 
-        width, height = image.size
+        image.verify()
 
 
-        if width < 300 or height < 300:
-
-            messages.error(
-                request,
-                "Receipt image is too small."
-            )
-
-            return redirect("dashboard")
+        screenshot.seek(0)
 
 
     except Exception:
+
 
         messages.error(
             request,
@@ -2757,9 +2760,9 @@ def request_deposit(request):
 
 
 
-    # =====================================
-    # CONVERT PLAN DURATION
-    # =====================================
+    # ===============================
+    # DURATION
+    # ===============================
 
     try:
 
@@ -2770,6 +2773,7 @@ def request_deposit(request):
 
     except ValueError:
 
+
         messages.error(
             request,
             "Invalid savings duration."
@@ -2779,16 +2783,13 @@ def request_deposit(request):
 
 
 
-    # =====================================
-    # CREATE SAVINGS TRANSACTION
-    # =====================================
-
-    import traceback
-
+    # ===============================
+    # SAVE TRANSACTION
+    # ===============================
 
     try:
 
-        transaction = Transaction.objects.create(
+        Transaction.objects.create(
 
             user=request.user,
 
@@ -2808,7 +2809,9 @@ def request_deposit(request):
 
             status="pending",
 
-            reference=str(uuid.uuid4()),
+            reference=str(
+                uuid.uuid4()
+            )
 
         )
 
@@ -2816,37 +2819,32 @@ def request_deposit(request):
     except Exception as e:
 
 
-        print("================ ERROR ================")
-
         traceback.print_exc()
-
-        print("=======================================")
 
 
         messages.error(
             request,
-            str(e)
+            f"Payment upload failed: {e}"
         )
 
-        return redirect("dashboard")
+
+        return redirect(
+            "dashboard"
+        )
 
 
 
-    # =====================================
+    # ===============================
     # NOTIFY ADMINS
-    # =====================================
+    # ===============================
 
     admins = User.objects.filter(
-
         is_staff=True,
-
         is_active=True
-
     )
 
 
     for admin in admins:
-
 
         Notification.objects.get_or_create(
 
@@ -2856,38 +2854,25 @@ def request_deposit(request):
 
             message=(
 
-                f"{request.user.username} submitted "
+                f"{request.user.username} "
+                f"submitted ₦{amount:,.2f} "
+                f"{plan_type} savings payment."
 
-                f"a {plan_type.title()} savings payment of "
-
-                f"₦{amount:,.2f}. Please verify payment."
-
-            ),
-
-            defaults={
-
-                "is_read": False,
-
-            },
+            )
 
         )
 
 
 
-    # =====================================
-    # SUCCESS MESSAGE
-    # =====================================
-
     messages.success(
-
         request,
-
-        "Your savings payment has been submitted successfully and is awaiting verification."
-
+        "Savings payment submitted and awaiting verification."
     )
 
 
-    return redirect("dashboard")  
+    return redirect(
+        "dashboard"
+    ) 
 # =====================================================
 # 🚫 ADMIN BLOCK USER
 # =====================================================
