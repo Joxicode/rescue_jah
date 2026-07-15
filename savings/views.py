@@ -2620,6 +2620,7 @@ def request_deposit(request):
     if request.method != "POST":
         return redirect("dashboard")
 
+
     amount = request.POST.get("amount")
     plan_type = request.POST.get("plan_type")
     days = request.POST.get("days")
@@ -2629,48 +2630,65 @@ def request_deposit(request):
     screenshot = request.FILES.get("screenshot")
     payment_confirmed = request.POST.get("payment_confirmed")
 
+
     # =====================================
     # VALIDATE AMOUNT
     # =====================================
 
     try:
+
         amount = Decimal(amount)
 
     except (InvalidOperation, TypeError):
+
         messages.error(
             request,
             "Invalid amount."
         )
+
         return redirect("dashboard")
 
+
     if amount <= 0:
+
         messages.error(
             request,
             "Amount must be greater than zero."
         )
+
         return redirect("dashboard")
+
+
 
     # =====================================
     # PAYMENT CONFIRMATION
     # =====================================
 
     if not payment_confirmed:
+
         messages.error(
             request,
             "Please confirm payment before submitting."
         )
+
         return redirect("dashboard")
+
+
 
     # =====================================
     # RECEIPT REQUIRED
     # =====================================
 
     if not screenshot:
+
         messages.error(
             request,
             "Please upload your payment receipt."
         )
+
         return redirect("dashboard")
+
+
 
     # =====================================
     # RECEIPT VALIDATION
@@ -2683,29 +2701,40 @@ def request_deposit(request):
         ".webp",
     ]
 
+
     ext = os.path.splitext(
         screenshot.name
     )[1].lower()
 
+
     if ext not in allowed_extensions:
+
         messages.error(
             request,
             "Only JPG, JPEG, PNG and WEBP images are allowed."
         )
+
         return redirect("dashboard")
 
+
+
     if screenshot.size > 5 * 1024 * 1024:
+
         messages.error(
             request,
             "Receipt size must not exceed 5MB."
         )
+
         return redirect("dashboard")
+
+
 
     try:
 
         image = Image.open(screenshot)
 
         width, height = image.size
+
 
         if width < 300 or height < 300:
 
@@ -2716,6 +2745,7 @@ def request_deposit(request):
 
             return redirect("dashboard")
 
+
     except Exception:
 
         messages.error(
@@ -2725,14 +2755,18 @@ def request_deposit(request):
 
         return redirect("dashboard")
 
+
+
     # =====================================
     # CONVERT PLAN DURATION
     # =====================================
 
     try:
+
         days = int(days) if days else None
         weeks = int(weeks) if weeks else None
         months = int(months) if months else None
+
 
     except ValueError:
 
@@ -2743,65 +2777,117 @@ def request_deposit(request):
 
         return redirect("dashboard")
 
+
+
     # =====================================
     # CREATE SAVINGS TRANSACTION
     # =====================================
-import traceback
-try:
-    transaction = Transaction.objects.create(
-        user=request.user,
-        txn_type="saving",
-        amount=amount,
-        plan_type=plan_type,
-        days=days,
-        weeks=weeks,
-        months=months,
-        screenshot=screenshot,
-        status="pending",
-        reference=str(uuid.uuid4()),
-    )
-except Exception as e:
 
-    print("================ ERROR ================")
-    traceback.print_exc()
-    print("=======================================")
+    import traceback
 
-    messages.error(request, str(e))
-    return redirect("dashboard")    
+
+    try:
+
+        transaction = Transaction.objects.create(
+
+            user=request.user,
+
+            txn_type="saving",
+
+            amount=amount,
+
+            plan_type=plan_type,
+
+            days=days,
+
+            weeks=weeks,
+
+            months=months,
+
+            screenshot=screenshot,
+
+            status="pending",
+
+            reference=str(uuid.uuid4()),
+
+        )
+
+
+    except Exception as e:
+
+
+        print("================ ERROR ================")
+
+        traceback.print_exc()
+
+        print("=======================================")
+
+
+        messages.error(
+            request,
+            str(e)
+        )
+
+        return redirect("dashboard")
+
+
+
     # =====================================
     # NOTIFY ADMINS
     # =====================================
 
     admins = User.objects.filter(
+
         is_staff=True,
+
         is_active=True
+
     )
+
 
     for admin in admins:
 
+
         Notification.objects.get_or_create(
+
             user=admin,
+
             title="💰 New Savings Payment",
+
             message=(
+
                 f"{request.user.username} submitted "
+
                 f"a {plan_type.title()} savings payment of "
+
                 f"₦{amount:,.2f}. Please verify payment."
+
             ),
+
             defaults={
+
                 "is_read": False,
+
             },
+
         )
+
+
 
     # =====================================
     # SUCCESS MESSAGE
     # =====================================
 
     messages.success(
+
         request,
+
         "Your savings payment has been submitted successfully and is awaiting verification."
+
     )
 
-    return redirect("dashboard")    
+
+    return redirect("dashboard")  
 # =====================================================
 # 🚫 ADMIN BLOCK USER
 # =====================================================
