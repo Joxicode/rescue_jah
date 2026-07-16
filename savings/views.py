@@ -1133,14 +1133,14 @@ def request_loan(request):
 # =====================================================
 # 🔐 ADMIN DASHBOARD
 # =====================================================
+# =====================================================
+# 🔐 ADMIN DASHBOARD
+# =====================================================
 @staff_member_required
 def admin_dashboard(request):
 
-    # ==================================================
-    # TODAY
-    # ==================================================
-
     today = timezone.now().date()
+
 
     # ==================================================
     # CLIENT USERS
@@ -1153,8 +1153,9 @@ def admin_dashboard(request):
         )
     )
 
+
     # ==================================================
-    # TRANSACTIONS
+    # RECORDS
     # ==================================================
 
     transactions = (
@@ -1163,13 +1164,11 @@ def admin_dashboard(request):
         .order_by("-created_at")
     )
 
+
     savings = transactions.filter(
         txn_type="saving"
     )
 
-    # ==================================================
-    # LOANS
-    # ==================================================
 
     loans = (
         LoanRequest.objects
@@ -1177,9 +1176,6 @@ def admin_dashboard(request):
         .order_by("-created_at")
     )
 
-    # ==================================================
-    # WITHDRAWALS
-    # ==================================================
 
     withdrawals = (
         WithdrawalRequest.objects
@@ -1187,122 +1183,194 @@ def admin_dashboard(request):
         .order_by("-created_at")
     )
 
+
+
     # ==================================================
-    # ACTIVE CLIENTS / LATEST ACTIVITY
+    # ATTACH CLIENT RECORDS + ACTIVITY
     # ==================================================
 
     active_clients_today = 0
 
+
     for user in users:
 
-        latest_time = None
-        latest_type = None
-        latest_status = ""
-        pending_count = 0
 
         # ------------------------------
-        # Latest Saving
+        # Attach records
+        # ------------------------------
+
+        user.savings_records = savings.filter(
+            user=user
+        )
+
+
+        user.withdrawal_records = withdrawals.filter(
+            user=user
+        )
+
+
+        user.loan_records = loans.filter(
+            user=user
+        )
+
+
+
+        latest_activity = None
+        latest_type = ""
+        latest_status = ""
+
+        pending_actions = 0
+
+        activity_notifications = []
+
+
+
+        # ------------------------------
+        # Savings activity
         # ------------------------------
 
         latest_saving = (
-            Transaction.objects.filter(
-                user=user,
-                txn_type="saving"
-            )
+            user.savings_records
             .order_by("-created_at")
             .first()
         )
+
 
         if latest_saving:
 
-            latest_time = latest_saving.created_at
-            latest_type = "Savings"
-            latest_status = latest_saving.status
+            if latest_activity is None or latest_saving.created_at > latest_activity:
+
+                latest_activity = latest_saving.created_at
+                latest_type = "Savings"
+                latest_status = latest_saving.status
+
 
             if latest_saving.status == "pending":
-                pending_count += 1
+
+                pending_actions += 1
+
+                activity_notifications.append(
+                    "💰 Savings awaiting approval"
+                )
+
+
 
         # ------------------------------
-        # Latest Withdrawal
+        # Withdrawal activity
         # ------------------------------
 
         latest_withdrawal = (
-            WithdrawalRequest.objects.filter(
-                user=user
-            )
+            user.withdrawal_records
             .order_by("-created_at")
             .first()
         )
+
 
         if latest_withdrawal:
 
-            if (
-                latest_time is None or
-                latest_withdrawal.created_at > latest_time
-            ):
-                latest_time = latest_withdrawal.created_at
+            if latest_activity is None or latest_withdrawal.created_at > latest_activity:
+
+                latest_activity = latest_withdrawal.created_at
                 latest_type = "Withdrawal"
                 latest_status = latest_withdrawal.status
 
+
             if latest_withdrawal.status == "pending":
-                pending_count += 1
+
+                pending_actions += 1
+
+                activity_notifications.append(
+                    "💸 Withdrawal awaiting approval"
+                )
+
+
 
         # ------------------------------
-        # Latest Loan
+        # Loan activity
         # ------------------------------
 
         latest_loan = (
-            LoanRequest.objects.filter(
-                user=user
-            )
+            user.loan_records
             .order_by("-created_at")
             .first()
         )
 
+
         if latest_loan:
 
-            if (
-                latest_time is None or
-                latest_loan.created_at > latest_time
-            ):
-                latest_time = latest_loan.created_at
+            if latest_activity is None or latest_loan.created_at > latest_activity:
+
+                latest_activity = latest_loan.created_at
                 latest_type = "Loan"
                 latest_status = latest_loan.status
 
+
             if latest_loan.status == "pending":
-                pending_count += 1
+
+                pending_actions += 1
+
+                activity_notifications.append(
+                    "🏦 Loan awaiting approval"
+                )
+
+
 
         # ------------------------------
-        # Attach information to user
+        # Add to user object
         # ------------------------------
 
         user.latest_activity = latest_type
-        user.latest_activity_time = latest_time
+
+        user.latest_activity_time = latest_activity
+
         user.latest_activity_status = latest_status
-        user.pending_actions = pending_count
+
+
+        user.pending_actions = pending_actions
+
+
+        user.activity_notifications = activity_notifications
+
+
 
         user.active_today = (
-            latest_time is not None
-            and latest_time.date() == today
+            latest_activity
+            and latest_activity.date() == today
         )
 
+
         if user.active_today:
+
             active_clients_today += 1
 
+
+
     # ==================================================
-    # MOVE ACTIVE CLIENTS TO THE TOP
+    # SORT CLIENTS
+    # Priority:
+    # 1. Pending actions
+    # 2. Active today
+    # 3. Latest activity
     # ==================================================
 
     users.sort(
         key=lambda u: (
-            not u.active_today,
+
             -u.pending_actions,
+
+            not u.active_today,
+
             -(u.latest_activity_time.timestamp()
               if u.latest_activity_time else 0)
+
         )
     )
 
+
+
     total_users = len(users)
+
+
 
     # ==================================================
     # NOTIFICATIONS
@@ -1312,204 +1380,232 @@ def admin_dashboard(request):
         "-created_at"
     )
 
+
     unread_notifications = Notification.objects.filter(
         is_read=False
     ).count()
+
+
 
     # ==================================================
     # FINANCIAL TOTALS
     # ==================================================
 
     total_savings = (
-        Transaction.objects.filter(
-            txn_type="saving",
+        savings.filter(
             status="approved"
-        ).aggregate(
+        )
+        .aggregate(
             total=Sum("amount")
         )["total"]
         or Decimal("0.00")
     )
 
+
+
     total_commission = (
-        Transaction.objects.filter(
+        transactions.filter(
             status="approved"
-        ).aggregate(
+        )
+        .aggregate(
             total=Sum("commission")
         )["total"]
         or Decimal("0.00")
     )
 
+
+
     total_withdrawals = (
-        WithdrawalRequest.objects.filter(
+        withdrawals.filter(
             status__in=[
                 "approved",
                 "paid"
             ]
-        ).aggregate(
+        )
+        .aggregate(
             total=Sum("amount")
         )["total"]
         or Decimal("0.00")
     )
+
+
 
     total_loans = (
-        LoanRequest.objects.filter(
+        loans.filter(
             status="approved"
-        ).aggregate(
+        )
+        .aggregate(
             total=Sum("amount")
         )["total"]
         or Decimal("0.00")
     )
 
-    # ==================================================
-    # AVAILABLE BALANCE
-    # ==================================================
+
 
     total_balance = (
         total_savings
-        - total_withdrawals
-        - total_loans
+        -
+        total_withdrawals
+        -
+        total_loans
     )
 
+
+
     # ==================================================
-    # REPORT COUNTS
+    # PENDING COUNTERS
     # ==================================================
 
-    total_transactions = transactions.count()
-
-    approved_transactions = transactions.filter(
-        status="approved"
-    ).count()
-
-    pending_transactions = transactions.filter(
+    pending_savings_count = savings.filter(
         status="pending"
     ).count()
 
-    rejected_transactions = transactions.filter(
-        status="rejected"
+
+    pending_withdrawals_count = withdrawals.filter(
+        status="pending"
     ).count()
 
-    total_savings_plans = SavingsCard.objects.filter(
-        active=True
+
+    pending_loans_count = loans.filter(
+        status="pending"
     ).count()
 
+
+
     # ==================================================
-    # TODAY'S ACTIVITY COUNTS
+    # TODAY ACTIVITY
     # ==================================================
 
-    today_savings = Transaction.objects.filter(
-        txn_type="saving",
+    today_savings = savings.filter(
         created_at__date=today
     ).count()
 
-    today_withdrawals = WithdrawalRequest.objects.filter(
+
+    today_withdrawals = withdrawals.filter(
         created_at__date=today
     ).count()
 
-    today_loans = LoanRequest.objects.filter(
+
+    today_loans = loans.filter(
         created_at__date=today
     ).count()
 
+
+
     # ==================================================
-    # SAVING DURATION DISPLAY
+    # SAVING DURATION
     # ==================================================
 
-    for s in transactions:
+    for s in savings:
 
-        if s.txn_type != "saving":
-            continue
 
         days = (
             timezone.now().date()
-            - s.created_at.date()
+            -
+            s.created_at.date()
         ).days
+
 
         plan = s.plan_type
 
+
         if not plan and s.card:
+
             plan = s.card.frequency
+
+
 
         if plan == "daily":
 
-            s.duration_display = (
-                f"Day {days + 1}"
-            )
+            s.duration_display = f"Day {days + 1}"
+
 
         elif plan == "weekly":
 
-            s.duration_display = (
-                f"Week {(days // 7) + 1}"
-            )
+            s.duration_display = f"Week {(days // 7)+1}"
+
 
         elif plan == "monthly":
 
-            s.duration_display = (
-                f"Month {(days // 30) + 1}"
-            )
+            s.duration_display = f"Month {(days // 30)+1}"
+
 
         else:
 
             s.duration_display = "-"
-                # ==================================================
-    # RENDER
-    # ==================================================
+
+
 
     return render(
         request,
         "savings/admin_dashboard.html",
         {
-            # ==========================================
-            # CLIENTS
-            # ==========================================
 
             "users": users,
 
-            # ==========================================
-            # RECORDS
-            # ==========================================
-
             "transactions": transactions,
+
             "savings": savings,
-            "loans": loans,
+
             "withdrawals": withdrawals,
 
-            # ==========================================
-            # NOTIFICATIONS
-            # ==========================================
+            "loans": loans,
+
 
             "notifications": notifications,
+
             "unread_notifications": unread_notifications,
 
-            # ==========================================
-            # DASHBOARD TOTALS
-            # ==========================================
 
             "total_users": total_users,
+
             "active_clients_today": active_clients_today,
 
+
             "total_savings": total_savings,
+
             "total_withdrawals": total_withdrawals,
+
             "total_loans": total_loans,
+
             "total_commission": total_commission,
+
             "total_balance": total_balance,
 
-            # ==========================================
-            # TODAY'S ACTIVITY
-            # ==========================================
+
+            "pending_savings_count": pending_savings_count,
+
+            "pending_withdrawals_count": pending_withdrawals_count,
+
+            "pending_loans_count": pending_loans_count,
+
 
             "today_savings": today_savings,
+
             "today_withdrawals": today_withdrawals,
+
             "today_loans": today_loans,
 
-            # ==========================================
-            # REPORTS
-            # ==========================================
 
-            "total_transactions": total_transactions,
-            "approved_transactions": approved_transactions,
-            "pending_transactions": pending_transactions,
-            "rejected_transactions": rejected_transactions,
-            "total_savings_plans": total_savings_plans,
-        },
+            "total_transactions": transactions.count(),
+
+            "approved_transactions": transactions.filter(
+                status="approved"
+            ).count(),
+
+            "pending_transactions": transactions.filter(
+                status="pending"
+            ).count(),
+
+            "rejected_transactions": transactions.filter(
+                status="rejected"
+            ).count(),
+
+            "total_savings_plans": SavingsCard.objects.filter(
+                active=True
+            ).count(),
+
+        }
     )
 # =====================================================
 # ✅ ADMIN VERIFY SAVINGS PAYMENT
