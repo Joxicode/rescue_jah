@@ -679,7 +679,7 @@ Generate Report
 
 </div>
 
-    <!-- ===========================================
+<!-- ===========================================
                 CLIENT RECORDS
 ============================================ -->
 
@@ -688,46 +688,57 @@ Generate Report
 
 <div class="section-top d-flex justify-content-between align-items-center flex-wrap">
 
-    <div class="d-flex align-items-center gap-2">
 
-        <h4 class="mb-0">
-            👥 Client Records
-        </h4>
+<div class="d-flex align-items-center gap-2">
 
-        <span class="badge bg-primary rounded-pill">
-            {{ users|length }}
-        </span>
-
-    </div>
+<h4 class="mb-0">
+👥 Client Records
+</h4>
 
 
-    <div class="d-flex align-items-center gap-2 flex-wrap">
+<span class="badge bg-primary rounded-pill">
 
+{{ users|length }}
 
-        <div class="search-box">
-
-            <input
-            type="text"
-            id="clientSearch"
-            placeholder="🔍 Search username, email or phone...">
-
-        </div>
-
-
-
-        <button
-        class="btn btn-primary btn-sm fw-bold"
-        onclick="toggleSection('clientRecords', this)">
-
-            Show Clients
-
-        </button>
-
-
-    </div>
+</span>
 
 
 </div>
+
+
+
+
+<div class="d-flex align-items-center gap-2 flex-wrap">
+
+
+<div class="search-box">
+
+<input
+type="text"
+id="clientSearch"
+placeholder="🔍 Search username, email or phone...">
+
+</div>
+
+
+
+
+<button
+class="btn btn-primary btn-sm fw-bold"
+onclick="toggleSection('clientRecords', this)">
+
+Show Clients
+
+</button>
+
+
+</div>
+
+
+</div>
+
+
+
 
 
 
@@ -738,6 +749,8 @@ style="display:none;">
 
 
 
+
+
 {% for u in users %}
 
 
@@ -745,19 +758,20 @@ style="display:none;">
 
 
 
-<!-- ===========================================
-                SINGLE CLIENT CARD
-============================================ -->
-
-
 <div class="client-card"
 data-client="{{u.username|lower}} {{u.email|lower}} {{u.phone_number|default:''}}">
 
 
 
-<!-- CLIENT HEADER -->
+
+
+<!-- ==========================
+        CLIENT HEADER
+=========================== -->
+
 
 <div class="client-header">
+
 
 
 <div>
@@ -773,22 +787,16 @@ data-client="{{u.username|lower}} {{u.email|lower}} {{u.phone_number|default:''}
 
 <small class="text-muted">
 
-
 ✉ {{u.email|default:"No Email"}}
-
 
 
 {% if u.phone_number %}
 
-
 &nbsp; • &nbsp;
-
 
 📞 {{u.phone_number}}
 
-
 {% endif %}
-
 
 
 </small>
@@ -805,7 +813,6 @@ data-client="{{u.username|lower}} {{u.email|lower}} {{u.phone_number|default:''}
 
 {% if u.is_active %}
 
-
 <span class="badge bg-success">
 
 🟢 Active Client
@@ -815,22 +822,18 @@ data-client="{{u.username|lower}} {{u.email|lower}} {{u.phone_number|default:''}
 
 {% else %}
 
-
 <span class="badge bg-danger">
 
 Inactive
 
 </span>
 
-
 {% endif %}
 
 
 
-<br>
 
 
-<!-- CLIENT ACTIVITY ALERTS -->
 
 <div class="mt-2">
 
@@ -851,6 +854,10 @@ Inactive
 
 
 
+
+
+
+
 {% for w in withdrawals %}
 
 {% if w.user.id == u.id and w.status == "pending" %}
@@ -864,6 +871,11 @@ Inactive
 {% endif %}
 
 {% endfor %}
+
+
+
+
+
 
 
 
@@ -886,16 +898,18 @@ Inactive
 </div>
 
 
-</div>
-
 
 </div>
 
 
 
+</div>
 
 
-<!-- OPEN CLIENT BUTTON -->
+
+
+
+
 
 
 <div class="p-3 text-end">
@@ -905,9 +919,7 @@ Inactive
 class="btn btn-success"
 onclick="toggleSection('client{{u.id}}', this)">
 
-
 👁 Open Client Records
-
 
 </button>
 
@@ -919,7 +931,12 @@ onclick="toggleSection('client{{u.id}}', this)">
 
 
 
-<!-- CLIENT FULL RECORD AREA -->
+
+
+
+<!-- ==========================
+        CLIENT DETAILS
+=========================== -->
 
 
 <div class="client-body"
@@ -930,9 +947,12 @@ style="display:none;">
 
 
 
-<!-- ===========================================
-                CLIENT PROFILE CARD
-============================================ -->
+
+
+
+<!-- ==========================
+        PROFILE
+=========================== -->
 
 
 <div class="mini-card">
@@ -949,20 +969,18 @@ style="display:none;">
 
 
 
-
 <button
 class="open-btn"
 onclick="toggleSection('profile{{u.id}}', this)">
 
-
 Open
-
 
 </button>
 
 
 
 </div>
+
 
 
 
@@ -986,11 +1004,8 @@ Username
 
 
 <td>
-
 {{u.username}}
-
 </td>
-
 
 </tr>
 
@@ -1006,11 +1021,8 @@ Email
 
 
 <td>
-
 {{u.email|default:"-"}}
-
 </td>
-
 
 </tr>
 
@@ -1026,11 +1038,8 @@ Phone
 
 
 <td>
-
 {{u.phone_number|default:"-"}}
-
 </td>
-
 
 </tr>
 
@@ -1046,11 +1055,8 @@ Date Joined
 
 
 <td>
-
 {{u.date_joined|date:"M d, Y"}}
-
 </td>
-
 
 </tr>
 
@@ -1061,16 +1067,14 @@ Date Joined
 <tr>
 
 <th>
-Account Status
+Status
 </th>
 
 
 <td>
 
 
-
 {% if u.is_active %}
-
 
 <span class="badge bg-success">
 
@@ -1081,20 +1085,17 @@ Active Client
 
 {% else %}
 
-
 <span class="badge bg-danger">
 
 Inactive
 
 </span>
 
-
 {% endif %}
 
 
 
 </td>
-
 
 </tr>
 
@@ -1104,16 +1105,22 @@ Inactive
 
 
 
-
-
 </div>
 
 
 </div>
 
-    <!-- ==========================================
+
+
+
+
+
+
+
+
+<!-- ==========================
         SAVINGS HISTORY
-=========================================== -->
+=========================== -->
 
 
 <div class="mini-card">
@@ -1123,12 +1130,15 @@ Inactive
 
 
 <h5>
+
 💰 Savings History
+
 </h5>
 
 
 
-<button class="open-btn"
+<button
+class="open-btn"
 onclick="toggleSection('saving{{u.id}}', this)">
 
 Open
@@ -1142,9 +1152,13 @@ Open
 
 
 
+
 <div class="mini-body"
 id="saving{{u.id}}"
 style="display:none;">
+
+
+
 
 
 
@@ -1185,6 +1199,7 @@ style="display:none;">
 
 
 
+
 <tbody>
 
 
@@ -1200,7 +1215,6 @@ style="display:none;">
 <tr>
 
 
-
 <td>
 
 {{s.created_at|date:"M d, Y"}}
@@ -1209,11 +1223,14 @@ style="display:none;">
 
 
 
+
 <td>
 
-{{s.plan_type|title|default:"-" }}
+{{s.plan_type|title|default:"-"}}
 
 </td>
+
+
 
 
 
@@ -1225,6 +1242,8 @@ style="display:none;">
 
 
 
+
+
 <td>
 
 ₦{{s.amount|floatformat:2}}
@@ -1233,11 +1252,14 @@ style="display:none;">
 
 
 
+
+
 <td>
 
 ₦{{s.commission|floatformat:2}}
 
 </td>
+
 
 
 
@@ -1255,10 +1277,7 @@ style="display:none;">
 <img src="{{s.screenshot.url}}"
 width="55"
 height="55"
-style="
-object-fit:cover;
-border-radius:10px;
-">
+style="object-fit:cover;border-radius:10px;">
 
 
 </a>
@@ -1284,8 +1303,9 @@ No Proof
 
 
 
-<td>
 
+
+<td>
 
 
 {% if s.status == "approved" %}
@@ -1331,15 +1351,15 @@ Pending
 
 
 
-<td>
 
+
+<td>
 
 
 <div class="action-btns">
 
 
 <a href="{% url 'admin_verify_transaction' s.id %}"
-
 class="btn btn-success btn-sm">
 
 Approve
@@ -1350,7 +1370,6 @@ Approve
 
 
 <a href="{% url 'admin_reject_transaction' s.id %}"
-
 class="btn btn-warning btn-sm">
 
 Reject
@@ -1361,7 +1380,6 @@ Reject
 
 
 <a href="{% url 'admin_delete_transaction' s.id %}"
-
 class="btn btn-danger btn-sm">
 
 Delete
@@ -1378,6 +1396,8 @@ Delete
 
 
 </tr>
+
+
 
 
 
@@ -1402,6 +1422,7 @@ No savings records found.
 
 
 
+
 </tbody>
 
 
@@ -1411,19 +1432,11 @@ No savings records found.
 </div>
 
 
-</div>
-
 
 </div>
 
 
-
-
-
-
-
-
-
+</div>
 <!-- ==========================================
         WITHDRAWAL HISTORY
 =========================================== -->
@@ -1444,16 +1457,13 @@ No savings records found.
 
 
 
-<button class="open-btn"
-
+<button
+class="open-btn"
 onclick="toggleSection('withdraw{{u.id}}', this)">
-
 
 Open
 
-
 </button>
-
 
 
 </div>
@@ -1485,7 +1495,6 @@ style="display:none;">
 
 <tr>
 
-
 <th>Date</th>
 
 <th>Phone</th>
@@ -1510,6 +1519,7 @@ style="display:none;">
 
 
 
+
 <tbody>
 
 
@@ -1523,8 +1533,8 @@ style="display:none;">
 
 
 
-<tr>
 
+<tr>
 
 
 
@@ -1537,28 +1547,25 @@ style="display:none;">
 
 
 
+
 <td>
 
 
 {% if w.phone_number %}
 
-
 {{w.phone_number}}
-
 
 
 {% else %}
 
-
 {{w.user.phone_number|default:"-"}}
-
 
 
 {% endif %}
 
 
-
 </td>
+
 
 
 
@@ -1574,11 +1581,13 @@ style="display:none;">
 
 
 
+
 <td>
 
 {{w.account_number|default:"-"}}
 
 </td>
+
 
 
 
@@ -1594,12 +1603,13 @@ style="display:none;">
 
 
 
+
+
 <td>
 
 
 
 {% if w.status == "approved" %}
-
 
 
 <span class="badge bg-success">
@@ -1613,7 +1623,6 @@ Approved
 {% elif w.status == "rejected" %}
 
 
-
 <span class="badge bg-danger">
 
 Rejected
@@ -1625,7 +1634,6 @@ Rejected
 {% else %}
 
 
-
 <span class="badge bg-warning text-dark">
 
 Pending
@@ -1633,12 +1641,13 @@ Pending
 </span>
 
 
-
 {% endif %}
 
 
 
 </td>
+
+
 
 
 
@@ -1664,6 +1673,7 @@ Approve
 
 
 
+
 <a href="{% url 'withdraw_reject' w.id %}"
 
 class="btn btn-warning btn-sm">
@@ -1671,6 +1681,7 @@ class="btn btn-warning btn-sm">
 Reject
 
 </a>
+
 
 
 
@@ -1685,6 +1696,7 @@ Delete
 
 
 
+
 </div>
 
 
@@ -1693,8 +1705,10 @@ Delete
 
 
 
-
 </tr>
+
+
+
 
 
 
@@ -1735,10 +1749,17 @@ No withdrawal records found.
 </div>
 
 
-
 </div>
 
-    <!-- ==========================================
+
+
+
+
+
+
+
+
+<!-- ==========================================
         LOAN HISTORY
 =========================================== -->
 
@@ -1750,16 +1771,22 @@ No withdrawal records found.
 
 
 <h5>
+
 💳 Loan History
+
 </h5>
 
 
-<button class="open-btn"
+
+
+<button
+class="open-btn"
 onclick="toggleSection('loan{{u.id}}', this)">
 
 Open
 
 </button>
+
 
 
 </div>
@@ -1768,8 +1795,12 @@ Open
 
 
 
+
+
 <div class="mini-body"
+
 id="loan{{u.id}}"
+
 style="display:none;">
 
 
@@ -1805,15 +1836,19 @@ style="display:none;">
 
 
 
+
 <tbody>
 
 
 
-{% for l in transactions %}
+{% for l in loans %}
 
 
 
-{% if l.user.id == u.id and l.txn_type == "loan" %}
+
+{% if l.user.id == u.id %}
+
+
 
 
 
@@ -1831,11 +1866,13 @@ style="display:none;">
 
 
 
+
 <td>
 
 ₦{{l.amount|floatformat:2}}
 
 </td>
+
 
 
 
@@ -1858,6 +1895,7 @@ Approved
 
 
 
+
 {% elif l.status == "rejected" %}
 
 
@@ -1867,6 +1905,7 @@ Approved
 Rejected
 
 </span>
+
 
 
 
@@ -1883,11 +1922,15 @@ Pending
 
 
 
+
+
 {% endif %}
 
 
 
 </td>
+
+
 
 
 
@@ -1904,7 +1947,7 @@ Pending
 
 
 
-<a href="{% url 'admin_verify_transaction' l.id %}"
+<a href="{% url 'approve_loan' l.id %}"
 
 class="btn btn-success btn-sm">
 
@@ -1918,7 +1961,7 @@ Approve
 
 
 
-<a href="{% url 'admin_reject_transaction' l.id %}"
+<a href="{% url 'reject_loan' l.id %}"
 
 class="btn btn-warning btn-sm">
 
@@ -1932,7 +1975,7 @@ Reject
 
 
 
-<a href="{% url 'admin_delete_transaction' l.id %}"
+<a href="{% url 'delete_loan' l.id %}"
 
 class="btn btn-danger btn-sm">
 
@@ -1948,6 +1991,7 @@ Delete
 
 
 </td>
+
 
 
 
@@ -1980,6 +2024,7 @@ No loan records found.
 
 
 
+
 {% endfor %}
 
 
@@ -1996,100 +2041,68 @@ No loan records found.
 
 
 
-</div>
-
 
 </div>
 
 
+</div>
 
-
-
-<!-- ==========================================
+    <!-- ==========================================
         CLOSE CLIENT BUTTON
 =========================================== -->
 
 
-<div class="client-footer text-end">
+<div class="client-footer text-end mt-3">
 
 
-<button class="btn btn-outline-danger btn-sm"
+<button
+class="btn btn-outline-danger btn-sm"
 
-onclick="openCloseClientModal('{{u.id}}','{{u.get_full_name|default:u.username}}')">
-
+onclick="openCloseClientModal('{{u.id}}','{{u.username}}')">
 
 ❌ Close Client
-
 
 </button>
 
 
 </div>
-
-
-
+</div>
+<!-- END CLIENT BODY -->
 
 
 </div>
 <!-- END CLIENT CARD -->
 
-
-
-
-
-
-
-<!-- ==========================================
-        CLOSE CLIENT MODAL
-=========================================== -->
-
+    <!-- CLOSE CLIENT MODAL -->
 
 <div class="modal fade"
-
 id="closeClientModal"
-
 tabindex="-1">
-
 
 
 <div class="modal-dialog modal-dialog-centered">
 
 
-
 <div class="modal-content">
-
 
 
 <div class="modal-header bg-danger text-white">
 
-
 <h5 class="modal-title">
-
 Close Client Account
-
 </h5>
 
 
-
 <button type="button"
-
 class="btn-close"
-
 data-bs-dismiss="modal">
-
 </button>
-
 
 </div>
 
 
 
-
-
 <div class="modal-body">
-
-
-<p>
 
 Are you sure you want to close
 
@@ -2097,30 +2110,15 @@ Are you sure you want to close
 
 account?
 
-</p>
-
-
-<p class="text-muted small">
-
-This action should only be used when the client account is no longer active.
-
-</p>
-
 
 </div>
-
-
-
-
 
 
 
 <div class="modal-footer">
 
 
-
 <button class="btn btn-secondary"
-
 data-bs-dismiss="modal">
 
 Cancel
@@ -2128,13 +2126,7 @@ Cancel
 </button>
 
 
-
-
-
 <a id="confirmCloseClient"
-
-href="#"
-
 class="btn btn-danger">
 
 Close Client
@@ -2142,104 +2134,70 @@ Close Client
 </a>
 
 
-
-
-</div>
-
-
-
-
 </div>
 
 
 </div>
 
+</div>
 
 </div>
 
-
-
-
-
-
-
-
-
-<!-- ==========================================
-        FINAL JAVASCRIPT
-=========================================== -->
-
-
-<script>
+    <script>
 
 
 function toggleSection(id, btn){
 
-
-let box = document.getElementById(id);
-
+let box=document.getElementById(id);
 
 
-if(box.style.display === "none"){
-
+if(box.style.display==="none"){
 
 box.style.display="block";
 
-
 btn.innerHTML="Close";
-
 
 }
 
 else{
 
-
 box.style.display="none";
-
 
 btn.innerHTML="Open";
 
-
 }
 
-
-
 }
-
-
-
-
 
 
 
 function openCloseClientModal(id,name){
 
 
-
 document.getElementById(
 "closeClientName"
-).innerHTML=name;
+).innerText=name;
 
 
 
 document.getElementById(
 "confirmCloseClient"
-).href="/admin/close-client/"+id+"/";
+).href =
+"/secure-admin/user/"+id+"/block/";
 
 
 
-let modal = new bootstrap.Modal(
-document.getElementById("closeClientModal")
+let modal=new bootstrap.Modal(
+document.getElementById(
+"closeClientModal"
+)
 );
-
 
 
 modal.show();
 
 
-
 }
-
 
 
 </script>
