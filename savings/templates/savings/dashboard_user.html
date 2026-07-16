@@ -1275,6 +1275,52 @@ background:linear-gradient(135deg,#dc2626,#ef4444);
 
 
 }
+
+    /* ================= WITHDRAW MODAL FIX ================= */
+
+.withdraw-modal {
+    max-width: 500px;
+}
+
+.withdraw-modal .modal-content {
+    max-height: 90vh;
+    overflow: hidden;
+    border-radius: 15px;
+}
+
+
+.withdraw-modal .modal-body {
+    overflow-y: auto;
+    max-height: 65vh;
+    padding: 20px;
+}
+
+
+/* Mobile adjustment */
+@media (max-width: 576px){
+
+    .withdraw-modal {
+        margin: 10px;
+    }
+
+
+    .withdraw-modal .modal-body {
+        max-height: 60vh;
+    }
+
+
+    .withdraw-modal .modal-header h5 {
+        font-size: 16px;
+    }
+
+
+    .withdraw-modal .form-control,
+    .withdraw-modal .form-select {
+
+        font-size: 14px;
+    }
+
+}
 </style>
 
 <div class="container dashboard-wrapper">
@@ -3483,7 +3529,7 @@ Submit Monthly Savings
 </div>
 <!-- ================= WITHDRAW MODAL ================= -->
 <div class="modal fade" id="withdrawModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable withdraw-modal">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg withdraw-modal">
         <div class="modal-content">
 
 ```
