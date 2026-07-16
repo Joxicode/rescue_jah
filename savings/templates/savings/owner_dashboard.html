@@ -1068,17 +1068,30 @@ Send Notification
 
 </div>
 
-    <!-- ==================================
+   <!-- ==================================
         CLIENT ACCOUNTS
 ================================== -->
 
 <div class="section">
 
-    <div class="section-head">
+    <div class="section-head d-flex justify-content-between align-items-center flex-wrap">
 
-        <h3>
-            👥 Client Accounts
-        </h3>
+        <div>
+
+            <h3 class="mb-1">
+
+                👥 Client Accounts
+
+            </h3>
+
+            <small class="text-muted">
+
+                {{ total_clients }} Clients •
+                {{ active_clients_today }} Active Today
+
+            </small>
+
+        </div>
 
         <button
             class="toggle-btn"
@@ -1090,337 +1103,586 @@ Send Notification
 
     </div>
 
-    <div class="table-wrap active" id="clients">
 
-        {% for user in users %}
 
-        {% if not user.is_staff and not user.is_superuser %}
 
-        <div class="admin-card">
 
-            <!-- CLIENT HEADER -->
+    <div
+        class="table-wrap active"
+        id="clients">
 
-            <div class="admin-header">
 
-                <div class="admin-avatar">
-                    👤
-                </div>
 
-                <div>
 
-                    <h3>
-                        {{ user.username }}
-                    </h3>
+{% for user in users %}
 
-                    <span class="approved-badge">
-                        Client Account
-                    </span>
 
-                </div>
+{% if not user.is_staff and not user.is_superuser %}
+
+
+
+
+
+<div class="admin-card">
+
+
+
+
+    <!-- ======================================
+            CLIENT HEADER
+    ======================================= -->
+
+    <div class="admin-header d-flex justify-content-between align-items-start flex-wrap">
+
+        <div class="d-flex align-items-center gap-3">
+
+            <div class="admin-avatar">
+
+                👤
 
             </div>
 
-            <!-- CLIENT DETAILS -->
+            <div>
 
-            <div class="admin-details">
+                <h3 class="mb-1">
+
+                    {{ user.username }}
+
+                </h3>
+
+                <small>
+
+                    {{ user.email|default:"No Email" }}
+
+                </small>
+
+            </div>
+
+        </div>
+
+
+
+
+
+        <div class="text-end">
+
+            {% if user.active_today %}
+
+                <span class="badge bg-success">
+
+                    🟢 Active Today
+
+                </span>
+
+            {% endif %}
+
+            {% if user.pending_actions %}
+
+                <br>
+
+                <span class="badge bg-danger mt-1">
+
+                    🔔 {{ user.pending_actions }} Pending
+
+                </span>
+
+            {% endif %}
+
+            {% if user.latest_activity %}
+
+                <br>
+
+                <span class="badge bg-primary mt-1">
+
+                    {{ user.latest_activity }}
+
+                </span>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+
+
+
+    <!-- ======================================
+            CLIENT DETAILS
+    ======================================= -->
+
+    <div class="admin-details">
+
+        <div class="row">
+
+            <div class="col-md-6">
 
                 <p>
+
                     <strong>Email:</strong>
+
                     {{ user.email|default:"-" }}
-                </p>
 
-                <p>
-                    <strong>Phone:</strong>
-                    {{ user.phone_number|default:"-" }}
-                </p>
-
-                <p>
-                    <strong>Joined:</strong>
-                    {{ user.date_joined|date:"M d, Y" }}
                 </p>
 
             </div>
 
-            <!-- RECORD TOGGLE -->
+            <div class="col-md-6">
 
-            <button
-                class="toggle-btn"
-                onclick="toggleSection('client{{ user.id }}')">
+                <p>
 
-                View Records
+                    <strong>Phone:</strong>
 
-            </button>
+                    {{ user.phone_number|default:"-" }}
 
-            <!-- CLIENT RECORDS -->
+                </p>
 
-           <div class="client-records" id="client{{ user.id }}">
+            </div>
 
-                <!-- SAVINGS -->
+            <div class="col-md-6">
+
+                <p>
+
+                    <strong>Joined:</strong>
+
+                    {{ user.date_joined|date:"M d, Y" }}
+
+                </p>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <p>
+
+                    <strong>Latest Activity:</strong>
+
+                    {% if user.latest_activity %}
+
+                        {{ user.latest_activity }}
+
+                    {% else %}
+
+                        -
+
+                    {% endif %}
+
+                </p>
+
+            </div>
+
+            <div class="col-md-12">
+
+                <p>
+
+                    <strong>Activity Time:</strong>
+
+                    {% if user.latest_activity_time %}
+
+                        {{ user.latest_activity_time|date:"M d, Y g:i A" }}
+
+                    {% else %}
+
+                        No activity yet
+
+                    {% endif %}
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+
+
+    <!-- ======================================
+            OPEN CLIENT RECORDS
+    ======================================= -->
+
+    <button
+        class="toggle-btn"
+        onclick="toggleSection('client{{ user.id }}')">
+
+        📂 Open Client Records
+
+    </button>
+
+
+
+
+
+    <div
+        class="client-records"
+        id="client{{ user.id }}">
+                        <!-- =====================================
+                        LOAN HISTORY
+                ====================================== -->
 
                 <div class="client-box">
 
-                    <h4>
-                        💰 Savings
-                    </h4>
+                    <div class="client-box-header">
 
-                    {% for s in savings %}
+                        <h4>
+                            🏦 Loan History
 
-                        {% if s.user.id == user.id %}
+                            {% if user.loan_notification_count %}
+                                <span class="badge bg-danger ms-2">
+                                    {{ user.loan_notification_count }}
+                                </span>
+                            {% endif %}
 
-                        <div class="record-item">
+                        </h4>
 
-                            <p>
+                        <button
+                            class="toggle-btn"
+                            onclick="toggleSection('loan{{ user.id }}')">
 
-                                <strong>Amount:</strong>
+                            Open
 
-                                ₦{{ s.amount }}
+                        </button>
 
-                            </p>
+                    </div>
 
-                            <p>
+                    <div
+                        id="loan{{ user.id }}"
+                        class="client-box-body">
 
-                                <strong>Status:</strong>
+                        {% if user.loans %}
 
-                                {{ s.status }}
+                            {% for loan in user.loans %}
 
-                            </p>
+                            <div class="record-item">
 
-                            <p>
+                                {% if loan.is_today %}
 
-                                <strong>Plan:</strong>
+                                <div class="alert alert-info mb-2">
 
-                                {% if s.plan_type %}
+                                    🔔
+                                    <strong>Today's Activity</strong>
 
-                                    {{ s.plan_type|title }}
+                                    <br>
 
-                                {% elif s.card and s.card.frequency %}
+                                    Client requested a loan
 
-                                    {{ s.card.frequency|title }}
+                                    at
 
-                                {% else %}
+                                    {{ loan.created_at|date:"g:i A" }}
 
-                                    -
+                                </div>
 
                                 {% endif %}
 
-                            </p>
+                                <p>
 
-                            <p>
+                                    <strong>Amount:</strong>
 
-                                <strong>Duration:</strong>
+                                    ₦{{ loan.amount }}
 
-                                {{ s.duration_display }}
+                                </p>
 
-                            </p>
+                                <p>
 
-                            <p>
+                                    <strong>Reason:</strong>
 
-                                <strong>Date:</strong>
+                                    {{ loan.reason|default:"-" }}
 
-                                {{ s.created_at|date:"M d, Y" }}
+                                </p>
 
-                            </p>
+                                <p>
 
-                            {% if s.screenshot %}
+                                    <strong>Duration:</strong>
 
-                            <a
-                                href="{{ s.screenshot.url }}"
-                                target="_blank"
-                                class="btn blue">
+                                    {{ loan.duration|default:"-" }}
 
-                                Screenshot
+                                    Days
 
-                            </a>
+                                </p>
 
-                            {% endif %}
+                                <p>
 
-                            <div class="actions">
+                                    <strong>Date:</strong>
 
-                                <a
-                                    href="{% url 'approve_saving' s.id %}"
-                                    class="btn green">
+                                    {{ loan.created_at|date:"M d, Y g:i A" }}
 
-                                    Approve
+                                </p>
 
-                                </a>
+                                <p>
 
-                                <a
-                                    href="{% url 'payout_saving' s.id %}"
-                                    class="btn blue">
+                                    <strong>Status:</strong>
 
-                                    Payout
+                                    {% if loan.status == "approved" %}
 
-                                </a>
+                                        <span class="badge bg-success">
 
-                                <a
-                                    href="{% url 'reject_saving' s.id %}"
-                                    class="btn red">
+                                            Approved
 
-                                    Reject
+                                        </span>
 
-                                </a>
+                                    {% elif loan.status == "rejected" %}
 
-                            </div>
+                                        <span class="badge bg-danger">
 
-                            <hr>
+                                            Rejected
 
-                        </div>
+                                        </span>
 
-                        {% endif %}
+                                    {% else %}
 
-                    {% empty %}
+                                        <span class="badge bg-warning text-dark">
 
-                    <p>No savings records.</p>
+                                            Pending Approval
 
-                    {% endfor %}
+                                        </span>
 
-                </div>
+                                    {% endif %}
 
-                <!-- LOANS -->
+                                </p>
 
-                <div class="client-box">
+                                <div class="actions">
 
-                    <h4>
-                        🏦 Loans
-                    </h4>
+                                    <a
+                                        href="{% url 'approve_loan' loan.id %}"
+                                        class="btn green">
 
-                    {% for loan in loans %}
+                                        Approve
 
-                        {% if loan.user.id == user.id %}
+                                    </a>
 
-                        <div class="record-item">
+                                    <a
+                                        href="{% url 'disburse_loan' loan.id %}"
+                                        class="btn blue">
 
-                            <p>
+                                        Disburse
 
-                                <strong>Amount:</strong>
+                                    </a>
 
-                                ₦{{ loan.amount }}
+                                    <a
+                                        href="{% url 'reject_loan' loan.id %}"
+                                        class="btn red">
 
-                            </p>
+                                        Reject
 
-                            <p>
+                                    </a>
 
-                                <strong>Status:</strong>
+                                </div>
 
-                                {{ loan.status }}
-
-                            </p>
-
-                            <div class="actions">
-
-                                <a
-                                    href="{% url 'approve_loan' loan.id %}"
-                                    class="btn green">
-
-                                    Approve
-
-                                </a>
-
-                                <a
-                                    href="{% url 'disburse_loan' loan.id %}"
-                                    class="btn blue">
-
-                                    Payout
-
-                                </a>
-
-                                <a
-                                    href="{% url 'reject_loan' loan.id %}"
-                                    class="btn red">
-
-                                    Reject
-
-                                </a>
+                                <hr>
 
                             </div>
 
-                            <hr>
+                            {% endfor %}
 
-                        </div>
+                        {% else %}
 
-                        {% endif %}
+                            <p class="text-muted">
 
-                    {% empty %}
-
-                    <p>No loan records.</p>
-
-                    {% endfor %}
-
-                </div>
-
-                <!-- WITHDRAWALS -->
-
-                <div class="client-box">
-
-                    <h4>
-                        💸 Withdrawals
-                    </h4>
-
-                    {% for w in withdrawals %}
-
-                        {% if w.user.id == user.id %}
-
-                        <div class="record-item">
-
-                            <p>
-
-                                <strong>Amount:</strong>
-
-                                ₦{{ w.amount }}
+                                No loan records available.
 
                             </p>
 
-                            <p>
-
-                                <strong>Status:</strong>
-
-                                {{ w.status }}
-
-                            </p>
-
-                            <div class="actions">
-
-                                <a
-                                    href="{% url 'withdraw_approve' w.id %}"
-                                    class="btn green">
-
-                                    Approve
-
-                                </a>
-
-                                <a
-                                    href="{% url 'withdraw_reject' w.id %}"
-                                    class="btn red">
-
-                                    Reject
-
-                                </a>
-
-                                <a
-                                    href="{% url 'withdraw_delete' w.id %}"
-                                    class="btn blue">
-
-                                    Delete
-
-                                </a>
-
-                            </div>
-
-                            <hr>
-
-                        </div>
-
                         {% endif %}
 
-                    {% empty %}
+                    </div>
 
-                    <p>No withdrawal records.</p>
+                </div>
+        <!-- =====================================
+        WITHDRAWAL HISTORY
+===================================== -->
 
-                    {% endfor %}
+<div class="client-box">
+
+    <div class="client-box-header">
+
+        <h4>
+
+            💸 Withdrawal History
+
+            {% if user.withdraw_notification_count %}
+
+            <span class="badge bg-danger ms-2">
+
+                {{ user.withdraw_notification_count }}
+
+            </span>
+
+            {% endif %}
+
+        </h4>
+
+        <button
+            class="toggle-btn"
+            onclick="toggleSection('withdraw{{ user.id }}')">
+
+            Open
+
+        </button>
+
+    </div>
+
+    <div
+        id="withdraw{{ user.id }}"
+        class="client-box-body">
+
+        {% if user.withdrawals %}
+
+            {% for w in user.withdrawals %}
+
+            <div class="record-item">
+
+                {% if w.is_today %}
+
+                <div class="alert alert-warning mb-2">
+
+                    🔔 <strong>Today's Activity</strong>
+
+                    <br>
+
+                    Client submitted a withdrawal request
+
+                    at
+
+                    {{ w.created_at|date:"g:i A" }}
 
                 </div>
 
-                <!-- CLIENT ACTIONS -->
+                {% endif %}
+
+                <p>
+
+                    <strong>Amount:</strong>
+
+                    ₦{{ w.amount }}
+
+                </p>
+
+                <p>
+
+                    <strong>Phone:</strong>
+
+                    {% if w.phone_number %}
+
+                        {{ w.phone_number }}
+
+                    {% else %}
+
+                        {{ w.user.phone_number|default:"-" }}
+
+                    {% endif %}
+
+                </p>
+
+                <p>
+
+                    <strong>Bank:</strong>
+
+                    {{ w.bank_name|default:"-" }}
+
+                </p>
+
+                <p>
+
+                    <strong>Account:</strong>
+
+                    {{ w.account_number|default:"-" }}
+
+                </p>
+
+                <p>
+
+                    <strong>Date:</strong>
+
+                    {{ w.created_at|date:"M d, Y g:i A" }}
+
+                </p>
+
+                <p>
+
+                    <strong>Status:</strong>
+
+                    {% if w.status == "approved" %}
+
+                        <span class="badge bg-success">
+
+                            Approved
+
+                        </span>
+
+                    {% elif w.status == "rejected" %}
+
+                        <span class="badge bg-danger">
+
+                            Rejected
+
+                        </span>
+
+                    {% else %}
+
+                        <span class="badge bg-warning text-dark">
+
+                            Pending Approval
+
+                        </span>
+
+                    {% endif %}
+
+                </p>
+
+                <div class="actions">
+
+                    <a
+                        href="{% url 'withdraw_approve' w.id %}"
+                        class="btn green">
+
+                        Approve
+
+                    </a>
+
+                    <a
+                        href="{% url 'withdraw_reject' w.id %}"
+                        class="btn red">
+
+                        Reject
+
+                    </a>
+
+                    <a
+                        href="{% url 'withdraw_delete' w.id %}"
+                        class="btn blue">
+
+                        Delete
+
+                    </a>
+
+                </div>
+
+                <hr>
+
+            </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p class="text-muted">
+
+                No withdrawal records available.
+
+            </p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+                        <!-- =====================================
+                        CLIENT ACTIONS
+                ====================================== -->
 
                 <div class="admin-actions">
 
@@ -1428,7 +1690,7 @@ Send Notification
                         href="{% url 'admin_view_user' user.id %}"
                         class="btn blue">
 
-                        View Profile
+                        👤 View Profile
 
                     </a>
 
@@ -1436,13 +1698,18 @@ Send Notification
                         href="{% url 'admin_block_user' user.id %}"
                         class="btn yellow">
 
-                        Block
+                        {% if user.is_active %}
+                            Block Client
+                        {% else %}
+                            Activate Client
+                        {% endif %}
 
                     </a>
 
                     <a
                         href="{% url 'admin_delete_user' user.id %}"
-                        class="btn red">
+                        class="btn red"
+                        onclick="return confirm('Delete this client account?');">
 
                         Delete
 
@@ -1451,10 +1718,20 @@ Send Notification
                 </div>
 
             </div>
+            <!-- END CLIENT RECORDS -->
 
         </div>
+        <!-- END CLIENT CARD -->
 
         {% endif %}
+
+        {% empty %}
+
+        <div class="alert alert-info">
+
+            No client accounts found.
+
+        </div>
 
         {% endfor %}
 
@@ -1462,17 +1739,17 @@ Send Notification
 
 </div>
 
-    <!-- ==================================
+<!-- ==================================
         JAVASCRIPT
 ================================== -->
 
 <script>
 
-function toggleSection(id) {
+function toggleSection(id){
 
     const section = document.getElementById(id);
 
-    if (!section) {
+    if(!section){
         return;
     }
 
@@ -1480,9 +1757,39 @@ function toggleSection(id) {
 
 }
 
+document.addEventListener("DOMContentLoaded", function(){
+
+    const search = document.getElementById("clientSearch");
+
+    if(search){
+
+        search.addEventListener("keyup", function(){
+
+            const keyword = this.value.toLowerCase();
+
+            document.querySelectorAll(".admin-card").forEach(function(card){
+
+                const text = card.innerText.toLowerCase();
+
+                if(text.indexOf(keyword) > -1){
+
+                    card.style.display = "";
+
+                }else{
+
+                    card.style.display = "none";
+
+                }
+
+            });
+
+        });
+
+    }
+
+});
+
 </script>
-
-
 
 </body>
 
