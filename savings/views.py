@@ -2740,98 +2740,100 @@ def owner_send_notification(request):
 # =====================================================
 
 
+from decimal import Decimal, InvalidOperation
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import redirect
+
+
 @login_required
 def withdraw_view(request):
 
+    if request.method != "POST":
+        return redirect("dashboard")
 
-    if request.method == "POST":
+    try:
+        amount = Decimal(request.POST.get("amount"))
+    except (InvalidOperation, TypeError):
+        messages.error(request, "Invalid amount.")
+        return redirect("dashboard")
 
+    if amount <= 0:
+        messages.error(request, "Amount must be greater than zero.")
+        return redirect("dashboard")
 
-        try:
+    withdrawal_type = request.POST.get("withdrawal_type")
 
-            amount = Decimal(
-                request.POST.get(
-                    "amount"
-                )
-            )
+    user = request.user
 
+    # ===============================
+    # DAILY WITHDRAWAL
+    # ===============================
+    if withdrawal_type == "daily":
 
-        except:
+        if amount > user.daily_balance:
+            messages.error(request, "Insufficient Daily Savings balance.")
+            return redirect("dashboard")
 
-            messages.error(
-                request,
-                "Invalid amount"
-            )
+        user.daily_balance -= amount
 
-            return redirect(
-                "dashboard"
-            )
+    # ===============================
+    # WEEKLY WITHDRAWAL
+    # ===============================
+    elif withdrawal_type == "weekly":
 
+        if amount > user.weekly_balance:
+            messages.error(request, "Insufficient Weekly Savings balance.")
+            return redirect("dashboard")
 
+        user.weekly_balance -= amount
 
-        if amount <= 0:
+    # ===============================
+    # MONTHLY WITHDRAWAL
+    # ===============================
+    elif withdrawal_type == "monthly":
 
-            messages.error(
-                request,
-                "Amount must be greater than zero"
-            )
+        if amount > user.monthly_balance:
+            messages.error(request, "Insufficient Monthly Savings balance.")
+            return redirect("dashboard")
 
-            return redirect(
-                "dashboard"
-            )
+        user.monthly_balance -= amount
 
+    else:
+        messages.error(request, "Please select a withdrawal type.")
+        return redirect("dashboard")
 
+    # ===============================
+    # AVAILABLE BALANCE CHECK
+    # ===============================
 
-        if amount > request.user.wallet_balance:
+    if amount > user.wallet_balance:
+        messages.error(request, "Insufficient Available Balance.")
+        return redirect("dashboard")
 
-            messages.error(
-                request,
-                "Insufficient balance"
-            )
+    user.wallet_balance -= amount
+    user.save()
 
-            return redirect(
-                "dashboard"
-            )
+    # ===============================
+    # CREATE REQUEST
+    # ===============================
 
+    WithdrawalRequest.objects.create(
+        user=user,
+        amount=amount,
+        withdrawal_type=withdrawal_type,
+        bank_name=request.POST.get("bank"),
+        account_number=request.POST.get("account"),
+        phone_number=request.POST.get("phone_number"),
+        status="pending",
+    )
 
+    messages.success(
+        request,
+        "Your withdrawal request has been submitted successfully."
+    )
 
-        WithdrawalRequest.objects.create(
-
-            user=request.user,
-
-            amount=amount,
-
-            bank_name=request.POST.get(
-                "bank"
-            ),
-
-            account_number=request.POST.get(
-                "account"
-            ),
-
-            phone_number=request.POST.get(
-                "phone_number"
-            ),
-
-            status="pending"
-
-        )
-
-
-
-        request.user.wallet_balance -= amount
-
-        request.user.save()
-
-
-
-        messages.success(
-            request,
-            "Withdrawal submitted."
-        )
-        return redirect(
-           "dashboard"
-        )
+    return redirect("dashboard")
         # =====================================================
         # 🚫 ADMIN BLOCK USER
         # =====================================================
