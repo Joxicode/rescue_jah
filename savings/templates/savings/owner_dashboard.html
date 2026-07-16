@@ -1319,6 +1319,210 @@ Send Notification
     <div
         class="client-records"
         id="client{{ user.id }}">
+
+        <!-- =====================================
+        SAVINGS HISTORY
+===================================== -->
+
+<div class="client-box">
+
+    <div class="client-box-header">
+
+        <h4>
+
+            💰 Savings History
+
+            {% if user.saving_notification_count %}
+
+            <span class="badge bg-danger ms-2">
+
+                {{ user.saving_notification_count }}
+
+            </span>
+
+            {% endif %}
+
+        </h4>
+
+        <button
+            class="toggle-btn"
+            onclick="toggleSection('saving{{ user.id }}')">
+
+            Open
+
+        </button>
+
+    </div>
+
+    <div
+        id="saving{{ user.id }}"
+        class="client-box-body">
+
+        {% if user.savings %}
+
+            {% for s in user.savings %}
+
+            <div class="record-item">
+
+                {% if s.is_today %}
+
+                <div class="alert alert-success mb-2">
+
+                    🔔 <strong>Today's Activity</strong>
+
+                    <br>
+
+                    Client made a savings payment
+
+                    at
+
+                    {{ s.created_at|date:"g:i A" }}
+
+                </div>
+
+                {% endif %}
+
+                <p>
+
+                    <strong>Amount:</strong>
+
+                    ₦{{ s.amount }}
+
+                </p>
+
+                <p>
+
+                    <strong>Plan:</strong>
+
+                    {% if s.plan_type %}
+
+                        {{ s.plan_type|title }}
+
+                    {% elif s.card %}
+
+                        {{ s.card.frequency|title }}
+
+                    {% else %}
+
+                        -
+
+                    {% endif %}
+
+                </p>
+
+                <p>
+
+                    <strong>Duration:</strong>
+
+                    {{ s.duration_display }}
+
+                </p>
+
+                <p>
+
+                    <strong>Date:</strong>
+
+                    {{ s.created_at|date:"M d, Y g:i A" }}
+
+                </p>
+
+                <p>
+
+                    <strong>Status:</strong>
+
+                    {% if s.status == "approved" %}
+
+                        <span class="badge bg-success">
+
+                            Approved
+
+                        </span>
+
+                    {% elif s.status == "rejected" %}
+
+                        <span class="badge bg-danger">
+
+                            Rejected
+
+                        </span>
+
+                    {% else %}
+
+                        <span class="badge bg-warning text-dark">
+
+                            Pending Approval
+
+                        </span>
+
+                    {% endif %}
+
+                </p>
+
+                {% if s.screenshot %}
+
+                <p>
+
+                    <a
+                        href="{{ s.screenshot.url }}"
+                        target="_blank"
+                        class="btn blue">
+
+                        View Receipt
+
+                    </a>
+
+                </p>
+
+                {% endif %}
+
+                <div class="actions">
+
+                    <a
+                        href="{% url 'approve_saving' s.id %}"
+                        class="btn green">
+
+                        Approve
+
+                    </a>
+
+                    <a
+                        href="{% url 'payout_saving' s.id %}"
+                        class="btn blue">
+
+                        Payout
+
+                    </a>
+
+                    <a
+                        href="{% url 'reject_saving' s.id %}"
+                        class="btn red">
+
+                        Reject
+
+                    </a>
+
+                </div>
+
+                <hr>
+
+            </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p class="text-muted">
+
+                No savings records available.
+
+            </p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+        
                         <!-- =====================================
                         LOAN HISTORY
                 ====================================== -->
