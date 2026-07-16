@@ -1306,7 +1306,7 @@ Send Notification
 
     <button
         class="toggle-btn"
-        onclick="toggleSection('client{{ user.id }}')">
+        onclick="toggleSection('client{{ user.id }}', this)">
 
         📂 Open Client Records
 
@@ -1346,7 +1346,7 @@ Send Notification
 
         <button
             class="toggle-btn"
-            onclick="toggleSection('saving{{ user.id }}')">
+            onclick="toggleSection('saving{{ user.id }}', this)">
 
             Open
 
@@ -1544,7 +1544,7 @@ Send Notification
 
                         <button
                             class="toggle-btn"
-                            onclick="toggleSection('loan{{ user.id }}')">
+                            onclick="toggleSection('loan{{ user.id }}', this)">
 
                             Open
 
@@ -1720,7 +1720,7 @@ Send Notification
 
         <button
             class="toggle-btn"
-            onclick="toggleSection('withdraw{{ user.id }}')">
+            onclick="toggleSection('withdraw{{ user.id }}', this)">
 
             Open
 
@@ -1949,7 +1949,7 @@ Send Notification
 
 <script>
 
-function toggleSection(id){
+function toggleSection(id, btn){
 
     const section = document.getElementById(id);
 
@@ -1957,7 +1957,26 @@ function toggleSection(id){
         return;
     }
 
-    section.classList.toggle("active");
+    if(
+        section.style.display === "none" ||
+        section.style.display === ""
+    ){
+
+        section.style.display = "block";
+
+        if(btn){
+            btn.innerText = "Close";
+        }
+
+    }else{
+
+        section.style.display = "none";
+
+        if(btn){
+            btn.innerText = "Open";
+        }
+
+    }
 
 }
 
