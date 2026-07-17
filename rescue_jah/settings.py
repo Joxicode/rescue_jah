@@ -217,7 +217,7 @@ CSRF_COOKIE_SAMESITE = "Lax"
 SESSION_EXPIRE_AT_BROWSER_CLOSE = False
 
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-
+SECURE_SSL_REDIRECT = True
 # =====================================================
 # 📧 EMAIL SETTINGS (GMAIL)
 # =====================================================
