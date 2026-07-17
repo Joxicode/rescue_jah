@@ -14,12 +14,33 @@ from .models import (
 
 class ClientSignupForm(UserCreationForm):
 
+    username = forms.CharField(
+        label="Username",
+        help_text="Create a username you will use to login. Example: johntete123",
+        widget=forms.TextInput(
+            attrs={
+                "placeholder": "Enter username (e.g. johntete123)",
+                "autocomplete": "username"
+            }
+        )
+    )
+
     email = forms.EmailField(
-        required=False
+        required=False,
+        widget=forms.EmailInput(
+            attrs={
+                "placeholder": "Enter email address (optional)"
+            }
+        )
     )
 
     phone_number = forms.CharField(
-        required=True
+        required=True,
+        widget=forms.TextInput(
+            attrs={
+                "placeholder": "Enter phone number"
+            }
+        )
     )
 
 
@@ -42,7 +63,6 @@ class ClientSignupForm(UserCreationForm):
 
         user.role = "client"
 
-        # CLIENT SETTINGS
         user.is_staff = False
         user.is_superuser = False
         user.is_active = True
@@ -63,12 +83,35 @@ class ClientSignupForm(UserCreationForm):
 
 class AdminSignupForm(UserCreationForm):
 
-    email = forms.EmailField(
-        required=False
+    username = forms.CharField(
+        label="Agent Username",
+        help_text="Create the username you will use when accessing Rescue Jah Venture.",
+        widget=forms.TextInput(
+            attrs={
+                "placeholder": "Example: agentjoseph01",
+                "autocomplete": "username"
+            }
+        )
     )
 
+
+    email = forms.EmailField(
+        required=False,
+        widget=forms.EmailInput(
+            attrs={
+                "placeholder": "Enter email address (optional)"
+            }
+        )
+    )
+
+
     phone_number = forms.CharField(
-        required=True
+        required=True,
+        widget=forms.TextInput(
+            attrs={
+                "placeholder": "Enter phone number"
+            }
+        )
     )
 
 
@@ -90,7 +133,6 @@ class AdminSignupForm(UserCreationForm):
         user = super().save(commit=False)
 
         user.role = "admin"
-
 
         # ADMIN MUST WAIT FOR OWNER APPROVAL
         user.is_staff = False
