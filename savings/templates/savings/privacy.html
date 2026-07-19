@@ -1,139 +1,302 @@
 {% extends "savings/base.html" %}
 {% load static %}
 
-{% block title %}Privacy Policy | Rescue Jah Venture{% endblock %}
+{% block title %}Privacy Policy | RescueJah Savings{% endblock %}
 
 {% block content %}
 
 <style>
+
 :root{
-    --rj-green:#16a34a;
-    --rj-dark:#0f766e;
-    --rj-light:#f4fbf7;
+    --green:#16a34a;
+    --green-dark:#0f766e;
+    --green-light:#f4fbf7;
+    --text:#374151;
 }
 
 body{
-    background: var(--rj-light);
+    background:var(--green-light);
 }
 
-/* WRAPPER */
+/* PAGE */
+
 .policy-wrapper{
-    max-width:900px;
+    max-width:950px;
     margin:auto;
 }
 
 /* CARD */
+
 .rj-card{
-    border: none;
-    border-radius: 28px;
-    overflow: hidden;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
-    background:white;
+
+    border:none;
+
+    border-radius:30px;
+
+    overflow:hidden;
+
+    background:#fff;
+
+    box-shadow:0 18px 45px rgba(0,0,0,.10);
+
 }
 
-/* HEADER */
-.rj-header{
-    background: linear-gradient(135deg, var(--rj-green), var(--rj-dark));
-    color: white;
-    padding: 25px;
-    display:flex;
-    align-items:center;
-    gap:15px;
+/* HERO */
+
+.hero{
+
+    background:linear-gradient(135deg,#16a34a,#0f766e);
+
+    padding:45px 35px;
+
+    color:#fff;
+
+    text-align:center;
+
 }
 
 /* LOGO */
-.rj-logo{
-    width:55px;
-    height:55px;
-    border-radius:12px;
-    background:white;
-    padding:6px;
+
+.logo{
+
+    width:95px;
+
+    height:95px;
+
+    object-fit:cover;
+
+    border-radius:50%;
+
+    border:5px solid rgba(255,255,255,.25);
+
+    background:#fff;
+
+    padding:8px;
+
+    margin-bottom:18px;
+
+    box-shadow:0 0 25px rgba(255,255,255,.30);
+
 }
 
-/* BODY */
-.rj-body{
-    padding: 35px;
-}
+.brand{
 
-h1{
-    color: var(--rj-green);
+    font-size:34px;
+
     font-weight:800;
+
+    margin-bottom:5px;
+
+    letter-spacing:.5px;
+
 }
 
-h4{
-    color: var(--rj-dark);
-    font-weight:700;
-    margin-top:25px;
+.tagline{
+
+    font-size:16px;
+
+    opacity:.95;
+
 }
 
-p{
-    color:#4b5563;
-    line-height:1.7;
-}
+.date{
 
-/* DATE */
-.meta{
+    margin-top:12px;
+
     font-size:13px;
-    color:#e5e7eb;
+
+    opacity:.85;
+
+}
+
+/* CONTENT */
+
+.content{
+
+    padding:45px;
+
+}
+
+.content h2{
+
+    color:var(--green);
+
+    font-weight:800;
+
+    margin-bottom:25px;
+
+}
+
+.section{
+
+    margin-bottom:30px;
+
+    padding:20px;
+
+    border-left:5px solid var(--green);
+
+    background:#f9fffb;
+
+    border-radius:12px;
+
+}
+
+.section h4{
+
+    color:var(--green-dark);
+
+    font-weight:700;
+
+    margin-bottom:10px;
+
+}
+
+.section p{
+
+    color:var(--text);
+
+    line-height:1.8;
+
+    margin:0;
+
+}
+
+.footer{
+
+    border-top:1px solid #eee;
+
+    padding:25px;
+
+    text-align:center;
+
+    color:#6b7280;
+
+    font-size:14px;
+
+    background:#fafafa;
+
 }
 
 </style>
 
 <div class="container py-5 policy-wrapper">
 
-    <div class="rj-card">
+<div class="rj-card">
 
-        <!-- HEADER -->
-        <div class="rj-header">
+<div class="hero">
 
-            <!-- LOGO -->
-            <img src="{% static 'img/rj-logo.png' %}"
-                 class="rj-logo"
-                 alt="RJ Logo">
+<img
+src="{% static 'images/rescue-jah-logo.jpg' %}"
+class="logo"
+alt="RescueJah Logo">
 
-            <div>
-                <h2 class="mb-1">Privacy Policy</h2>
-                <div class="meta">Last Updated: {% now "F j, Y" %}</div>
-            </div>
+<div class="brand">
 
-        </div>
+RescueJah Ventures
 
-        <!-- BODY -->
-        <div class="rj-body">
+</div>
 
-            <h1 class="mb-4">Privacy Policy</h1>
+<div class="tagline">
 
-            <p>
-                Rescue Jah Venture values your privacy and is committed
-                to protecting your personal information.
-            </p>
+Your Privacy Matters • Secure Savings • Trusted Financial Services
 
-            <h4>Information Collection</h4>
-            <p>
-                We may collect user details including names, email addresses,
-                phone numbers, and transaction information.
-            </p>
+</div>
 
-            <h4>Data Protection</h4>
-            <p>
-                Your information is securely stored and protected against
-                unauthorized access.
-            </p>
+<div class="date">
 
-            <h4>Third-Party Sharing</h4>
-            <p>
-                Rescue Jah Venture does not sell personal user data
-                to third parties.
-            </p>
+Privacy Policy • Updated {% now "F j, Y" %}
 
-            <h4>User Rights</h4>
-            <p>
-                Users may request updates or corrections to their personal data.
-            </p>
+</div>
 
-        </div>
+</div>
 
-    </div>
+<div class="content">
+
+<h2>Privacy Policy</h2>
+
+<div class="section">
+
+<h4>1. Information We Collect</h4>
+
+<p>
+
+We may collect personal information including your full name, phone number, email address, identification details, banking information, savings records, loan requests, payment history, and other information required to provide our financial services.
+
+</p>
+
+</div>
+
+<div class="section">
+
+<h4>2. How We Use Your Information</h4>
+
+<p>
+
+Your information is used to manage your account, process savings and withdrawals, verify transactions, provide customer support, improve our services, send important notifications, and comply with applicable legal and regulatory requirements.
+
+</p>
+
+</div>
+
+<div class="section">
+
+<h4>3. Data Security</h4>
+
+<p>
+
+RescueJah Savings uses appropriate administrative and technical safeguards to protect your personal information against unauthorized access, disclosure, alteration, or destruction.
+
+</p>
+
+</div>
+
+<div class="section">
+
+<h4>4. Sharing Your Information</h4>
+
+<p>
+
+We do not sell or rent your personal information to third parties. Information may only be shared when required by law, regulatory authorities, or trusted service providers who assist in operating our platform under strict confidentiality agreements.
+
+</p>
+
+</div>
+
+<div class="section">
+
+<h4>5. Your Rights</h4>
+
+<p>
+
+You may request access to your personal information, update inaccurate details, or request corrections through your account or by contacting our support team. Certain information may be retained where required by law.
+
+</p>
+
+</div>
+
+<div class="section">
+
+<h4>6. Updates to This Policy</h4>
+
+<p>
+
+This Privacy Policy may be updated periodically to reflect improvements in our services or changes in legal requirements. Continued use of RescueJah Savings after any updates constitutes acceptance of the revised policy.
+
+</p>
+
+</div>
+
+</div>
+
+<div class="footer">
+
+<strong>RescueJah Ventures</strong><br>
+
+Protecting Your Information While Helping You Build a Secure Financial Future.
+
+</div>
+
+</div>
 
 </div>
 
