@@ -1083,25 +1083,103 @@ def create_savings_plan(request):
 # =====================================================
 
 
+# =====================================================
+# 💰 START SAVING
+# =====================================================
+
 @login_required
 def start_saving(request, card_id):
 
 
     card = get_object_or_404(
-
         SavingsCard,
-
         id=card_id
-
     )
-
 
 
     if request.method == "POST":
 
 
         # ==========================================
-        # CHECK IF COMMISSION WAS ALREADY TAKEN
+        # GET CLIENT INPUT
+        # ==========================================
+
+        amount = request.POST.get(
+            "amount"
+        )
+
+        screenshot = request.FILES.get(
+            "screenshot"
+        )
+
+
+
+        # ==========================================
+        # CHECK RECEIPT SCREENSHOT
+        # ==========================================
+
+        if not screenshot:
+
+            messages.error(
+                request,
+                "Please upload payment receipt screenshot."
+            )
+
+            return redirect(
+                "start_saving",
+                card_id=card.id
+            )
+
+
+
+        # ==========================================
+        # CHECK AMOUNT
+        # ==========================================
+
+        try:
+
+            amount = Decimal(amount)
+
+        except:
+
+            messages.error(
+                request,
+                "Invalid amount entered."
+            )
+
+            return redirect(
+                "start_saving",
+                card_id=card.id
+            )
+
+
+
+        # ==========================================
+        # VERIFY PLAN AMOUNT
+        # ==========================================
+
+        if amount != card.amount:
+
+
+            messages.error(
+                request,
+                (
+                    f"Wrong amount. "
+                    f"This plan requires "
+                    f"₦{card.amount:,.2f}"
+                )
+            )
+
+
+            return redirect(
+                "start_saving",
+                card_id=card.id
+            )
+
+
+
+        # ==========================================
+        # CHECK FIRST COMMISSION
         # ==========================================
 
         previous_saving = Transaction.objects.filter(
@@ -1119,14 +1197,13 @@ def start_saving(request, card_id):
         if previous_saving:
 
 
-            commission = Decimal("0.00")
-
+            commission = Decimal(
+                "0.00"
+            )
 
 
         else:
 
-
-            # FIRST SAVING COMMISSION ONLY
 
             if card.frequency == "daily":
 
@@ -1158,12 +1235,15 @@ def start_saving(request, card_id):
             else:
 
 
-                commission = Decimal("0.00")
+                commission = Decimal(
+                    "0.00"
+                )
 
 
 
-
-
+        # ==========================================
+        # CREATE SAVINGS TRANSACTION
+        # ==========================================
 
         transaction = Transaction.objects.create(
 
@@ -1171,37 +1251,56 @@ def start_saving(request, card_id):
             user=request.user,
 
 
+            card=card,
+
+
             txn_type="saving",
 
 
-            amount=card.amount,
+            amount=amount,
+
+
+            plan_type=card.frequency,
 
 
             commission=commission,
 
 
+            screenshot=screenshot,
+
+
             status="pending",
 
 
-            reference=str(uuid.uuid4()),
+            reference=str(
+                uuid.uuid4()
+            ),
 
 
-            notes=f"Savings plan: {card.name}"
+            notes=(
+                f"Savings plan: {card.name}"
+            )
+
+        )
 
 
+
+        messages.success(
+            request,
+            "Payment submitted successfully. Waiting for approval."
         )
 
 
 
         return redirect(
 
-            reverse("payment_process")
+            reverse(
+                "payment_process"
+            )
 
             + f"?txn={transaction.reference}"
 
         )
-
-
 
 
 
@@ -1212,13 +1311,10 @@ def start_saving(request, card_id):
         "savings/start_saving.html",
 
         {
-
             "card": card
-
         }
 
     )
-
 
 
 
