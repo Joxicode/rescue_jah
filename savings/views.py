@@ -2592,9 +2592,7 @@ def owner_dashboard(request):
             "user",
             "card"
         )
-        .order_by(
-            "-created_at"
-        )
+        .order_by("-created_at")
     )
 
 
@@ -2629,60 +2627,6 @@ def owner_dashboard(request):
 
 
     # ==================================================
-    # SAVINGS DURATION
-    # ==================================================
-
-    for saving in savings:
-
-        days = (
-            today - saving.created_at.date()
-        ).days
-
-
-        plan = ""
-
-
-        # Check saved plan type first
-        if saving.plan_type:
-
-            plan = saving.plan_type.lower()
-
-
-        # Fallback to savings card frequency
-        elif saving.card and saving.card.frequency:
-
-            plan = saving.card.frequency.lower()
-
-
-
-        # Calculate duration
-
-        if plan == "daily":
-
-            saving.duration_display = (
-                f"Day {days + 1}"
-            )
-
-
-        elif plan == "weekly":
-
-            saving.duration_display = (
-                f"Week {(days // 7) + 1}"
-            )
-
-
-        elif plan == "monthly":
-
-            saving.duration_display = (
-                f"Month {(days // 30) + 1}"
-            )
-
-
-        else:
-
-            saving.duration_display = "N/A"
-
-    # ==================================================
     # CLIENT RECORDS
     # ==================================================
 
@@ -2699,6 +2643,59 @@ def owner_dashboard(request):
         )
 
 
+        # ==================================================
+        # SAVINGS DURATION DISPLAY
+        # ==================================================
+
+        for saving in user.savings:
+
+
+            days = (
+                today - saving.created_at.date()
+            ).days
+
+
+            plan = ""
+
+
+            if saving.plan_type:
+
+                plan = saving.plan_type.lower()
+
+
+            elif saving.card and saving.card.frequency:
+
+                plan = saving.card.frequency.lower()
+
+
+
+            if plan == "daily":
+
+                saving.duration_display = (
+                    f"Day {days + 1}"
+                )
+
+
+            elif plan == "weekly":
+
+                saving.duration_display = (
+                    f"Week {(days // 7) + 1}"
+                )
+
+
+            elif plan == "monthly":
+
+                saving.duration_display = (
+                    f"Month {(days // 30) + 1}"
+                )
+
+
+            else:
+
+                saving.duration_display = "N/A"
+
+
+
         user.loans = list(
             loans.filter(
                 user=user
@@ -2711,6 +2708,7 @@ def owner_dashboard(request):
                 user=user
             )
         )
+
 
 
         latest_time = None
@@ -2729,15 +2727,12 @@ def owner_dashboard(request):
                 user=user,
                 txn_type="saving"
             )
-            .order_by(
-                "-created_at"
-            )
+            .order_by("-created_at")
             .first()
         )
 
 
         if latest_saving:
-
 
             latest_time = latest_saving.created_at
 
@@ -2752,15 +2747,12 @@ def owner_dashboard(request):
 
 
 
-
         latest_withdrawal = (
             WithdrawalRequest.objects
             .filter(
                 user=user
             )
-            .order_by(
-                "-created_at"
-            )
+            .order_by("-created_at")
             .first()
         )
 
@@ -2772,7 +2764,6 @@ def owner_dashboard(request):
                 latest_time is None
                 or latest_withdrawal.created_at > latest_time
             ):
-
 
                 latest_time = latest_withdrawal.created_at
 
@@ -2788,15 +2779,12 @@ def owner_dashboard(request):
 
 
 
-
         latest_loan = (
             LoanRequest.objects
             .filter(
                 user=user
             )
-            .order_by(
-                "-created_at"
-            )
+            .order_by("-created_at")
             .first()
         )
 
@@ -2808,7 +2796,6 @@ def owner_dashboard(request):
                 latest_time is None
                 or latest_loan.created_at > latest_time
             ):
-
 
                 latest_time = latest_loan.created_at
 
@@ -2824,7 +2811,6 @@ def owner_dashboard(request):
 
 
 
-
         user.latest_activity = latest_type
 
         user.latest_activity_time = latest_time
@@ -2834,12 +2820,10 @@ def owner_dashboard(request):
         user.pending_actions = pending_actions
 
 
+
         user.active_today = (
-
             latest_time is not None
-            and
-            latest_time.date() == today
-
+            and latest_time.date() == today
         )
 
 
@@ -2856,17 +2840,13 @@ def owner_dashboard(request):
 
     users.sort(
         key=lambda u: (
-
             not u.active_today,
-
             -u.pending_actions,
-
             -(
                 u.latest_activity_time.timestamp()
                 if u.latest_activity_time
                 else 0
             )
-
         )
     )
 
@@ -2898,7 +2878,6 @@ def owner_dashboard(request):
 
 
 
-
     # ==================================================
     # TOTALS
     # ==================================================
@@ -2915,27 +2894,17 @@ def owner_dashboard(request):
 
 
     total_savings = (
-        savings.filter(
-            status="approved"
-        )
-        .aggregate(
-            total=Sum("amount")
-        )["total"]
+        savings.filter(status="approved")
+        .aggregate(total=Sum("amount"))["total"]
         or Decimal("0.00")
     )
-
 
 
     total_loans = (
-        loans.filter(
-            status="approved"
-        )
-        .aggregate(
-            total=Sum("amount")
-        )["total"]
+        loans.filter(status="approved")
+        .aggregate(total=Sum("amount"))["total"]
         or Decimal("0.00")
     )
-
 
 
     total_withdrawals = (
@@ -2945,24 +2914,16 @@ def owner_dashboard(request):
                 "paid"
             ]
         )
-        .aggregate(
-            total=Sum("amount")
-        )["total"]
+        .aggregate(total=Sum("amount"))["total"]
         or Decimal("0.00")
     )
-
 
 
     total_commission = (
-        savings.filter(
-            status="approved"
-        )
-        .aggregate(
-            total=Sum("commission")
-        )["total"]
+        savings.filter(status="approved")
+        .aggregate(total=Sum("commission"))["total"]
         or Decimal("0.00")
     )
-
 
 
     total_balance = (
@@ -2974,7 +2935,6 @@ def owner_dashboard(request):
         -
         total_commission
     )
-
 
 
     total_payout = (
@@ -3090,13 +3050,11 @@ def owner_dashboard(request):
     }
 
 
-
     return render(
         request,
         "savings/owner_dashboard.html",
         context
     )
-
 # =====================================================
 # 👑 OWNER APPROVE SAVING
 # =====================================================
