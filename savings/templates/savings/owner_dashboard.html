@@ -1485,13 +1485,14 @@ Send Notification
 
                     </a>
 
-                    <a
-                        href="{% url 'payout_saving' s.id %}"
-                        class="btn blue">
+                   <button
+    type="button"
+    class="btn blue"
+    onclick="openPayoutModal('{{ s.id }}')">
 
-                        Payout
+    Payout
 
-                    </a>
+</button>
 
                     <a
                         href="{% url 'reject_saving' s.id %}"
@@ -1943,11 +1944,135 @@ Send Notification
 
 </div>
 
+
+    <!-- ================================
+     PAYOUT MODAL
+================================ -->
+
+<div id="payoutModal" class="modal">
+
+    <div class="modal-content">
+
+        <span class="close"
+              onclick="closePayoutModal()">
+            &times;
+        </span>
+
+
+        <h4>
+            💰 Savings Payout
+        </h4>
+
+
+        <form method="POST"
+              enctype="multipart/form-data"
+              id="payoutForm">
+
+            {% csrf_token %}
+
+
+            <input type="hidden"
+                   name="saving_id"
+                   id="saving_id">
+
+
+
+            <label>
+                Payment Amount
+            </label>
+
+            <input type="number"
+                   name="amount"
+                   class="form-control"
+                   required>
+
+
+
+            <label>
+                Payment Reference
+            </label>
+
+            <input type="text"
+                   name="reference"
+                   class="form-control"
+                   placeholder="Transaction reference"
+                   required>
+
+
+
+            <label>
+                Upload Payment Receipt
+            </label>
+
+            <input type="file"
+                   name="receipt"
+                   class="form-control"
+                   accept="image/*,.pdf"
+                   required>
+
+
+
+            <label>
+                Payout Note
+            </label>
+
+            <textarea
+                name="note"
+                class="form-control"
+                placeholder="Payment details"></textarea>
+
+
+
+            <button type="submit"
+                    class="btn blue">
+
+                Confirm Payout
+
+            </button>
+
+
+        </form>
+
+
+    </div>
+
+</div>
 <!-- ==================================
         JAVASCRIPT
 ================================== -->
 
 <script>
+
+function openPayoutModal(id){
+
+    document.getElementById(
+        "saving_id"
+    ).value = id;
+
+
+    document.getElementById(
+        "payoutForm"
+    ).action =
+    "/owner/payout-saving/" + id + "/";
+
+
+    document.getElementById(
+        "payoutModal"
+    ).style.display="block";
+
+}
+
+
+
+function closePayoutModal(){
+
+    document.getElementById(
+        "payoutModal"
+    ).style.display="none";
+
+}
+
+
 
 function toggleSection(id, btn){
 
