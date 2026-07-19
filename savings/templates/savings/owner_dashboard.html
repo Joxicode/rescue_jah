@@ -2019,98 +2019,86 @@ Send Notification
 <!-- ================================
      PAYOUT MODAL
 ================================ -->
-
 <div id="payoutModal" class="modal">
 
+    <div class="modal-content">
 
-<div class="modal-content">
+        <span class="close"
+              onclick="closePayoutModal()">
 
+            &times;
 
-<span class="close"
-onclick="closePayoutModal()">
+        </span>
 
-&times;
+        <h4>💰 Savings Payout</h4>
 
-</span>
+        <form method="POST"
+              enctype="multipart/form-data"
+              id="payoutForm">
 
+            {% csrf_token %}
 
-<h4>
-💰 Savings Payout
-</h4>
+            <input
+                type="hidden"
+                name="saving_id"
+                id="saving_id">
 
+            <label>Payment Amount</label>
 
+            <input
+                type="number"
+                name="payout_amount"
+                required>
 
-<form method="POST"
-      enctype="multipart/form-data"
-      id="payoutForm">
+            <label>Bank Name</label>
 
+            <input
+                type="text"
+                name="bank_name"
+                required>
 
-{% csrf_token %}
+            <label>Account Number</label>
 
+            <input
+                type="text"
+                name="account_number"
+                required>
 
-<input type="hidden"
-       name="saving_id"
-       id="saving_id">
+            <label>Payment Reference</label>
 
+            <input
+                type="text"
+                name="payment_reference"
+                required>
 
+            <label>Upload Screenshot</label>
 
-<label>
-Payment Amount
-</label>
+            <input
+                type="file"
+                name="receipt"
+                accept="image/*,.pdf"
+                required>
 
-<input type="number"
-       name="amount"
-       required>
+            <label>Note</label>
 
+            <textarea
+                name="payout_note"
+                placeholder="Payment details"></textarea>
 
+            <button
+                type="submit"
+                class="btn blue">
 
-<label>
-Payment Reference
-</label>
+                Confirm Payout
 
-<input type="text"
-       name="reference"
-       required>
+            </button>
 
+        </form>
 
-
-<label>
-Upload Receipt
-</label>
-
-<input type="file"
-       name="receipt"
-       accept="image/*,.pdf"
-       required>
-
-
-
-<label>
-Note
-</label>
-
-<textarea
-name="note"
-placeholder="Payment details">
-</textarea>
-
-
-
-<button type="submit"
-class="btn blue">
-
-Confirm Payout
-
-</button>
-
-
-</form>
-
+    </div>
 
 </div>
-
-
-</div>
+    
  <!-- ==================================
         JAVASCRIPT
 ================================== -->
