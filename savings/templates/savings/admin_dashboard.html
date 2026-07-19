@@ -1389,9 +1389,6 @@ Pending
 <td>
 
 <div class="action-btns">
-<p style="color:red">
-SAVING STATUS = "{{s.status}}"
-</p>
 
 {% if s.status == "pending" %}
 
@@ -1715,9 +1712,6 @@ Pending
 
 <div class="action-btns">
 
-<p style="color:red">
-WITHDRAW STATUS = "{{w.status}}"
-</p>
 {% if w.status == "pending" %}
 
 <a href="{% url 'withdraw_approve' w.id %}"
@@ -2040,9 +2034,6 @@ Pending
 
 <div class="action-btns">
 
-<p style="color:red">
-LOAN STATUS = "{{l.status}}"
-</p>
 {% if l.status == "pending" %}
 
 <a href="{% url 'approve_loan' l.id %}"
