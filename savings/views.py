@@ -367,12 +367,11 @@ def dashboard(request):
     # TRANSACTIONS
     # ==========================
 
-    transactions = Transaction.objects.filter(
-        user=user
-    ).select_related(
-        "card"
-    ).order_by(
-        "-created_at"
+    transactions = (
+        Transaction.objects
+        .filter(user=user)
+        .select_related("card")
+        .order_by("-created_at")
     )
 
 
@@ -381,17 +380,17 @@ def dashboard(request):
     )
 
 
-    withdrawal_transactions = WithdrawalRequest.objects.filter(
-        user=user
-    ).order_by(
-        "-created_at"
+    withdrawal_transactions = (
+        WithdrawalRequest.objects
+        .filter(user=user)
+        .order_by("-created_at")
     )
 
 
-    loan_transactions = LoanRequest.objects.filter(
-        user=user
-    ).order_by(
-        "-created_at"
+    loan_transactions = (
+        LoanRequest.objects
+        .filter(user=user)
+        .order_by("-created_at")
     )
 
 
@@ -400,10 +399,10 @@ def dashboard(request):
     # NOTIFICATIONS
     # ==========================
 
-    notifications = Notification.objects.filter(
-        user=user
-    ).order_by(
-        "-created_at"
+    notifications = (
+        Notification.objects
+        .filter(user=user)
+        .order_by("-created_at")
     )
 
 
@@ -422,9 +421,11 @@ def dashboard(request):
     )
 
 
-    total_savings = approved_savings.aggregate(
-        total=Sum("amount")
-    )["total"] or Decimal("0.00")
+    total_savings = (
+        approved_savings
+        .aggregate(total=Sum("amount"))["total"]
+        or Decimal("0.00")
+    )
 
 
 
@@ -433,15 +434,11 @@ def dashboard(request):
     # ==========================
 
     daily_savings = Decimal("0.00")
-
     weekly_savings = Decimal("0.00")
-
     monthly_savings = Decimal("0.00")
 
 
-
     for tx in approved_savings:
-
 
         plan = tx.plan_type
 
@@ -450,24 +447,14 @@ def dashboard(request):
             plan = tx.card.frequency
 
 
-
         if plan == "daily":
-
             daily_savings += tx.amount
 
-
-
         elif plan == "weekly":
-
             weekly_savings += tx.amount
 
-
-
         elif plan == "monthly":
-
             monthly_savings += tx.amount
-
-
 
 
 
@@ -484,14 +471,14 @@ def dashboard(request):
     )
 
 
-    total_withdrawals = approved_withdrawals.aggregate(
-        total=Sum("amount")
-    )["total"] or Decimal("0.00")
+    total_withdrawals = (
+        approved_withdrawals
+        .aggregate(total=Sum("amount"))["total"]
+        or Decimal("0.00")
+    )
 
 
     total_withdrawn = total_withdrawals
-
-
 
 
 
@@ -505,9 +492,11 @@ def dashboard(request):
     )
 
 
-    total_loans = approved_loans.aggregate(
-        total=Sum("amount")
-    )["total"] or Decimal("0.00")
+    total_loans = (
+        approved_loans
+        .aggregate(total=Sum("amount"))["total"]
+        or Decimal("0.00")
+    )
 
 
     total_borrowed = total_loans
@@ -515,20 +504,15 @@ def dashboard(request):
 
 
 
-
     # ==========================
-    # ONE TIME COMMISSION
+    # COMMISSION
     # ==========================
-    #
-    # Commission is taken only once
-    # when the client starts saving.
-    #
 
-
-    first_saving = approved_savings.order_by(
-        "created_at"
-    ).first()
-
+    first_saving = (
+        approved_savings
+        .order_by("created_at")
+        .first()
+    )
 
 
     if first_saving:
@@ -541,20 +525,31 @@ def dashboard(request):
     else:
 
         total_commission = Decimal("0.00")
+
+
+
+
     # ==========================
     # WALLET BALANCE
     # ==========================
 
     wallet_balance = (
-        total_savings
-        +
-        total_loans
-        -
-        total_withdrawals
-        -
-        total_commission
-    )
 
+        total_savings
+
+        +
+
+        total_loans
+
+        -
+
+        total_withdrawals
+
+        -
+
+        total_commission
+
+    )
 
 
 
@@ -570,7 +565,6 @@ def dashboard(request):
         "read_reminders",
         []
     )
-
 
 
     for tx in savings_transactions:
@@ -589,47 +583,17 @@ def dashboard(request):
 
 
 
-
-
         if tx.status == "approved":
 
 
-            if plan == "daily":
+            reminders.append({
 
-                reminders.append({
+                "id": tx.id,
 
-                    "id": tx.id,
+                "message":
+                f"Your {plan} savings of ₦{tx.amount} is active."
 
-                    "message":
-                    f"Your daily savings of ₦{tx.amount} is active."
-
-                })
-
-
-            elif plan == "weekly":
-
-                reminders.append({
-
-                    "id": tx.id,
-
-                    "message":
-                    f"Your weekly savings of ₦{tx.amount} is active."
-
-                })
-
-
-            elif plan == "monthly":
-
-                reminders.append({
-
-                    "id": tx.id,
-
-                    "message":
-                    f"Your monthly savings of ₦{tx.amount} is active."
-
-                })
-
-
+            })
 
 
         elif tx.status == "pending":
@@ -643,8 +607,6 @@ def dashboard(request):
                 f"Your {plan} savings payment of ₦{tx.amount} is waiting for approval."
 
             })
-
-
 
 
 
@@ -664,40 +626,27 @@ def dashboard(request):
         ).days
 
 
-
         plan = tx.plan_type
 
 
         if not plan and tx.card:
-
             plan = tx.card.frequency
-
-
 
 
 
         if plan == "daily":
 
-            tx.duration_display = (
-                f"Day {days + 1}"
-            )
-
+            tx.duration_display = f"Day {days + 1}"
 
 
         elif plan == "weekly":
 
-            tx.duration_display = (
-                f"Week {(days // 7) + 1}"
-            )
-
+            tx.duration_display = f"Week {(days // 7) + 1}"
 
 
         elif plan == "monthly":
 
-            tx.duration_display = (
-                f"Month {(days // 30) + 1}"
-            )
-
+            tx.duration_display = f"Month {(days // 30) + 1}"
 
 
         else:
@@ -707,15 +656,11 @@ def dashboard(request):
 
 
 
-
-
-    # =====================================
-    # MONTHLY SAVINGS PROGRESS
-    # =====================================
-
+    # ==========================
+    # MONTHLY PROGRESS
+    # ==========================
 
     today = timezone.now().date()
-
 
 
     days_in_month = monthrange(
@@ -726,28 +671,27 @@ def dashboard(request):
 
 
     daily_verified = approved_savings.filter(
-        plan_type="daily",
-        created_at__year=today.year,
-        created_at__month=today.month
-    )
 
+        plan_type="daily",
+
+        created_at__year=today.year,
+
+        created_at__month=today.month
+
+    )
 
 
     saved_days = daily_verified.count()
 
 
+    progress = 0
 
-    progress = (
 
-        int(
+    if days_in_month:
+
+        progress = int(
             (saved_days / days_in_month) * 100
         )
-
-        if days_in_month
-
-        else 0
-
-    )
 
 
 
@@ -755,11 +699,9 @@ def dashboard(request):
 
         monthly_status = "Completed"
 
-
     elif progress >= 70:
 
         monthly_status = "Active"
-
 
     else:
 
@@ -768,11 +710,14 @@ def dashboard(request):
 
 
 
-
     weekly_total = approved_savings.filter(
+
         plan_type="weekly",
+
         created_at__year=today.year,
+
         created_at__month=today.month
+
     ).count()
 
 
@@ -785,9 +730,13 @@ def dashboard(request):
 
 
     monthly_total = approved_savings.filter(
+
         plan_type="monthly",
+
         created_at__year=today.year,
+
         created_at__month=today.month
+
     ).count()
 
 
@@ -796,114 +745,80 @@ def dashboard(request):
         monthly_total * 100,
         100
     )
-        return render(
-            request,
-            "savings/dashboard_user.html",
-            {
-
-            # ==========================
-            # TRANSACTIONS
-            # ==========================
-
-            "transactions": transactions,
-
-            "savings_transactions": savings_transactions,
-
-            "withdrawal_transactions": withdrawal_transactions,
-
-            "loan_transactions": loan_transactions,
 
 
 
-            # ==========================
-            # NOTIFICATIONS
-            # ==========================
 
-            "notifications": notifications,
+    # ==========================
+    # RETURN PAGE
+    # ==========================
 
-            "unread_notifications": unread_notifications,
+    context = {
 
+        "transactions": transactions,
 
+        "savings_transactions": savings_transactions,
 
-            # ==========================
-            # WALLET
-            # ==========================
+        "withdrawal_transactions": withdrawal_transactions,
 
-            "wallet_balance": wallet_balance,
-
+        "loan_transactions": loan_transactions,
 
 
-            # ==========================
-            # MONTHLY PROGRESS
-            # ==========================
+        "notifications": notifications,
 
-            "saved_days": saved_days,
-
-            "days_in_month": days_in_month,
-
-            "progress": progress,
-
-            "monthly_status": monthly_status,
-
-            "weekly_progress": weekly_progress,
-
-            "monthly_plan_progress": monthly_plan_progress,
+        "unread_notifications": unread_notifications,
 
 
-
-            # ==========================
-            # SAVINGS
-            # ==========================
-
-            "total_savings": total_savings,
-
-            "daily_savings": daily_savings,
-
-            "weekly_savings": weekly_savings,
-
-            "monthly_savings": monthly_savings,
+        "wallet_balance": wallet_balance,
 
 
+        "saved_days": saved_days,
 
-            # ==========================
-            # WITHDRAWALS
-            # ==========================
+        "days_in_month": days_in_month,
 
-            "total_withdrawals": total_withdrawals,
+        "progress": progress,
 
-            "total_withdrawn": total_withdrawn,
+        "monthly_status": monthly_status,
 
+        "weekly_progress": weekly_progress,
 
-
-            # ==========================
-            # LOANS
-            # ==========================
-
-            "total_loans": total_loans,
-
-            "total_borrowed": total_borrowed,
+        "monthly_plan_progress": monthly_plan_progress,
 
 
+        "total_savings": total_savings,
 
-            # ==========================
-            # COMMISSION
-            # ==========================
+        "daily_savings": daily_savings,
 
-            "total_commission": total_commission,
+        "weekly_savings": weekly_savings,
+
+        "monthly_savings": monthly_savings,
 
 
+        "total_withdrawals": total_withdrawals,
 
-            # ==========================
-            # REMINDERS
-            # ==========================
+        "total_withdrawn": total_withdrawn,
 
-            "reminders": reminders,
 
-            "reminder_count": len(reminders),
+        "total_loans": total_loans,
 
-        }
+        "total_borrowed": total_borrowed,
+
+
+        "total_commission": total_commission,
+
+
+        "reminders": reminders,
+
+        "reminder_count": len(reminders),
+
+    }
+
+
+    return render(
+        request,
+        "savings/dashboard_user.html",
+        context
     )
-
 
 
 # =====================================================
