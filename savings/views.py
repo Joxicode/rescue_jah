@@ -2634,47 +2634,28 @@ def owner_dashboard(request):
 
     for saving in savings:
 
-
         days = (
-            today -
-            saving.created_at.date()
+            today - saving.created_at.date()
         ).days
 
 
-        plan = None
+        plan = ""
 
 
+        # Check saved plan type first
         if saving.plan_type:
 
             plan = saving.plan_type.lower()
 
 
-        elif saving.card:
+        # Fallback to savings card frequency
+        elif saving.card and saving.card.frequency:
 
             plan = saving.card.frequency.lower()
 
 
-        elif saving.notes:
 
-
-            note = saving.notes.lower()
-
-
-            if "daily" in note:
-
-                plan = "daily"
-
-
-            elif "weekly" in note:
-
-                plan = "weekly"
-
-
-            elif "monthly" in note:
-
-                plan = "monthly"
-
-
+        # Calculate duration
 
         if plan == "daily":
 
@@ -2700,9 +2681,6 @@ def owner_dashboard(request):
         else:
 
             saving.duration_display = "N/A"
-
-
-
 
     # ==================================================
     # CLIENT RECORDS
