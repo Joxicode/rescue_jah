@@ -2560,8 +2560,6 @@ def owner_logout(request):
 # =====================================================
 # 👑 OWNER DASHBOARD
 # =====================================================
-
-
 @login_required
 @user_passes_test(is_owner)
 def owner_dashboard(request):
@@ -2612,12 +2610,8 @@ def owner_dashboard(request):
 
     loans = (
         LoanRequest.objects
-        .select_related(
-            "user"
-        )
-        .order_by(
-            "-created_at"
-        )
+        .select_related("user")
+        .order_by("-created_at")
     )
 
 
@@ -2628,85 +2622,87 @@ def owner_dashboard(request):
 
     withdrawals = (
         WithdrawalRequest.objects
-        .select_related(
-            "user"
-        )
-        .order_by(
-            "-created_at"
-        )
+        .select_related("user")
+        .order_by("-created_at")
     )
 
 
 
-# ==================================================
-# SAVINGS DURATION
-# ==================================================
+    # ==================================================
+    # SAVINGS DURATION
+    # ==================================================
 
-for saving in savings:
-
-    days = (
-        today - saving.created_at.date()
-    ).days
+    for saving in savings:
 
 
-    # GET PLAN TYPE SAFELY
-
-    plan = None
-
-
-    if saving.plan_type:
-
-        plan = saving.plan_type.lower()
+        days = (
+            today -
+            saving.created_at.date()
+        ).days
 
 
-    elif saving.card:
-
-        plan = saving.card.frequency.lower()
+        plan = None
 
 
-    elif saving.notes:
+        if saving.plan_type:
 
-        # fallback for old records
-        if "daily" in saving.notes.lower():
-
-            plan = "daily"
-
-        elif "weekly" in saving.notes.lower():
-
-            plan = "weekly"
-
-        elif "monthly" in saving.notes.lower():
-
-            plan = "monthly"
+            plan = saving.plan_type.lower()
 
 
+        elif saving.card:
 
-    # SET DURATION
-
-    if plan == "daily":
-
-        saving.duration_display = (
-            f"Day {days + 1}"
-        )
+            plan = saving.card.frequency.lower()
 
 
-    elif plan == "weekly":
-
-        saving.duration_display = (
-            f"Week {(days // 7) + 1}"
-        )
+        elif saving.notes:
 
 
-    elif plan == "monthly":
-
-        saving.duration_display = (
-            f"Month {(days // 30) + 1}"
-        )
+            note = saving.notes.lower()
 
 
-    else:
+            if "daily" in note:
 
-        saving.duration_display = "N/A"
+                plan = "daily"
+
+
+            elif "weekly" in note:
+
+                plan = "weekly"
+
+
+            elif "monthly" in note:
+
+                plan = "monthly"
+
+
+
+        if plan == "daily":
+
+            saving.duration_display = (
+                f"Day {days + 1}"
+            )
+
+
+        elif plan == "weekly":
+
+            saving.duration_display = (
+                f"Week {(days // 7) + 1}"
+            )
+
+
+        elif plan == "monthly":
+
+            saving.duration_display = (
+                f"Month {(days // 30) + 1}"
+            )
+
+
+        else:
+
+            saving.duration_display = "N/A"
+
+
+
 
     # ==================================================
     # CLIENT RECORDS
@@ -2739,11 +2735,6 @@ for saving in savings:
         )
 
 
-
-        # ==============================================
-        # ACTIVITY TRACKING
-        # ==============================================
-
         latest_time = None
 
         latest_type = ""
@@ -2753,10 +2744,6 @@ for saving in savings:
         pending_actions = 0
 
 
-
-        # -------------------------------
-        # Latest Saving
-        # -------------------------------
 
         latest_saving = (
             Transaction.objects
@@ -2784,9 +2771,9 @@ for saving in savings:
             if latest_saving.status.lower() == "pending":
 
                 pending_actions += 1
-        # -------------------------------
-        # Latest Withdrawal
-        # -------------------------------
+
+
+
 
         latest_withdrawal = (
             WithdrawalRequest.objects
@@ -2805,19 +2792,16 @@ for saving in savings:
 
             if (
                 latest_time is None
-                or
-                latest_withdrawal.created_at > latest_time
+                or latest_withdrawal.created_at > latest_time
             ):
 
-                latest_time = (
-                    latest_withdrawal.created_at
-                )
+
+                latest_time = latest_withdrawal.created_at
 
                 latest_type = "Withdrawal"
 
-                latest_status = (
-                    latest_withdrawal.status
-                )
+                latest_status = latest_withdrawal.status
+
 
 
             if latest_withdrawal.status.lower() == "pending":
@@ -2826,10 +2810,6 @@ for saving in savings:
 
 
 
-
-        # -------------------------------
-        # Latest Loan
-        # -------------------------------
 
         latest_loan = (
             LoanRequest.objects
@@ -2848,19 +2828,16 @@ for saving in savings:
 
             if (
                 latest_time is None
-                or
-                latest_loan.created_at > latest_time
+                or latest_loan.created_at > latest_time
             ):
 
-                latest_time = (
-                    latest_loan.created_at
-                )
+
+                latest_time = latest_loan.created_at
 
                 latest_type = "Loan"
 
-                latest_status = (
-                    latest_loan.status
-                )
+                latest_status = latest_loan.status
+
 
 
             if latest_loan.status.lower() == "pending":
@@ -2869,10 +2846,6 @@ for saving in savings:
 
 
 
-
-        # -------------------------------
-        # Save Activity Data
-        # -------------------------------
 
         user.latest_activity = latest_type
 
@@ -2883,13 +2856,10 @@ for saving in savings:
         user.pending_actions = pending_actions
 
 
-
         user.active_today = (
 
             latest_time is not None
-
             and
-
             latest_time.date() == today
 
         )
@@ -2902,13 +2872,11 @@ for saving in savings:
 
 
 
-
     # ==================================================
     # SORT CLIENTS
     # ==================================================
 
     users.sort(
-
         key=lambda u: (
 
             not u.active_today,
@@ -2917,16 +2885,12 @@ for saving in savings:
 
             -(
                 u.latest_activity_time.timestamp()
-
                 if u.latest_activity_time
-
                 else 0
             )
 
         )
-
     )
-
 
 
 
@@ -2936,9 +2900,7 @@ for saving in savings:
 
     notifications = (
         Notification.objects
-        .order_by(
-            "-created_at"
-        )
+        .order_by("-created_at")
     )
 
 
@@ -2959,9 +2921,8 @@ for saving in savings:
 
 
 
-
     # ==================================================
-    # TOTAL USERS
+    # TOTALS
     # ==================================================
 
     total_clients = User.objects.filter(
@@ -2975,43 +2936,31 @@ for saving in savings:
 
 
 
-
-    # ==================================================
-    # FINANCIAL TOTALS
-    # ==================================================
-
     total_savings = (
-
         savings.filter(
             status="approved"
         )
         .aggregate(
             total=Sum("amount")
         )["total"]
-
         or Decimal("0.00")
-
     )
 
 
 
     total_loans = (
-
         loans.filter(
             status="approved"
         )
         .aggregate(
             total=Sum("amount")
         )["total"]
-
         or Decimal("0.00")
-
     )
 
 
 
     total_withdrawals = (
-
         withdrawals.filter(
             status__in=[
                 "approved",
@@ -3021,69 +2970,42 @@ for saving in savings:
         .aggregate(
             total=Sum("amount")
         )["total"]
-
         or Decimal("0.00")
-
     )
 
 
 
-
-    # ==================================================
-    # COMMISSION (ONLY ONCE)
-    # ==================================================
-
     total_commission = (
-
         savings.filter(
             status="approved"
         )
         .aggregate(
             total=Sum("commission")
         )["total"]
-
         or Decimal("0.00")
-
     )
 
 
-
-
-    # ==================================================
-    # AVAILABLE BALANCE
-    # ==================================================
 
     total_balance = (
-
         total_savings
-
         +
-
         total_loans
-
         -
-
         total_withdrawals
-
         -
-
         total_commission
-
     )
+
 
 
     total_payout = (
-
         total_loans
-
         +
-
         total_withdrawals
-
     )
-    # ==================================================
-    # TODAY'S ACTIVITY
-    # ==================================================
+
+
 
     today_savings = savings.filter(
         created_at__date=today
@@ -3100,11 +3022,6 @@ for saving in savings:
     ).count()
 
 
-
-
-    # ==================================================
-    # REPORT COUNTS
-    # ==================================================
 
     total_transactions = transactions.count()
 
@@ -3131,22 +3048,11 @@ for saving in savings:
 
 
 
-
-    # ==================================================
-    # CONTEXT
-    # ==================================================
-
     context = {
-
-        # USERS
 
         "users": users,
 
         "pending_admins": pending_admins,
-
-
-
-        # RECORDS
 
         "transactions": transactions,
 
@@ -3157,9 +3063,6 @@ for saving in savings:
         "withdrawals": withdrawals,
 
 
-
-        # NOTIFICATIONS
-
         "notifications": notifications,
 
         "admin_notifications": admin_notifications,
@@ -3169,18 +3072,12 @@ for saving in savings:
         "unread_notifications": unread_notifications,
 
 
-
-        # USERS TOTALS
-
         "total_clients": total_clients,
 
         "total_admins": total_admins,
 
         "active_clients_today": active_clients_today,
 
-
-
-        # FINANCIAL TOTALS
 
         "total_savings": total_savings,
 
@@ -3195,18 +3092,12 @@ for saving in savings:
         "total_payout": total_payout,
 
 
-
-        # TODAY
-
         "today_savings": today_savings,
 
         "today_withdrawals": today_withdrawals,
 
         "today_loans": today_loans,
 
-
-
-        # REPORTS
 
         "total_transactions": total_transactions,
 
@@ -3223,13 +3114,9 @@ for saving in savings:
 
 
     return render(
-
         request,
-
         "savings/owner_dashboard.html",
-
         context
-
     )
 
 # =====================================================
