@@ -1,134 +1,304 @@
 {% extends "savings/base.html" %}
 {% load static %}
 
-{% block title %}Disclaimer | Rescue Jah Venture{% endblock %}
+{% block title %}Disclaimer | RescueJah Savings{% endblock %}
 
 {% block content %}
 
 <style>
+
 :root{
-    --rj-green:#16a34a;
-    --rj-dark:#0f766e;
-    --rj-light:#f4fbf7;
+    --green:#16a34a;
+    --green-dark:#0f766e;
+    --green-light:#f4fbf7;
+    --text:#374151;
 }
 
 body{
-    background: var(--rj-light);
+    background:var(--green-light);
 }
 
-/* WRAPPER */
+/* PAGE */
+
 .disclaimer-wrapper{
-    max-width:900px;
+    max-width:950px;
     margin:auto;
 }
 
 /* CARD */
+
 .rj-card{
-    border: none;
-    border-radius: 28px;
-    overflow: hidden;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
-    background:white;
+
+    border:none;
+
+    border-radius:30px;
+
+    overflow:hidden;
+
+    background:#fff;
+
+    box-shadow:0 18px 45px rgba(0,0,0,.10);
+
 }
 
-/* HEADER */
-.rj-header{
-    background: linear-gradient(135deg, var(--rj-green), var(--rj-dark));
-    color: white;
-    padding: 25px;
-    display:flex;
-    align-items:center;
-    gap:15px;
+/* HERO */
+
+.hero{
+
+    background:linear-gradient(135deg,#16a34a,#0f766e);
+
+    padding:45px 35px;
+
+    color:#fff;
+
+    text-align:center;
+
 }
 
 /* LOGO */
-.rj-logo{
-    width:55px;
-    height:55px;
-    border-radius:12px;
-    background:white;
-    padding:6px;
+
+.logo{
+
+    width:95px;
+
+    height:95px;
+
+    object-fit:cover;
+
+    border-radius:50%;
+
+    border:5px solid rgba(255,255,255,.25);
+
+    background:#fff;
+
+    padding:8px;
+
+    margin-bottom:18px;
+
+    box-shadow:0 0 25px rgba(255,255,255,.30);
+
 }
 
-/* BODY */
-.rj-body{
-    padding: 35px;
-}
+.brand{
 
-h1{
-    color: var(--rj-green);
+    font-size:34px;
+
     font-weight:800;
+
+    margin-bottom:5px;
+
+    letter-spacing:.5px;
+
 }
 
-h4{
-    color: var(--rj-dark);
-    font-weight:700;
-    margin-top:25px;
+.tagline{
+
+    font-size:16px;
+
+    opacity:.95;
+
 }
 
-p{
-    color:#4b5563;
-    line-height:1.7;
-}
+.date{
 
-/* DATE */
-.meta{
+    margin-top:12px;
+
     font-size:13px;
-    color:#e5e7eb;
+
+    opacity:.85;
+
+}
+
+/* CONTENT */
+
+.content{
+
+    padding:45px;
+
+}
+
+.content h2{
+
+    color:var(--green);
+
+    font-weight:800;
+
+    margin-bottom:25px;
+
+}
+
+.section{
+
+    margin-bottom:30px;
+
+    padding:20px;
+
+    border-left:5px solid var(--green);
+
+    background:#f9fffb;
+
+    border-radius:12px;
+
+}
+
+.section h4{
+
+    color:var(--green-dark);
+
+    font-weight:700;
+
+    margin-bottom:10px;
+
+}
+
+.section p{
+
+    color:var(--text);
+
+    line-height:1.8;
+
+    margin:0;
+
+}
+
+/* FOOTER */
+
+.footer{
+
+    border-top:1px solid #eee;
+
+    padding:25px;
+
+    text-align:center;
+
+    color:#6b7280;
+
+    font-size:14px;
+
+    background:#fafafa;
+
 }
 
 </style>
 
 <div class="container py-5 disclaimer-wrapper">
 
-    <div class="rj-card">
+<div class="rj-card">
 
-        <!-- HEADER -->
-        <div class="rj-header">
+<div class="hero">
 
-            <!-- RJ LOGO -->
-            <img src="{% static 'img/rj-logo.png' %}"
-                 class="rj-logo"
-                 alt="RJ Logo">
+<img
+src="{% static 'images/rescue-jah-logo.jpg' %}"
+class="logo"
+alt="RescueJah Logo">
 
-            <div>
-                <h2 class="mb-1">Disclaimer</h2>
-                <div class="meta">Last Updated: {% now "F j, Y" %}</div>
-            </div>
+<div class="brand">
 
-        </div>
+RescueJah Ventures
 
-        <!-- BODY -->
-        <div class="rj-body">
+</div>
 
-            <h1 class="mb-4">Disclaimer</h1>
+<div class="tagline">
 
-            <p>
-                Rescue Jah Venture provides savings and soft loan services
-                for informational and financial support purposes only.
-            </p>
+Transparent Services • Trusted Savings • Financial Empowerment
 
-            <h4>No Financial Guarantee</h4>
-            <p>
-                Financial growth, savings outcomes, and loan approvals
-                are not guaranteed.
-            </p>
+</div>
 
-            <h4>Service Availability</h4>
-            <p>
-                We reserve the right to modify, suspend, or discontinue
-                services at any time.
-            </p>
+<div class="date">
 
-            <h4>Limitation of Liability</h4>
-            <p>
-                Rescue Jah Venture is not liable for losses resulting from
-                misuse of the platform or inaccurate user information.
-            </p>
+Disclaimer • Updated {% now "F j, Y" %}
 
-        </div>
+</div>
 
-    </div>
+</div>
+
+<div class="content">
+
+<h2>Disclaimer</h2>
+
+<div class="section">
+
+<h4>1. General Information</h4>
+
+<p>
+
+The information and services provided by RescueJah Savings are intended to support personal savings, financial management, and access to eligible loan services. All content on this platform is provided for general informational purposes.
+
+</p>
+
+</div>
+
+<div class="section">
+
+<h4>2. No Financial Guarantee</h4>
+
+<p>
+
+Participation in any savings plan or loan program does not guarantee financial profit, loan approval, or any specific financial outcome. All requests are subject to review, verification, eligibility requirements, and the policies of RescueJah Savings.
+
+</p>
+
+</div>
+
+<div class="section">
+
+<h4>3. Service Availability</h4>
+
+<p>
+
+We reserve the right to modify, suspend, update, or discontinue any feature, product, or service without prior notice whenever necessary to improve the platform or comply with legal and operational requirements.
+
+</p>
+
+</div>
+
+<div class="section">
+
+<h4>4. User Responsibility</h4>
+
+<p>
+
+Users are responsible for providing accurate information, safeguarding their account credentials, and ensuring that all transactions submitted through the platform are genuine and authorized.
+
+</p>
+
+</div>
+
+<div class="section">
+
+<h4>5. Limitation of Liability</h4>
+
+<p>
+
+RescueJah Savings shall not be responsible for losses resulting from incorrect information supplied by users, unauthorized account access caused by compromised login credentials, service interruptions beyond our control, or misuse of the platform.
+
+</p>
+
+</div>
+
+<div class="section">
+
+<h4>6. Acceptance of This Disclaimer</h4>
+
+<p>
+
+By accessing or using RescueJah Savings, you acknowledge that you have read, understood, and agreed to this Disclaimer and all related policies governing the use of our services.
+
+</p>
+
+</div>
+
+</div>
+
+<div class="footer">
+
+<strong>RescueJah Ventures</strong><br>
+
+Building Trust Through Secure Savings, Responsible Lending, and Financial Transparency.
+
+</div>
+
+</div>
 
 </div>
 
