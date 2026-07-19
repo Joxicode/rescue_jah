@@ -1,7 +1,11 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
 <meta charset="UTF-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>RescueJah Ventures • Owner Login</title>
@@ -25,6 +29,7 @@ body{
     display:flex;
     justify-content:center;
     align-items:center;
+
     min-height:100vh;
 
     padding:20px;
@@ -34,11 +39,11 @@ body{
 .login-box{
 
     width:100%;
-    max-width:420px;
+    max-width:430px;
 
     background:#fff;
 
-    border-radius:18px;
+    border-radius:20px;
 
     padding:35px;
 
@@ -46,12 +51,16 @@ body{
 
 }
 
+/* Logo */
+
 .logo{
 
-    width:80px;
-    height:80px;
+    width:95px;
+    height:95px;
 
-    background:#16a34a;
+    margin:auto;
+
+    background:#fff;
 
     border-radius:50%;
 
@@ -59,13 +68,22 @@ body{
     align-items:center;
     justify-content:center;
 
-    margin:auto;
+    padding:6px;
 
-    color:#fff;
+    box-shadow:0 10px 25px rgba(22,163,74,.35);
 
-    font-size:35px;
+    margin-bottom:18px;
 
-    margin-bottom:15px;
+}
+
+.logo img{
+
+    width:100%;
+    height:100%;
+
+    object-fit:cover;
+
+    border-radius:50%;
 
 }
 
@@ -75,7 +93,7 @@ body{
 
     font-size:28px;
 
-    font-weight:bold;
+    font-weight:700;
 
     color:#0b3d2e;
 
@@ -85,13 +103,13 @@ body{
 
     text-align:center;
 
+    color:#666;
+
+    font-size:15px;
+
     margin-top:8px;
 
-    color:#555;
-
     margin-bottom:30px;
-
-    font-size:14px;
 
 }
 
@@ -109,7 +127,7 @@ body{
 
     padding:14px;
 
-    border:1px solid #ccc;
+    border:1px solid #d1d5db;
 
     border-radius:10px;
 
@@ -131,7 +149,7 @@ body{
 
 .password-field{
 
-    padding-right:48px !important;
+    padding-right:50px !important;
 
 }
 
@@ -139,7 +157,7 @@ body{
 
     position:absolute;
 
-    right:15px;
+    right:16px;
 
     top:50%;
 
@@ -207,11 +225,11 @@ button:hover{
 
 .hint{
 
-    text-align:center;
-
     margin-top:20px;
 
-    color:#777;
+    text-align:center;
+
+    color:#666;
 
     font-size:13px;
 
@@ -221,9 +239,9 @@ button:hover{
 
 .footer{
 
-    text-align:center;
-
     margin-top:25px;
+
+    text-align:center;
 
     color:#999;
 
@@ -231,148 +249,116 @@ button:hover{
 
 }
 
-    .logo{
-
-    width:90px;
-    height:90px;
-
-    margin:auto;
-
-    border-radius:50%;
-
-    background:#fff;
-
-    display:flex;
-    align-items:center;
-    justify-content:center;
-
-    padding:6px;
-
-    box-shadow:0 8px 25px rgba(22,163,74,.35);
-
-    margin-bottom:15px;
-
-}
-
-.logo img{
-
-    width:100%;
-    height:100%;
-
-    object-fit:cover;
-
-    border-radius:50%;
-
-}
 </style>
 
 </head>
 
 <body>
 
-<div class="logo">
+<div class="login-box">
 
-    <img
+    <div class="logo">
+
+        <img
         src="{% static 'images/rescue-jah-logo.jpg' %}"
-        alt="RescueJah Logo">
+        alt="RescueJah Ventures Logo">
 
-</div>
+    </div>
 
-<div class="brand">
+    <div class="brand">
 
-RescueJah Ventures
+        RescueJah Ventures
 
-</div>
+    </div>
 
-<div class="title">
+    <div class="title">
 
-Owner Control Panel
+        Owner Control Panel
 
-</div>
+    </div>
 
-<form method="POST">
+    <form method="POST">
 
-{% csrf_token %}
+        {% csrf_token %}
 
-<div class="input-group">
+        <div class="input-group">
 
-<input
-type="text"
-name="username"
-placeholder="Username"
-required>
+            <input
+            type="text"
+            name="username"
+            placeholder="Username"
+            required>
 
-</div>
+        </div>
 
-<div class="input-group">
+        <div class="input-group">
 
-<input
-type="password"
-name="password"
-id="password"
-class="password-field"
-placeholder="Password"
-required>
+            <input
+            type="password"
+            name="password"
+            id="password"
+            class="password-field"
+            placeholder="Password"
+            required>
 
-<i
-class="fa-solid fa-eye eye"
-id="togglePassword"></i>
+            <i
+            class="fa-solid fa-eye eye"
+            id="togglePassword"></i>
 
-</div>
+        </div>
 
-<button type="submit">
+        <button type="submit">
 
-Login to Owner Dashboard
+            Login to Owner Dashboard
 
-</button>
+        </button>
 
-</form>
+    </form>
 
-{% if messages %}
+    {% if messages %}
 
-<div class="messages">
+    <div class="messages">
 
-{% for message in messages %}
+        {% for message in messages %}
 
-<p class="{% if message.tags %}{{ message.tags }}{% endif %}">
+            <p class="{% if message.tags %}{{ message.tags }}{% endif %}">
 
-{{ message }}
+                {{ message }}
 
-</p>
+            </p>
 
-{% endfor %}
+        {% endfor %}
 
-</div>
+    </div>
 
-{% endif %}
+    {% endif %}
 
-<div class="hint">
+    <div class="hint">
 
-🔒 Authorized RescueJah Ventures Owners Only
+        🔒 Authorized RescueJah Ventures Owners Only
 
-</div>
+    </div>
 
-<div class="footer">
+    <div class="footer">
 
-© {% now "Y" %} RescueJah Ventures.<br>
+        © {% now "Y" %} RescueJah Ventures.<br>
 
-Secure Owner Authentication Portal
+        Secure Owner Authentication Portal
 
-</div>
+    </div>
 
 </div>
 
 <script>
 
-const password=document.getElementById("password");
+const password = document.getElementById("password");
+const toggle = document.getElementById("togglePassword");
 
-const toggle=document.getElementById("togglePassword");
+toggle.addEventListener("click", function(){
 
-toggle.addEventListener("click",function(){
+    if(password.type === "password"){
 
-    if(password.type==="password"){
-
-        password.type="text";
+        password.type = "text";
 
         this.classList.remove("fa-eye");
 
@@ -380,7 +366,7 @@ toggle.addEventListener("click",function(){
 
     }else{
 
-        password.type="password";
+        password.type = "password";
 
         this.classList.remove("fa-eye-slash");
 
