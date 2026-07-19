@@ -612,7 +612,79 @@ font-size:14px;
     }
 
 }
-    
+
+    /* ==========================
+      PAYOUT MODAL
+========================== */
+
+.modal{
+
+display:none;
+
+position:fixed;
+
+z-index:9999;
+
+left:0;
+
+top:0;
+
+width:100%;
+
+height:100%;
+
+background:rgba(0,0,0,.6);
+
+}
+
+
+
+.modal-content{
+
+background:white;
+
+width:90%;
+
+max-width:450px;
+
+margin:80px auto;
+
+padding:25px;
+
+border-radius:15px;
+
+}
+
+
+
+.close{
+
+float:right;
+
+font-size:28px;
+
+cursor:pointer;
+
+color:red;
+
+}
+
+
+.modal-content input,
+.modal-content textarea{
+
+width:100%;
+
+padding:10px;
+
+margin-bottom:12px;
+
+border-radius:8px;
+
+border:1px solid #ddd;
+
+}
+
 </style>
 </head>
 <body>
@@ -1944,100 +2016,102 @@ Send Notification
 
 </div>
 
-
-    <!-- ================================
+<!-- ================================
      PAYOUT MODAL
 ================================ -->
 
 <div id="payoutModal" class="modal">
 
-    <div class="modal-content">
 
-        <span class="close"
-              onclick="closePayoutModal()">
-            &times;
-        </span>
+<div class="modal-content">
 
 
-        <h4>
-            💰 Savings Payout
-        </h4>
+<span class="close"
+onclick="closePayoutModal()">
+
+&times;
+
+</span>
 
 
-        <form method="POST"
-              enctype="multipart/form-data"
-              id="payoutForm">
-
-            {% csrf_token %}
-
-
-            <input type="hidden"
-                   name="saving_id"
-                   id="saving_id">
+<h4>
+💰 Savings Payout
+</h4>
 
 
 
-            <label>
-                Payment Amount
-            </label>
-
-            <input type="number"
-                   name="amount"
-                   class="form-control"
-                   required>
+<form method="POST"
+      enctype="multipart/form-data"
+      id="payoutForm">
 
 
+{% csrf_token %}
 
-            <label>
-                Payment Reference
-            </label>
 
-            <input type="text"
-                   name="reference"
-                   class="form-control"
-                   placeholder="Transaction reference"
-                   required>
+<input type="hidden"
+       name="saving_id"
+       id="saving_id">
 
 
 
-            <label>
-                Upload Payment Receipt
-            </label>
+<label>
+Payment Amount
+</label>
 
-            <input type="file"
-                   name="receipt"
-                   class="form-control"
-                   accept="image/*,.pdf"
-                   required>
+<input type="number"
+       name="amount"
+       required>
 
 
 
-            <label>
-                Payout Note
-            </label>
+<label>
+Payment Reference
+</label>
 
-            <textarea
-                name="note"
-                class="form-control"
-                placeholder="Payment details"></textarea>
-
+<input type="text"
+       name="reference"
+       required>
 
 
-            <button type="submit"
-                    class="btn blue">
 
-                Confirm Payout
+<label>
+Upload Receipt
+</label>
 
-            </button>
+<input type="file"
+       name="receipt"
+       accept="image/*,.pdf"
+       required>
 
 
-        </form>
+
+<label>
+Note
+</label>
+
+<textarea
+name="note"
+placeholder="Payment details">
+</textarea>
 
 
-    </div>
+
+<button type="submit"
+class="btn blue">
+
+Confirm Payout
+
+</button>
+
+
+</form>
+
 
 </div>
-<!-- ==================================
+
+
+</div>
+ <!-- ==================================
         JAVASCRIPT
 ================================== -->
 
@@ -2045,20 +2119,25 @@ Send Notification
 
 function openPayoutModal(id){
 
+
     document.getElementById(
         "saving_id"
-    ).value = id;
+    ).value=id;
 
 
     document.getElementById(
         "payoutForm"
     ).action =
-    "/owner/payout-saving/" + id + "/";
+    "{% url 'payout_saving' 0 %}".replace(
+        "0",
+        id
+    );
 
 
     document.getElementById(
         "payoutModal"
     ).style.display="block";
+
 
 }
 
@@ -2066,12 +2145,13 @@ function openPayoutModal(id){
 
 function closePayoutModal(){
 
-    document.getElementById(
-        "payoutModal"
-    ).style.display="none";
+
+document.getElementById(
+"payoutModal"
+).style.display="none";
+
 
 }
-
 
 
 function toggleSection(id, btn){
