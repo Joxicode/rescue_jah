@@ -2553,19 +2553,15 @@ def owner_logout(request):
 # =====================================================
 # 👑 OWNER DASHBOARD
 # =====================================================
-
+# =====================================================
+# 👑 OWNER DASHBOARD
+# =====================================================
 
 @login_required
 @user_passes_test(is_owner)
 def owner_dashboard(request):
 
-
-    # ==================================================
-    # TODAY
-    # ==================================================
-
     today = timezone.now().date()
-
 
 
     # ==================================================
@@ -2581,8 +2577,6 @@ def owner_dashboard(request):
         role="admin",
         is_active=False
     )
-
-
 
 
     # ==================================================
@@ -2607,7 +2601,6 @@ def owner_dashboard(request):
 
 
 
-
     # ==================================================
     # LOANS
     # ==================================================
@@ -2621,7 +2614,6 @@ def owner_dashboard(request):
             "-created_at"
         )
     )
-
 
 
 
@@ -2641,86 +2633,62 @@ def owner_dashboard(request):
 
 
 
-
     # ==================================================
-    # SAVINGS DURATION DISPLAY
+    # SAVINGS DURATION
     # ==================================================
 
     for saving in savings:
 
-
         days = (
-            today
-            -
+            today -
             saving.created_at.date()
         ).days
-
 
 
         plan = saving.plan_type
 
 
-
         if not plan and saving.card:
 
-            plan = (
-                saving.card.frequency
-            )
+            plan = saving.card.frequency
 
 
 
         if plan == "daily":
-
 
             saving.duration_display = (
                 f"Day {days + 1}"
             )
 
 
-
         elif plan == "weekly":
-
 
             saving.duration_display = (
                 f"Week {(days // 7) + 1}"
             )
 
 
-
         elif plan == "monthly":
-
 
             saving.duration_display = (
                 f"Month {(days // 30) + 1}"
             )
 
 
-
         else:
-
 
             saving.duration_display = "-"
 
 
 
-
-
     # ==================================================
-    # ATTACH RECORDS / ACTIVE CLIENTS
+    # CLIENT RECORDS
     # ==================================================
 
     active_clients_today = 0
 
 
-
-
     for user in users:
-
-
-
-        # ----------------------------------------------
-        # ATTACH RECORDS
-        # ----------------------------------------------
 
 
         user.savings = list(
@@ -2745,15 +2713,13 @@ def owner_dashboard(request):
 
 
 
-
-        # ==================================================
-        # USER ACTIVITY
-        # ==================================================
-
+        # ==============================================
+        # ACTIVITY TRACKING
+        # ==============================================
 
         latest_time = None
 
-        latest_type = None
+        latest_type = ""
 
         latest_status = ""
 
@@ -2761,14 +2727,13 @@ def owner_dashboard(request):
 
 
 
-
-        # ----------------------------------------------
+        # -------------------------------
         # Latest Saving
-        # ----------------------------------------------
-
+        # -------------------------------
 
         latest_saving = (
-            Transaction.objects.filter(
+            Transaction.objects
+            .filter(
                 user=user,
                 txn_type="saving"
             )
@@ -2779,40 +2744,26 @@ def owner_dashboard(request):
         )
 
 
-
         if latest_saving:
 
 
-            latest_time = (
-                latest_saving.created_at
-            )
-
+            latest_time = latest_saving.created_at
 
             latest_type = "Savings"
 
-
-            latest_status = (
-                latest_saving.status
-            )
-
+            latest_status = latest_saving.status
 
 
             if latest_saving.status.lower() == "pending":
 
                 pending_actions += 1
-
-
-
-
-
-
-        # ----------------------------------------------
+                        # -------------------------------
         # Latest Withdrawal
-        # ----------------------------------------------
-
+        # -------------------------------
 
         latest_withdrawal = (
-            WithdrawalRequest.objects.filter(
+            WithdrawalRequest.objects
+            .filter(
                 user=user
             )
             .order_by(
@@ -2822,44 +2773,40 @@ def owner_dashboard(request):
         )
 
 
-
         if latest_withdrawal:
-
 
 
             if (
                 latest_time is None
                 or
-                latest_withdrawal.created_at
-                >
-                latest_time
+                latest_withdrawal.created_at > latest_time
             ):
-
 
                 latest_time = (
                     latest_withdrawal.created_at
                 )
 
-
                 latest_type = "Withdrawal"
-
 
                 latest_status = (
                     latest_withdrawal.status
                 )
 
 
-
-
             if latest_withdrawal.status.lower() == "pending":
 
                 pending_actions += 1
-                        # ----------------------------------------------
+
+
+
+
+        # -------------------------------
         # Latest Loan
-        # ----------------------------------------------
+        # -------------------------------
 
         latest_loan = (
-            LoanRequest.objects.filter(
+            LoanRequest.objects
+            .filter(
                 user=user
             )
             .order_by(
@@ -2869,33 +2816,24 @@ def owner_dashboard(request):
         )
 
 
-
         if latest_loan:
-
 
 
             if (
                 latest_time is None
                 or
-                latest_loan.created_at
-                >
-                latest_time
+                latest_loan.created_at > latest_time
             ):
-
 
                 latest_time = (
                     latest_loan.created_at
                 )
 
-
                 latest_type = "Loan"
-
 
                 latest_status = (
                     latest_loan.status
                 )
-
-
 
 
             if latest_loan.status.lower() == "pending":
@@ -2905,10 +2843,9 @@ def owner_dashboard(request):
 
 
 
-
-        # ----------------------------------------------
-        # Store Activity
-        # ----------------------------------------------
+        # -------------------------------
+        # Save Activity Data
+        # -------------------------------
 
         user.latest_activity = latest_type
 
@@ -2931,7 +2868,6 @@ def owner_dashboard(request):
         )
 
 
-
         if user.active_today:
 
             active_clients_today += 1
@@ -2940,9 +2876,8 @@ def owner_dashboard(request):
 
 
 
-
     # ==================================================
-    # MOVE ACTIVE CLIENTS TO TOP
+    # SORT CLIENTS
     # ==================================================
 
     users.sort(
@@ -2951,9 +2886,7 @@ def owner_dashboard(request):
 
             not u.active_today,
 
-
             -u.pending_actions,
-
 
             -(
                 u.latest_activity_time.timestamp()
@@ -2970,45 +2903,30 @@ def owner_dashboard(request):
 
 
 
-
-
-
     # ==================================================
     # NOTIFICATIONS
     # ==================================================
 
     notifications = (
-
         Notification.objects
-
         .order_by(
             "-created_at"
         )
-
     )
-
 
 
     admin_notifications = notifications.filter(
-
         user__role="admin"
-
     )
-
 
 
     client_notifications = notifications.filter(
-
         user__role="client"
-
     )
 
 
-
     unread_notifications = notifications.filter(
-
         is_read=False
-
     ).count()
 
 
@@ -3016,92 +2934,65 @@ def owner_dashboard(request):
 
 
     # ==================================================
-    # DASHBOARD TOTALS
+    # TOTAL USERS
     # ==================================================
-
 
     total_clients = User.objects.filter(
-
         role="client"
-
     ).count()
-
 
 
     total_admins = User.objects.filter(
-
         role="admin"
-
     ).count()
 
 
 
 
+    # ==================================================
+    # FINANCIAL TOTALS
+    # ==================================================
 
     total_savings = (
 
         savings.filter(
-
             status="approved"
-
         )
-
         .aggregate(
-
             total=Sum("amount")
-
         )["total"]
 
         or Decimal("0.00")
 
     )
-
-
-
 
 
 
     total_loans = (
 
         loans.filter(
-
             status="approved"
-
         )
-
         .aggregate(
-
             total=Sum("amount")
-
         )["total"]
 
         or Decimal("0.00")
 
     )
-
-
-
 
 
 
     total_withdrawals = (
 
         withdrawals.filter(
-
             status__in=[
-
                 "approved",
-
                 "paid"
-
             ]
-
         )
-
         .aggregate(
-
             total=Sum("amount")
-
         )["total"]
 
         or Decimal("0.00")
@@ -3111,53 +3002,22 @@ def owner_dashboard(request):
 
 
 
-
-
-
     # ==================================================
-    # ONE TIME COMMISSION
+    # COMMISSION (ONLY ONCE)
     # ==================================================
 
-    client_commissions = (
+    total_commission = (
 
         savings.filter(
-
-            status="approved",
-
-            commission__gt=0
-
+            status="approved"
         )
+        .aggregate(
+            total=Sum("commission")
+        )["total"]
 
-        .values(
-
-            "user"
-
-        )
-
-        .annotate(
-
-            commission_total=Sum(
-
-                "commission"
-
-            )
-
-        )
+        or Decimal("0.00")
 
     )
-
-
-
-    total_commission = sum(
-
-        item["commission_total"]
-
-        for item in client_commissions
-
-    ) or Decimal("0.00")
-
-
-
 
 
 
@@ -3185,9 +3045,6 @@ def owner_dashboard(request):
     )
 
 
-
-
-
     total_payout = (
 
         total_loans
@@ -3201,29 +3058,19 @@ def owner_dashboard(request):
     # TODAY'S ACTIVITY
     # ==================================================
 
-
     today_savings = savings.filter(
-
         created_at__date=today
-
     ).count()
-
 
 
     today_withdrawals = withdrawals.filter(
-
         created_at__date=today
-
     ).count()
-
 
 
     today_loans = loans.filter(
-
         created_at__date=today
-
     ).count()
-
 
 
 
@@ -3232,42 +3079,28 @@ def owner_dashboard(request):
     # REPORT COUNTS
     # ==================================================
 
-
     total_transactions = transactions.count()
 
 
-
     approved_transactions = transactions.filter(
-
         status="approved"
-
     ).count()
-
 
 
     pending_transactions = transactions.filter(
-
         status="pending"
-
     ).count()
-
 
 
     rejected_transactions = transactions.filter(
-
         status="rejected"
-
     ).count()
-
 
 
 
     total_savings_plans = SavingsCard.objects.filter(
-
         active=True
-
     ).count()
-
 
 
 
@@ -3276,14 +3109,17 @@ def owner_dashboard(request):
     # CONTEXT
     # ==================================================
 
-
     context = {
 
+        # USERS
 
         "users": users,
 
         "pending_admins": pending_admins,
 
+
+
+        # RECORDS
 
         "transactions": transactions,
 
@@ -3295,6 +3131,8 @@ def owner_dashboard(request):
 
 
 
+        # NOTIFICATIONS
+
         "notifications": notifications,
 
         "admin_notifications": admin_notifications,
@@ -3305,6 +3143,8 @@ def owner_dashboard(request):
 
 
 
+        # USERS TOTALS
+
         "total_clients": total_clients,
 
         "total_admins": total_admins,
@@ -3312,6 +3152,8 @@ def owner_dashboard(request):
         "active_clients_today": active_clients_today,
 
 
+
+        # FINANCIAL TOTALS
 
         "total_savings": total_savings,
 
@@ -3327,6 +3169,8 @@ def owner_dashboard(request):
 
 
 
+        # TODAY
+
         "today_savings": today_savings,
 
         "today_withdrawals": today_withdrawals,
@@ -3334,6 +3178,8 @@ def owner_dashboard(request):
         "today_loans": today_loans,
 
 
+
+        # REPORTS
 
         "total_transactions": total_transactions,
 
@@ -3344,7 +3190,6 @@ def owner_dashboard(request):
         "rejected_transactions": rejected_transactions,
 
         "total_savings_plans": total_savings_plans,
-
 
     }
 
@@ -3359,10 +3204,6 @@ def owner_dashboard(request):
         context
 
     )
-
-
-
-
 
 # =====================================================
 # 👑 OWNER APPROVE SAVING
