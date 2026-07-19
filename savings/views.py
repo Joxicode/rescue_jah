@@ -541,7 +541,7 @@ def dashboard(request):
     else:
 
         total_commission = Decimal("0.00")
-            # ==========================
+    # ==========================
     # WALLET BALANCE
     # ==========================
 
@@ -797,9 +797,9 @@ def dashboard(request):
         100
     )
         return render(
-        request,
-        "savings/dashboard_user.html",
-        {
+            request,
+            "savings/dashboard_user.html",
+            {
 
             # ==========================
             # TRANSACTIONS
