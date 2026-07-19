@@ -1386,29 +1386,14 @@ Pending
 </td>
 
 
-
-
-
-
-
-
-
 <td>
-
-
 
 <div class="action-btns">
 
 
-
-
-
-{% if s.status|lower == "pending" %}
-
-
+{% if s.status == "pending" %}
 
 <a href="{% url 'admin_verify_transaction' s.id %}"
-
 class="btn btn-success btn-sm">
 
 Approve
@@ -1416,11 +1401,7 @@ Approve
 </a>
 
 
-
-
-
 <a href="{% url 'admin_reject_transaction' s.id %}"
-
 class="btn btn-warning btn-sm">
 
 Reject
@@ -1428,17 +1409,10 @@ Reject
 </a>
 
 
-
-
-
 {% endif %}
 
 
-
-
-
 <a href="{% url 'admin_delete_transaction' s.id %}"
-
 class="btn btn-danger btn-sm">
 
 Delete
@@ -1446,15 +1420,9 @@ Delete
 </a>
 
 
-
-
-
 </div>
 
-
-
 </td>
-
 
 
 
@@ -1743,18 +1711,12 @@ Pending
 
 <td>
 
-
-
 <div class="action-btns">
 
 
-
-{% if w.status|lower == "pending" %}
-
-
+{% if w.status == "pending" %}
 
 <a href="{% url 'withdraw_approve' w.id %}"
-
 class="btn btn-success btn-sm">
 
 Approve
@@ -1762,11 +1724,7 @@ Approve
 </a>
 
 
-
-
-
 <a href="{% url 'withdraw_reject' w.id %}"
-
 class="btn btn-warning btn-sm">
 
 Reject
@@ -1774,15 +1732,10 @@ Reject
 </a>
 
 
-
 {% endif %}
 
 
-
-
-
 <a href="{% url 'withdraw_delete' w.id %}"
-
 class="btn btn-danger btn-sm">
 
 Delete
@@ -1790,15 +1743,9 @@ Delete
 </a>
 
 
-
-
-
 </div>
 
-
 </td>
-
-
 
 
 
@@ -2090,11 +2037,9 @@ Pending
 <div class="action-btns">
 
 
-{% if l.status|lower == "pending" %}
-
+{% if l.status == "pending" %}
 
 <a href="{% url 'approve_loan' l.id %}"
-
 class="btn btn-success btn-sm">
 
 Approve
@@ -2102,12 +2047,7 @@ Approve
 </a>
 
 
-
-
-
-
 <a href="{% url 'reject_loan' l.id %}"
-
 class="btn btn-warning btn-sm">
 
 Reject
@@ -2115,17 +2055,10 @@ Reject
 </a>
 
 
-
-
 {% endif %}
 
 
-
-
-
-
 <a href="{% url 'delete_loan' l.id %}"
-
 class="btn btn-danger btn-sm">
 
 Delete
@@ -2133,18 +2066,9 @@ Delete
 </a>
 
 
-
-
 </div>
 
-
 </td>
-
-
-
-
-
-
 </tr>
 
 
