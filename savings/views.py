@@ -2638,53 +2638,75 @@ def owner_dashboard(request):
 
 
 
-    # ==================================================
-    # SAVINGS DURATION
-    # ==================================================
+# ==================================================
+# SAVINGS DURATION
+# ==================================================
 
-    for saving in savings:
+for saving in savings:
 
-        days = (
-            today -
-            saving.created_at.date()
-        ).days
-
-
-        plan = saving.plan_type
+    days = (
+        today - saving.created_at.date()
+    ).days
 
 
-        if not plan and saving.card:
+    # GET PLAN TYPE SAFELY
 
-            plan = saving.card.frequency
-
-
-
-        if plan == "daily":
-
-            saving.duration_display = (
-                f"Day {days + 1}"
-            )
+    plan = None
 
 
-        elif plan == "weekly":
+    if saving.plan_type:
 
-            saving.duration_display = (
-                f"Week {(days // 7) + 1}"
-            )
+        plan = saving.plan_type.lower()
 
 
-        elif plan == "monthly":
+    elif saving.card:
 
-            saving.duration_display = (
-                f"Month {(days // 30) + 1}"
-            )
+        plan = saving.card.frequency.lower()
 
 
-        else:
+    elif saving.notes:
 
-            saving.duration_display = "-"
+        # fallback for old records
+        if "daily" in saving.notes.lower():
+
+            plan = "daily"
+
+        elif "weekly" in saving.notes.lower():
+
+            plan = "weekly"
+
+        elif "monthly" in saving.notes.lower():
+
+            plan = "monthly"
 
 
+
+    # SET DURATION
+
+    if plan == "daily":
+
+        saving.duration_display = (
+            f"Day {days + 1}"
+        )
+
+
+    elif plan == "weekly":
+
+        saving.duration_display = (
+            f"Week {(days // 7) + 1}"
+        )
+
+
+    elif plan == "monthly":
+
+        saving.duration_display = (
+            f"Month {(days // 30) + 1}"
+        )
+
+
+    else:
+
+        saving.duration_display = "N/A"
 
     # ==================================================
     # CLIENT RECORDS
