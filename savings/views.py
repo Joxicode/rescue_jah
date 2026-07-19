@@ -3335,6 +3335,10 @@ def approve_saving(request, id):
 # =====================================================
 
 
+# =====================================================
+# OWNER PAYOUT SAVING
+# =====================================================
+
 @login_required
 @user_passes_test(is_owner)
 def payout_saving(request, id):
@@ -3352,26 +3356,11 @@ def payout_saving(request, id):
 
 
 
-    if saving.status == "approved":
+    # ==========================================
+    # ONLY APPROVED SAVINGS CAN BE PAID
+    # ==========================================
 
-
-        saving.status = "paid"
-
-        saving.save()
-
-
-
-        messages.success(
-
-            request,
-
-            "Savings payout completed."
-
-        )
-
-
-
-    else:
+    if saving.status != "approved":
 
 
         messages.info(
@@ -3383,17 +3372,190 @@ def payout_saving(request, id):
         )
 
 
+        return redirect(
+            "owner_dashboard"
+        )
+
+
+
+    # ==========================================
+    # HANDLE PAYOUT FORM
+    # ==========================================
+
+    if request.method == "POST":
+
+
+        payout_amount = request.POST.get(
+            "payout_amount"
+        )
+
+
+        bank_name = request.POST.get(
+            "bank_name"
+        )
+
+
+        account_number = request.POST.get(
+            "account_number"
+        )
+
+
+        payment_reference = request.POST.get(
+            "payment_reference"
+        )
+
+
+        payout_note = request.POST.get(
+            "payout_note"
+        )
+
+
+        receipt = request.FILES.get(
+            "receipt"
+        )
+
+
+
+        # ======================================
+        # VALIDATE AMOUNT
+        # ======================================
+
+        try:
+
+            payout_amount = Decimal(
+                payout_amount
+            )
+
+
+        except:
+
+
+            messages.error(
+
+                request,
+
+                "Invalid payout amount."
+
+            )
+
+
+            return redirect(
+                "owner_dashboard"
+            )
+
+
+
+        # ======================================
+        # CHECK RECEIPT
+        # ======================================
+
+        if not receipt:
+
+
+            messages.error(
+
+                request,
+
+                "Please upload payout receipt."
+
+            )
+
+
+            return redirect(
+                "owner_dashboard"
+            )
+
+
+
+        # ======================================
+        # SAVE PAYOUT DETAILS
+        # ======================================
+
+
+        saving.status = "paid"
+
+
+        saving.screenshot = receipt
+
+
+        saving.notes = (
+
+            f"PAYOUT DETAILS\n"
+
+            f"Amount: ₦{payout_amount:,.2f}\n"
+
+            f"Bank: {bank_name}\n"
+
+            f"Account Number: {account_number}\n"
+
+            f"Reference: {payment_reference}\n"
+
+            f"Message: {payout_note}"
+
+        )
+
+
+        saving.approved_by = request.user
+
+
+        saving.approved_at = timezone.now()
+
+
+        saving.save()
+
+
+
+        # ======================================
+        # SEND CLIENT NOTIFICATION
+        # ======================================
+
+
+        Notification.objects.create(
+
+            user=saving.user,
+
+            title="💰 Savings Payout Completed",
+
+            message=(
+
+                f"Your savings payout of "
+
+                f"₦{payout_amount:,.2f} "
+
+                f"has been completed. "
+
+                f"Payment reference: "
+
+                f"{payment_reference}"
+
+            )
+
+        )
+
+
+
+        messages.success(
+
+            request,
+
+            "Savings payout completed and client notified."
+
+        )
+
+
+        return redirect(
+            "owner_dashboard"
+        )
+
+
+
+    # ======================================
+    # IF OPENED DIRECTLY
+    # ======================================
 
     return redirect(
-
         "owner_dashboard"
-
     )
-
-
-
-
-
 
 # =====================================================
 # OWNER REJECT SAVING
