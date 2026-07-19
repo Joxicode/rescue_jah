@@ -1403,7 +1403,7 @@ Pending
 
 
 
-{% if s.status == "pending" %}
+{% if s.status|lower == "pending" %}
 
 
 
@@ -1749,7 +1749,7 @@ Pending
 
 
 
-{% if w.status == "pending" %}
+{% if w.status|lower == "pending" %}
 
 
 
@@ -2085,26 +2085,12 @@ Pending
 
 
 </td>
-
-
-
-
-
-
-
 <td>
-
-
 
 <div class="action-btns">
 
 
-
-
-
-{% if l.status == "pending" %}
-
-
+{% if l.status|lower == "pending" %}
 
 
 <a href="{% url 'approve_loan' l.id %}"
