@@ -3681,10 +3681,19 @@ Submit Monthly Savings
 
 <div class="text-center mb-3">
 
-    <img
-        src="{{ latest_payout.screenshot.url }}"
-        class="img-fluid rounded shadow border"
-        style="width:100%;max-height:250px;object-fit:contain;">
+    <a href="{{ latest_payout.screenshot.url }}" target="_blank">
+
+        <img
+            src="{{ latest_payout.screenshot.url }}"
+            class="img-fluid rounded shadow border"
+            style="width:100%;max-height:250px;object-fit:contain;cursor:pointer;"
+            alt="Payout Receipt">
+
+    </a>
+
+    <small class="text-muted d-block mt-2">
+        📄 Tap the receipt to view it full size.
+    </small>
 
 </div>
 
@@ -3724,7 +3733,6 @@ Submit Monthly Savings
 
 </div>
 
-<!-- SAVINGS REMINDER -->
 <!-- SAVINGS REMINDER -->
 <div class="modal fade"
      id="reminderModal"
