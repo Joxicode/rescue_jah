@@ -410,6 +410,16 @@ def dashboard(request):
         is_read=False
     ).count()
 
+    latest_payout = (
+    Transaction.objects.filter(
+        user=user,
+        txn_type="saving",
+        status="paid"
+    )
+    .order_by("-approved_at")
+    .first()
+    )
+
 
 
     # ==========================
@@ -768,6 +778,7 @@ def dashboard(request):
 
         "unread_notifications": unread_notifications,
 
+        "latest_payout": latest_payout,
 
         "wallet_balance": wallet_balance,
 
