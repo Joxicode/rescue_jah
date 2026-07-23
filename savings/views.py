@@ -439,32 +439,78 @@ def dashboard(request):
 
 
 
-    # ==========================
-    # PLAN TOTALS
-    # ==========================
+# ==========================
+# PLAN TOTALS
+# ==========================
 
-    daily_savings = Decimal("0.00")
-    weekly_savings = Decimal("0.00")
-    monthly_savings = Decimal("0.00")
+    daily_saved = (
+    approved_savings.filter(
+        plan_type="daily"
+    ).aggregate(
+        total=Sum("amount")
+    )["total"]
+    or Decimal("0.00")
+    )
 
+    weekly_saved = (
+    approved_savings.filter(
+        plan_type="weekly"
+    ).aggregate(
+        total=Sum("amount")
+    )["total"]
+    or Decimal("0.00")
+    )
 
-    for tx in approved_savings:
+    monthly_saved = (
+    approved_savings.filter(
+        plan_type="monthly"
+    ).aggregate(
+        total=Sum("amount")
+    )["total"]
+    or Decimal("0.00")
+    )
 
-        plan = tx.plan_type
+    withdraw_transactions = Transaction.objects.filter(
+    user=user,
+    txn_type="withdraw",
+    status="approved"
+    )
 
+    daily_withdrawn = (
+    withdraw_transactions.filter(
+        plan_type="daily"
+    ).aggregate(
+        total=Sum("amount")
+    )["total"]
+    or Decimal("0.00")
+    )
 
-        if not plan and tx.card:
-            plan = tx.card.frequency
+    weekly_withdrawn = (
+    withdraw_transactions.filter(
+        plan_type="weekly"
+    ).aggregate(
+        total=Sum("amount")
+    )["total"]
+    or Decimal("0.00")
+    )
 
+    monthly_withdrawn = (
+    withdraw_transactions.filter(
+        plan_type="monthly"
+    ).aggregate(
+        total=Sum("amount")
+    )["total"]
+    or Decimal("0.00")
+    )
 
-        if plan == "daily":
-            daily_savings += tx.amount
+    daily_savings = daily_saved - daily_withdrawn
+    weekly_savings = weekly_saved - weekly_withdrawn
+    monthly_savings = monthly_saved - monthly_withdrawn
 
-        elif plan == "weekly":
-            weekly_savings += tx.amount
-
-        elif plan == "monthly":
-            monthly_savings += tx.amount
+    # Prevent negative values
+    daily_savings = max(daily_savings, Decimal("0.00"))
+    weekly_savings = max(weekly_savings, Decimal("0.00"))
+    monthly_savings = max(monthly_savings, Decimal("0.00"))
 
 
 
@@ -3831,16 +3877,13 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect
 from django.db.models import Sum
 
-
 @login_required
 def withdraw_view(request):
 
     if request.method != "POST":
         return redirect("dashboard")
 
-
     user = request.user
-
 
     # ==========================
     # GET AMOUNT
@@ -3848,26 +3891,24 @@ def withdraw_view(request):
 
     try:
         amount = Decimal(request.POST.get("amount"))
+
     except (InvalidOperation, TypeError):
 
         messages.error(
             request,
-            "Invalid amount"
+            "Invalid amount."
         )
 
         return redirect("dashboard")
-
 
     if amount <= 0:
 
         messages.error(
             request,
-            "Amount must be greater than zero"
+            "Amount must be greater than zero."
         )
 
         return redirect("dashboard")
-
-
 
     # ==========================
     # WITHDRAWAL TYPE
@@ -3877,7 +3918,6 @@ def withdraw_view(request):
         "withdrawal_type"
     )
 
-
     if withdrawal_type not in [
         "daily",
         "weekly",
@@ -3886,53 +3926,70 @@ def withdraw_view(request):
 
         messages.error(
             request,
-            "Please select withdrawal type"
+            "Please select a withdrawal type."
         )
 
         return redirect("dashboard")
 
-
-
     # ==========================
-    # CHECK SAVINGS BALANCE
+    # TOTAL SAVED
     # ==========================
 
-    savings_balance = Transaction.objects.filter(
-        user=user,
-        txn_type="saving",
-        plan_type=withdrawal_type,
-        status="approved"
-    ).aggregate(
-        total=Sum("amount")
-    )["total"] or Decimal("0.00")
+    total_saved = (
+        Transaction.objects.filter(
+            user=user,
+            txn_type="saving",
+            plan_type=withdrawal_type,
+            status="approved"
+        ).aggregate(
+            total=Sum("amount")
+        )["total"]
+        or Decimal("0.00")
+    )
 
+    # ==========================
+    # TOTAL WITHDRAWN
+    # ==========================
 
+    total_withdrawn = (
+        Transaction.objects.filter(
+            user=user,
+            txn_type="withdraw",
+            plan_type=withdrawal_type,
+            status="approved"
+        ).aggregate(
+            total=Sum("amount")
+        )["total"]
+        or Decimal("0.00")
+    )
+
+    # ==========================
+    # REMAINING SAVINGS
+    # ==========================
+
+    savings_balance = total_saved - total_withdrawn
 
     if amount > savings_balance:
 
         messages.error(
             request,
-            f"Insufficient {withdrawal_type.title()} savings balance"
+            f"Insufficient {withdrawal_type.title()} savings balance."
         )
 
         return redirect("dashboard")
 
-
-
     # ==========================
-    # AVAILABLE WALLET CHECK
+    # WALLET CHECK
     # ==========================
 
     if amount > user.wallet_balance:
 
         messages.error(
             request,
-            "Insufficient available balance"
+            "Insufficient available wallet balance."
         )
 
         return redirect("dashboard")
-
-
 
     # ==========================
     # CREATE WITHDRAWAL REQUEST
@@ -3946,41 +4003,57 @@ def withdraw_view(request):
 
         withdrawal_type=withdrawal_type,
 
-        bank_name=request.POST.get(
-            "bank"
-        ),
+        bank_name=request.POST.get("bank"),
 
-        account_number=request.POST.get(
-            "account"
-        ),
+        account_number=request.POST.get("account"),
 
-        phone_number=request.POST.get(
-            "phone_number"
-        ),
+        phone_number=request.POST.get("phone_number"),
 
         status="pending"
 
     )
 
+    # ==========================
+    # RECORD WITHDRAWAL
+    # ==========================
 
+    Transaction.objects.create(
+
+        user=user,
+
+        txn_type="withdraw",
+
+        amount=amount,
+
+        plan_type=withdrawal_type,
+
+        reference=f"WD-{timezone.now().strftime('%Y%m%d%H%M%S')}-{user.id}",
+
+        status="approved",
+
+        is_verified=True
+
+    )
 
     # ==========================
-    # UPDATE AVAILABLE BALANCE
+    # UPDATE WALLET
     # ==========================
 
     user.wallet_balance -= amount
 
     user.save()
 
-
+    # ==========================
+    # SUCCESS
+    # ==========================
 
     messages.success(
         request,
         "Withdrawal request submitted successfully."
     )
 
-
     return redirect("dashboard")
+
         # =====================================================
         # 🚫 ADMIN BLOCK USER
         # =====================================================
