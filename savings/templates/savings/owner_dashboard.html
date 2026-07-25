@@ -1695,7 +1695,6 @@ Send Notification
 
                     </div>
 
-                </div>
         <!-- =====================================
         WITHDRAWAL HISTORY
 ===================================== -->
@@ -1709,13 +1708,9 @@ Send Notification
             💸 Withdrawal History
 
             {% if user.withdraw_notification_count %}
-
             <span class="badge bg-danger ms-2">
-
                 {{ user.withdraw_notification_count }}
-
             </span>
-
             {% endif %}
 
         </h4>
@@ -1741,97 +1736,72 @@ Send Notification
             <div class="record-item">
 
                 {% if w.is_today %}
-
                 <div class="alert alert-warning mb-2">
 
-                    🔔 <strong>Today's Activity</strong>
+                    🔔 <strong>Today's Activity</strong><br>
 
-                    <br>
-
-                    Client submitted a withdrawal request
-
-                    at
-
+                    Client submitted a withdrawal request at
                     {{ w.created_at|date:"g:i A" }}
 
                 </div>
-
                 {% endif %}
 
                 <p>
-
                     <strong>Amount:</strong>
-
                     ₦{{ w.amount }}
-
                 </p>
 
                 <p>
-
                     <strong>Phone:</strong>
 
                     {% if w.phone_number %}
-
                         {{ w.phone_number }}
-
                     {% else %}
-
                         {{ w.user.phone_number|default:"-" }}
-
                     {% endif %}
 
                 </p>
 
                 <p>
-
                     <strong>Bank:</strong>
-
                     {{ w.bank_name|default:"-" }}
-
                 </p>
 
                 <p>
-
                     <strong>Account:</strong>
-
                     {{ w.account_number|default:"-" }}
-
                 </p>
 
                 <p>
-
                     <strong>Date:</strong>
-
                     {{ w.created_at|date:"M d, Y g:i A" }}
-
                 </p>
 
                 <p>
-
                     <strong>Status:</strong>
 
-                    {% if w.status == "approved" %}
+                    {% if w.status == "paid" %}
+
+                        <span class="badge bg-primary">
+                            Paid
+                        </span>
+
+                    {% elif w.status == "approved" %}
 
                         <span class="badge bg-success">
-
                             Approved
-
                         </span>
 
                     {% elif w.status == "rejected" %}
 
                         <span class="badge bg-danger">
-
                             Rejected
-
                         </span>
 
                     {% else %}
 
                         <span class="badge bg-warning text-dark">
-
                             Pending Approval
-
                         </span>
 
                     {% endif %}
@@ -1840,29 +1810,43 @@ Send Notification
 
                 <div class="actions">
 
-                    <a
-                        href="{% url 'withdraw_approve' w.id %}"
-                        class="btn green">
+                    {% if w.status == "pending" %}
 
-                        Approve
+                        <a
+                            href="{% url 'withdraw_approve' w.id %}"
+                            class="btn green">
 
-                    </a>
+                            Approve
 
-                    <a
-                        href="{% url 'withdraw_reject' w.id %}"
-                        class="btn red">
+                        </a>
 
-                        Reject
+                        <a
+                            href="{% url 'withdraw_reject' w.id %}"
+                            class="btn red">
 
-                    </a>
+                            Reject
 
-                    <a
-                        href="{% url 'withdraw_delete' w.id %}"
-                        class="btn blue">
+                        </a>
 
-                        Delete
+                    {% elif w.status == "approved" %}
 
-                    </a>
+                        <a
+                            href="{% url 'withdraw_mark_paid' w.id %}"
+                            class="btn blue">
+
+                            Paid
+
+                        </a>
+
+                        <a
+                            href="{% url 'withdraw_reject' w.id %}"
+                            class="btn red">
+
+                            Reject
+
+                        </a>
+
+                    {% endif %}
 
                 </div>
 
@@ -1885,8 +1869,8 @@ Send Notification
     </div>
 
 </div>
-
-                        <!-- =====================================
+                       
+                    <!-- =====================================
                         CLIENT ACTIONS
                 ====================================== -->
 
