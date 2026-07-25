@@ -4062,23 +4062,48 @@ def withdraw_mark_paid(request, id):
         id=id
     )
 
+    # ==========================================
+    # ONLY APPROVED WITHDRAWALS CAN BE PAID
+    # ==========================================
+
+    if withdrawal.status != "approved":
+
+        messages.error(
+            request,
+            "Only approved withdrawals can be marked as paid."
+        )
+
+        return redirect("owner_dashboard")
+
+    # ==========================================
+    # MARK AS PAID
+    # ==========================================
+
     withdrawal.status = "paid"
     withdrawal.save()
 
-    # Notify client
+    # ==========================================
+    # SEND CLIENT NOTIFICATION
+    # ==========================================
+
     Notification.objects.create(
         user=withdrawal.user,
-        title="Withdrawal Paid",
+        title="💰 Withdrawal Payment Completed",
         message=(
-            f"Your withdrawal request of "
+            f"Your withdrawal payment of "
             f"₦{withdrawal.amount:,.2f} "
-            f"has been paid successfully."
+            f"has been sent successfully. "
+            f"Thank you for saving with Rescue Jah."
         )
     )
 
+    # ==========================================
+    # OWNER MESSAGE
+    # ==========================================
+
     messages.success(
         request,
-        "Withdrawal marked as paid."
+        "Withdrawal marked as paid and client notified successfully."
     )
 
     return redirect("owner_dashboard")
