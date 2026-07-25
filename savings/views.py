@@ -3989,7 +3989,27 @@ def admin_view_user(request, user_id):
 # 💸 ADMIN APPROVE WITHDRAWAL
 # =====================================================
 
-@staff_member_required
+# =====================================================
+# 🔐 ADMIN OR OWNER ACCESS
+# =====================================================
+
+def is_admin_or_owner(user):
+
+    return (
+        user.is_authenticated
+        and (
+            user.is_staff
+            or user.is_superuser
+        )
+    )
+
+
+# =====================================================
+# ✅ APPROVE WITHDRAWAL
+# =====================================================
+
+@login_required
+@user_passes_test(is_admin_or_owner)
 def withdraw_approve(request, id):
 
     withdrawal = get_object_or_404(
@@ -4005,14 +4025,18 @@ def withdraw_approve(request, id):
         "Withdrawal approved successfully."
     )
 
+    if request.user.is_superuser:
+        return redirect("owner_dashboard")
+
     return redirect("admin_dashboard")
 
 
 # =====================================================
-# ❌ ADMIN REJECT WITHDRAWAL
+# ❌ REJECT WITHDRAWAL
 # =====================================================
 
-@staff_member_required
+@login_required
+@user_passes_test(is_admin_or_owner)
 def withdraw_reject(request, id):
 
     withdrawal = get_object_or_404(
@@ -4028,6 +4052,9 @@ def withdraw_reject(request, id):
         "Withdrawal rejected."
     )
 
+    if request.user.is_superuser:
+        return redirect("owner_dashboard")
+
     return redirect("admin_dashboard")
 
 
@@ -4035,7 +4062,8 @@ def withdraw_reject(request, id):
 # 🗑 DELETE WITHDRAWAL
 # =====================================================
 
-@staff_member_required
+@login_required
+@user_passes_test(is_admin_or_owner)
 def withdraw_delete(request, id):
 
     WithdrawalRequest.objects.filter(
@@ -4047,8 +4075,10 @@ def withdraw_delete(request, id):
         "Withdrawal deleted."
     )
 
+    if request.user.is_superuser:
+        return redirect("owner_dashboard")
+
     return redirect("admin_dashboard")
-    
 # =====================================================
 # 💸 MARK WITHDRAWAL AS PAID
 # =====================================================
@@ -4112,7 +4142,12 @@ def withdraw_mark_paid(request, id):
 # 🏦 ADMIN APPROVE LOAN
 # =====================================================
 
-@staff_member_required
+# =====================================================
+# ✅ APPROVE LOAN
+# =====================================================
+
+@login_required
+@user_passes_test(is_admin_or_owner)
 def approve_loan(request, id):
 
     loan = get_object_or_404(
@@ -4138,14 +4173,18 @@ def approve_loan(request, id):
         "Loan approved successfully."
     )
 
+    if request.user.is_superuser:
+        return redirect("owner_dashboard")
+
     return redirect("admin_dashboard")
 
 
 # =====================================================
-# ❌ ADMIN REJECT LOAN
+# ❌ REJECT LOAN
 # =====================================================
 
-@staff_member_required
+@login_required
+@user_passes_test(is_admin_or_owner)
 def reject_loan(request, id):
 
     loan = get_object_or_404(
@@ -4167,6 +4206,9 @@ def reject_loan(request, id):
         "Loan rejected."
     )
 
+    if request.user.is_superuser:
+        return redirect("owner_dashboard")
+
     return redirect("admin_dashboard")
 
 
@@ -4174,7 +4216,8 @@ def reject_loan(request, id):
 # 🗑 DELETE LOAN
 # =====================================================
 
-@staff_member_required
+@login_required
+@user_passes_test(is_admin_or_owner)
 def delete_loan(request, id):
 
     LoanRequest.objects.filter(
@@ -4186,8 +4229,10 @@ def delete_loan(request, id):
         "Loan deleted."
     )
 
+    if request.user.is_superuser:
+        return redirect("owner_dashboard")
+
     return redirect("admin_dashboard")
-    
 # =====================================================
 # 💰 REQUEST DEPOSIT
 # =====================================================
@@ -4455,7 +4500,12 @@ def request_deposit(request):
 # 🚫 ADMIN BLOCK USER
 # =====================================================
 
-@staff_member_required
+# =====================================================
+# 🚫 BLOCK USER
+# =====================================================
+
+@login_required
+@user_passes_test(is_admin_or_owner)
 def admin_block_user(request, user_id):
 
     user = get_object_or_404(
@@ -4471,14 +4521,18 @@ def admin_block_user(request, user_id):
         f"{user.username} has been blocked."
     )
 
+    if request.user.is_superuser:
+        return redirect("owner_dashboard")
+
     return redirect("admin_dashboard")
 
 
 # =====================================================
-# 🗑️ ADMIN DELETE USER
+# 🗑 DELETE USER
 # =====================================================
 
-@staff_member_required
+@login_required
+@user_passes_test(is_admin_or_owner)
 def admin_delete_user(request, user_id):
 
     user = get_object_or_404(
@@ -4493,9 +4547,10 @@ def admin_delete_user(request, user_id):
         "User deleted successfully."
     )
 
+    if request.user.is_superuser:
+        return redirect("owner_dashboard")
+
     return redirect("admin_dashboard")
-
-
 # =====================================================
 # 📊 GENERATE MONTHLY REPORT
 # =====================================================
