@@ -156,7 +156,7 @@ path(
 ),
 
 path("saving/<int:id>/approve/", views.approve_saving, name="approve_saving"),
-    path("saving/<int:id>/payout/", views.payout_saving, name="payout_saving"),
+    path("saving/<int:id>/delete/", views.delete_saving, name="delete_saving"),
     path("saving/<int:id>/reject/", views.reject_saving, name="reject_saving"),
 
 
