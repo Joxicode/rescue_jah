@@ -613,145 +613,7 @@ font-size:14px;
 
 }
 
-   /* ==========================
-      PAYOUT MODAL
-========================== */
-
-.modal{
-
-    display:none;
-
-    position:fixed;
-
-    z-index:9999;
-
-    left:0;
-    top:0;
-
-    width:100%;
-    height:100%;
-
-    background:rgba(0,0,0,.6);
-
-    overflow-y:auto;
-
-    padding:20px;
-
-}
-
-.modal-content{
-
-    background:#fff;
-
-    width:100%;
-    max-width:500px;
-
-    margin:30px auto;
-
-    padding:25px;
-
-    border-radius:15px;
-
-    position:relative;
-
-    max-height:90vh;
-
-    overflow-y:auto;
-
-    box-sizing:border-box;
-
-}
-
-.close{
-
-    position:absolute;
-
-    top:12px;
-    right:18px;
-
-    font-size:30px;
-
-    color:#ef4444;
-
-    cursor:pointer;
-
-    font-weight:bold;
-
-}
-
-.modal-content label{
-
-    display:block;
-
-    margin:12px 0 6px;
-
-    font-weight:600;
-
-    color:#334155;
-
-}
-
-.modal-content input,
-.modal-content textarea{
-
-    width:100%;
-
-    padding:12px;
-
-    border:1px solid #d1d5db;
-
-    border-radius:8px;
-
-    font-size:14px;
-
-    margin-bottom:10px;
-
-    box-sizing:border-box;
-
-}
-
-.modal-content textarea{
-
-    min-height:100px;
-
-    resize:vertical;
-
-}
-
-.modal-content .btn{
-
-    width:100%;
-
-    padding:14px;
-
-    font-size:15px;
-
-    margin-top:10px;
-
-}
-
-@media(max-width:768px){
-
-    .modal{
-
-        padding:10px;
-
-    }
-
-    .modal-content{
-
-        width:100%;
-
-        margin:10px auto;
-
-        max-height:95vh;
-
-        padding:20px;
-
-    }
-
-}
-</style>
+ </style>
 </head>
 <body>
 
@@ -1613,55 +1475,56 @@ Send Notification
 
                 {% endif %}
 
-                <div class="actions">
 
-                    <a
-                        href="{% url 'approve_saving' s.id %}"
-                        class="btn green">
+<div class="actions">
 
-                        Approve
+    <a
+        href="{% url 'approve_saving' s.id %}"
+        class="btn green">
 
-                    </a>
+        Approve
 
-                   <button
-    type="button"
-    class="btn blue"
-    onclick="openPayoutModal('{{ s.id }}')">
+    </a>
 
-    Payout
+    <a
+        href="{% url 'reject_saving' s.id %}"
+        class="btn red">
 
-</button>
+        Reject
 
-                    <a
-                        href="{% url 'reject_saving' s.id %}"
-                        class="btn red">
+    </a>
 
-                        Reject
+    <a
+        href="{% url 'delete_saving' s.id %}"
+        class="btn blue"
+        onclick="return confirm('Delete this savings record?');">
 
-                    </a>
+        Delete
 
-                </div>
-
-                <hr>
-
-            </div>
-
-            {% endfor %}
-
-        {% else %}
-
-            <p class="text-muted">
-
-                No savings records available.
-
-            </p>
-
-        {% endif %}
-
-    </div>
+    </a>
 
 </div>
-        
+
+<hr>
+
+</div>
+
+{% endfor %}
+
+{% else %}
+
+<p class="text-muted">
+
+    No savings records available.
+
+</p>
+
+{% endif %}
+
+</div>
+
+</div>
+                
                         <!-- =====================================
                         LOAN HISTORY
                 ====================================== -->
@@ -2082,88 +1945,6 @@ Send Notification
 
 </div>
 
-<!-- ================================
-     PAYOUT MODAL
-================================ -->
-<div id="payoutModal" class="modal">
-
-    <div class="modal-content">
-
-        <span class="close"
-              onclick="closePayoutModal()">
-
-            &times;
-
-        </span>
-
-        <h4>💰 Savings Payout</h4>
-
-        <form method="POST"
-              enctype="multipart/form-data"
-              id="payoutForm">
-
-            {% csrf_token %}
-
-            <input
-                type="hidden"
-                name="saving_id"
-                id="saving_id">
-
-            <label>Payment Amount</label>
-
-            <input
-                type="number"
-                name="payout_amount"
-                required>
-
-            <label>Bank Name</label>
-
-            <input
-                type="text"
-                name="bank_name"
-                required>
-
-            <label>Account Number</label>
-
-            <input
-                type="text"
-                name="account_number"
-                required>
-
-            <label>Payment Reference</label>
-
-            <input
-                type="text"
-                name="payment_reference"
-                required>
-
-            <label>Upload Screenshot</label>
-
-            <input
-                type="file"
-                name="receipt"
-                accept="image/*,.pdf"
-                required>
-
-            <label>Note</label>
-
-            <textarea
-                name="payout_note"
-                placeholder="Payment details"></textarea>
-
-            <button
-                type="submit"
-                class="btn blue">
-
-                Confirm Payout
-
-            </button>
-
-        </form>
-
-    </div>
-
-</div>
     
  <!-- ==================================
         JAVASCRIPT
@@ -2171,54 +1952,6 @@ Send Notification
 
 <script>
 
-function openPayoutModal(id){
-
-
-    document.getElementById(
-        "saving_id"
-    ).value=id;
-
-
-    document.getElementById(
-        "payoutForm"
-    ).action =
-    "{% url 'payout_saving' 0 %}".replace(
-        "0",
-        id
-    );
-
-
-    document.getElementById(
-        "payoutModal"
-    ).style.display="block";
-
-
-}
-
-
-
-function closePayoutModal(){
-
-
-document.getElementById(
-"payoutModal"
-).style.display="none";
-
-
-}
-
-window.onclick = function(e){
-
-    const modal = document.getElementById("payoutModal");
-
-    if(e.target === modal){
-
-        closePayoutModal();
-
-    }
-
-}
-    
 function toggleSection(id, btn){
 
     const section = document.getElementById(id);
