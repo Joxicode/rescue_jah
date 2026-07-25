@@ -1276,6 +1276,11 @@ background:linear-gradient(135deg,#dc2626,#ef4444);
 
 }
 
+.badge-status.paid{
+    background:#2563eb;
+    color:#fff;
+}
+    
    </style>
 
 <div class="container dashboard-wrapper">
@@ -2051,23 +2056,31 @@ autocomplete="off">
 
 
 </div>
-    
-<!-- ===========================================================
+
+    <!-- ===========================================================
                 WITHDRAWAL HISTORY
 =========================================================== -->
 
 <div class="section-card">
 
     <div class="section-header header-yellow d-flex justify-content-between align-items-center">
+
         <span>💸 Withdrawal History</span>
 
-        <button class="btn btn-light btn-sm fw-bold"
-                onclick="toggleSection('withdrawHistory', this)">
+        <button
+            class="btn btn-light btn-sm fw-bold"
+            onclick="toggleSection('withdrawHistory', this)">
+
             Show Records
+
         </button>
+
     </div>
 
-    <div class="section-body" id="withdrawHistory" style="display:none;">
+    <div
+        class="section-body"
+        id="withdrawHistory"
+        style="display:none;">
 
         <div class="history-grid">
 
@@ -2076,16 +2089,31 @@ autocomplete="off">
             <div class="history-item">
 
                 <div class="history-top">
-                    <strong>{{ tx.bank_name }}</strong>
-                    <span class="toggle-icon">▼</span>
+
+                    <strong>
+
+                        {{ tx.bank_name }}
+
+                    </strong>
+
+                    <span class="toggle-icon">
+
+                        ▼
+
+                    </span>
+
                 </div>
 
                 <div class="amount">
+
                     ₦{{ tx.amount|floatformat:2 }}
+
                 </div>
 
                 <div class="history-info">
+
                     {{ tx.created_at|date:"M d, Y" }}
+
                 </div>
 
                 <div class="history-content">
@@ -2093,43 +2121,84 @@ autocomplete="off">
                     <hr>
 
                     <p>
+
                         <strong>Bank:</strong>
+
                         {{ tx.bank_name }}
+
                     </p>
 
                     <p>
+
                         <strong>Account:</strong>
+
                         {{ tx.account_number }}
+
                     </p>
 
                     <p>
+
                         <strong>Phone:</strong>
+
                         {{ tx.phone_number }}
+
                     </p>
 
                     <p>
+
                         <strong>Status:</strong>
 
-                        {% if tx.status == "approved" %}
+                        {% if tx.status == "paid" %}
+
+                            <span class="badge-status paid">
+
+                                Paid
+
+                            </span>
+
+                        {% elif tx.status == "approved" %}
+
                             <span class="badge-status approved">
+
                                 Approved
+
                             </span>
+
                         {% elif tx.status == "pending" %}
+
                             <span class="badge-status pending">
+
                                 Pending
+
                             </span>
-                        {% else %}
+
+                        {% elif tx.status == "rejected" %}
+
                             <span class="badge-status rejected">
+
                                 Rejected
+
                             </span>
+
+                        {% else %}
+
+                            <span class="badge-status pending">
+
+                                {{ tx.status|title }}
+
+                            </span>
+
                         {% endif %}
+
                     </p>
 
                     <button
                         class="btn btn-warning w-100"
                         data-bs-toggle="modal"
                         data-bs-target="#withdraw{{ tx.id }}">
+
                         View Full Details
+
                     </button>
 
                 </div>
@@ -2139,7 +2208,9 @@ autocomplete="off">
             {% empty %}
 
             <div class="empty-box">
+
                 No withdrawals
+
             </div>
 
             {% endfor %}
@@ -2149,8 +2220,6 @@ autocomplete="off">
     </div>
 
 </div>
-
-
 <!-- ===========================================================
                     LOAN HISTORY
 =========================================================== -->
