@@ -560,27 +560,17 @@ def dashboard(request):
 
 
 
-    # ==========================
+        # ==========================
     # COMMISSION
     # ==========================
 
-    first_saving = (
+    total_commission = (
         approved_savings
-        .order_by("created_at")
-        .first()
+        .aggregate(
+            total=Sum("commission")
+        )["total"]
+        or Decimal("0.00")
     )
-
-
-    if first_saving:
-
-        total_commission = (
-            first_saving.commission
-            or Decimal("0.00")
-        )
-
-    else:
-
-        total_commission = Decimal("0.00")
 
 
 
@@ -668,49 +658,65 @@ def dashboard(request):
 
 
 
-    # ==========================
+        # ==========================
     # DURATION DISPLAY
     # ==========================
 
+    today = timezone.now().date()
+
     for tx in savings_transactions:
 
-
-        days = (
-            timezone.now().date()
-            -
+        elapsed_days = (
+            today -
             tx.created_at.date()
-        ).days
+        ).days + 1
 
-
-        plan = tx.plan_type
-
-
-        if not plan and tx.card:
-            plan = tx.card.frequency
-
-
+        plan = (
+            tx.plan_type or ""
+        ).lower()
 
         if plan == "daily":
 
-            tx.duration_display = f"Day {days + 1}"
+            total = tx.days or 1
 
+            current = min(
+                elapsed_days,
+                total
+            )
+
+            tx.duration_display = (
+                f"{current} / {total} Days"
+            )
 
         elif plan == "weekly":
 
-            tx.duration_display = f"Week {(days // 7) + 1}"
+            total = tx.weeks or 1
 
+            current = min(
+                (elapsed_days // 7) + 1,
+                total
+            )
+
+            tx.duration_display = (
+                f"{current} / {total} Weeks"
+            )
 
         elif plan == "monthly":
 
-            tx.duration_display = f"Month {(days // 30) + 1}"
+            total = tx.months or 1
 
+            current = min(
+                (elapsed_days // 30) + 1,
+                total
+            )
+
+            tx.duration_display = (
+                f"{current} / {total} Months"
+            )
 
         else:
 
             tx.duration_display = "-"
-
-
-
 
     # ==========================
     # MONTHLY PROGRESS
@@ -1506,13 +1512,11 @@ def admin_dashboard(request):
 
 
 
-    # ==================================================
+        # ==================================================
     # BUILD USER RECORDS
     # ==================================================
 
     for user in users:
-
-
 
         # -----------------------------
         # SAVINGS
@@ -1524,20 +1528,13 @@ def admin_dashboard(request):
             )
         )
 
-
-
         for s in user_savings:
 
-
             plan = ""
-
-
 
             if s.plan_type:
 
                 plan = s.plan_type.lower()
-
-
 
             elif s.card:
 
@@ -1546,73 +1543,56 @@ def admin_dashboard(request):
                     or ""
                 ).lower()
 
-
-
-
-            days = (
+            elapsed_days = (
                 timezone.now().date()
                 -
                 s.created_at.date()
             ).days + 1
 
-
-
-
-
             if plan == "daily":
 
+                total = s.days or 1
 
-                s.duration_display = (
-                    f"{days} Day"
-                    f"{'s' if days != 1 else ''}"
+                current = min(
+                    elapsed_days,
+                    total
                 )
 
-
+                s.duration_display = (
+                    f"{current} / {total} Days"
+                )
 
             elif plan == "weekly":
 
+                total = s.weeks or 1
 
-                weeks = max(
-                    1,
-                    ((days - 1) // 7) + 1
+                current = min(
+                    ((elapsed_days - 1) // 7) + 1,
+                    total
                 )
-
 
                 s.duration_display = (
-                    f"{weeks} Week"
-                    f"{'s' if weeks != 1 else ''}"
+                    f"{current} / {total} Weeks"
                 )
-
-
 
             elif plan == "monthly":
 
+                total = s.months or 1
 
-                months = max(
-                    1,
-                    ((days - 1) // 30) + 1
+                current = min(
+                    ((elapsed_days - 1) // 30) + 1,
+                    total
                 )
-
 
                 s.duration_display = (
-                    f"{months} Month"
-                    f"{'s' if months != 1 else ''}"
+                    f"{current} / {total} Months"
                 )
-
-
 
             else:
 
-
                 s.duration_display = "-"
 
-
-
-
         user.savings_records = user_savings
-
-
-
 
 
         # -----------------------------
@@ -1930,39 +1910,18 @@ def admin_dashboard(request):
 
 
 
-    # ==================================================
-    # ONE TIME COMMISSION TOTAL
+       # ==================================================
+    # TOTAL COMMISSION
     # ==================================================
 
-    client_commissions = (
+    total_commission = (
         savings.filter(
-            status="approved",
-            commission__gt=0
-        )
-        .values(
-            "user"
-        )
-        .annotate(
-            commission_total=Sum(
-                "commission"
-            )
-        )
+            status="approved"
+        ).aggregate(
+            total=Sum("commission")
+        )["total"]
+        or Decimal("0.00")
     )
-
-
-    total_commission = sum(
-
-        item["commission_total"]
-
-        for item in client_commissions
-
-    ) or Decimal("0.00")
-
-
-
-
-
-
     # ==================================================
     # TOTAL BALANCE
     # ==================================================
@@ -2578,58 +2537,69 @@ def owner_dashboard(request):
         )
 
 
-        # ==================================================
+               # ==================================================
         # SAVINGS DURATION DISPLAY
         # ==================================================
 
         for saving in user.savings:
 
-
-            days = (
-                today - saving.created_at.date()
-            ).days
-
-
             plan = ""
-
 
             if saving.plan_type:
 
                 plan = saving.plan_type.lower()
 
-
             elif saving.card and saving.card.frequency:
 
                 plan = saving.card.frequency.lower()
 
-
+            elapsed_days = (
+                today -
+                saving.created_at.date()
+            ).days + 1
 
             if plan == "daily":
 
-                saving.duration_display = (
-                    f"Day {days + 1}"
+                total = saving.days or 1
+
+                current = min(
+                    elapsed_days,
+                    total
                 )
 
+                saving.duration_display = (
+                    f"{current} / {total} Days"
+                )
 
             elif plan == "weekly":
 
-                saving.duration_display = (
-                    f"Week {(days // 7) + 1}"
+                total = saving.weeks or 1
+
+                current = min(
+                    ((elapsed_days - 1) // 7) + 1,
+                    total
                 )
 
+                saving.duration_display = (
+                    f"{current} / {total} Weeks"
+                )
 
             elif plan == "monthly":
 
-                saving.duration_display = (
-                    f"Month {(days // 30) + 1}"
+                total = saving.months or 1
+
+                current = min(
+                    ((elapsed_days - 1) // 30) + 1,
+                    total
                 )
 
+                saving.duration_display = (
+                    f"{current} / {total} Months"
+                )
 
             else:
 
                 saving.duration_display = "N/A"
-
-
 
         user.loans = list(
             loans.filter(
@@ -2637,14 +2607,11 @@ def owner_dashboard(request):
             )
         )
 
-
         user.withdrawals = list(
             withdrawals.filter(
                 user=user
             )
         )
-
-
 
         latest_time = None
 
@@ -2653,8 +2620,6 @@ def owner_dashboard(request):
         latest_status = ""
 
         pending_actions = 0
-
-
 
         latest_saving = (
             Transaction.objects
@@ -2666,7 +2631,6 @@ def owner_dashboard(request):
             .first()
         )
 
-
         if latest_saving:
 
             latest_time = latest_saving.created_at
@@ -2675,12 +2639,9 @@ def owner_dashboard(request):
 
             latest_status = latest_saving.status
 
-
             if latest_saving.status.lower() == "pending":
 
                 pending_actions += 1
-
-
 
         latest_withdrawal = (
             WithdrawalRequest.objects
@@ -2691,9 +2652,7 @@ def owner_dashboard(request):
             .first()
         )
 
-
         if latest_withdrawal:
-
 
             if (
                 latest_time is None
@@ -2706,13 +2665,9 @@ def owner_dashboard(request):
 
                 latest_status = latest_withdrawal.status
 
-
-
             if latest_withdrawal.status.lower() == "pending":
 
                 pending_actions += 1
-
-
 
         latest_loan = (
             LoanRequest.objects
@@ -2723,9 +2678,7 @@ def owner_dashboard(request):
             .first()
         )
 
-
         if latest_loan:
-
 
             if (
                 latest_time is None
@@ -2738,13 +2691,9 @@ def owner_dashboard(request):
 
                 latest_status = latest_loan.status
 
-
-
             if latest_loan.status.lower() == "pending":
 
                 pending_actions += 1
-
-
 
         user.latest_activity = latest_type
 
@@ -2754,21 +2703,14 @@ def owner_dashboard(request):
 
         user.pending_actions = pending_actions
 
-
-
         user.active_today = (
             latest_time is not None
             and latest_time.date() == today
         )
 
-
         if user.active_today:
 
             active_clients_today += 1
-
-
-
-
     # ==================================================
     # SORT CLIENTS
     # ==================================================
