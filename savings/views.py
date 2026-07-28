@@ -13,7 +13,7 @@ from django.shortcuts import (
     get_object_or_404
 )
 from io import BytesIO
-
+from reportlab.lib.pagesizes import A4
 from django.http import FileResponse
 
 from reportlab.platypus import (
@@ -54,9 +54,7 @@ from django.urls import reverse
 
 from django.utils import timezone
 
-from django.db.models import Sum
 from django.db.models import Sum, Q
-from django.http import HttpResponse
 from django.http import HttpResponse, JsonResponse
 
 from .forms import (
@@ -4218,6 +4216,7 @@ def admin_delete_user(request, user_id):
         return redirect("owner_dashboard")
 
     return redirect("admin_dashboard")
+
 # =====================================================
 # 📊 GENERATE FINANCIAL PDF REPORT
 # =====================================================
@@ -4228,9 +4227,11 @@ def generate_monthly_report(request):
     report_type = request.GET.get(
         "type",
         "monthly"
-    )
+    ).lower()
+
 
     today = timezone.now().date()
+
 
 
     # ==========================================
@@ -4239,6 +4240,7 @@ def generate_monthly_report(request):
 
     if report_type == "daily":
 
+
         tx_filter = {
             "created_at__date": today
         }
@@ -4250,11 +4252,14 @@ def generate_monthly_report(request):
         loan_filter = {
             "created_at__date": today
         }
+
 
         report_title = "Daily Financial Report"
 
 
+
     elif report_type == "yearly":
+
 
         tx_filter = {
             "created_at__year": today.year
@@ -4267,28 +4272,45 @@ def generate_monthly_report(request):
         loan_filter = {
             "created_at__year": today.year
         }
+
 
         report_title = "Yearly Financial Report"
 
 
+
     else:
 
+
         tx_filter = {
+
             "created_at__year": today.year,
-            "created_at__month": today.month,
+
+            "created_at__month": today.month
+
         }
+
 
         wd_filter = {
+
             "created_at__year": today.year,
-            "created_at__month": today.month,
+
+            "created_at__month": today.month
+
         }
+
 
         loan_filter = {
+
             "created_at__year": today.year,
-            "created_at__month": today.month,
+
+            "created_at__month": today.month
+
         }
 
+
         report_title = "Monthly Financial Report"
+
+
 
 
 
@@ -4296,12 +4318,16 @@ def generate_monthly_report(request):
     # RECORDS
     # ==========================================
 
-    transactions = Transaction.objects.filter(
-        **tx_filter
-    ).select_related(
-        "user",
-        "card"
+
+    transactions = (
+        Transaction.objects
+        .filter(**tx_filter)
+        .select_related(
+            "user",
+            "card"
+        )
     )
+
 
 
     savings = transactions.filter(
@@ -4310,19 +4336,29 @@ def generate_monthly_report(request):
     )
 
 
-    withdrawals = WithdrawalRequest.objects.filter(
-        **wd_filter,
-        status__in=[
-            "approved",
-            "paid"
-        ]
+
+    withdrawals = (
+        WithdrawalRequest.objects
+        .filter(
+            **wd_filter,
+            status__in=[
+                "approved",
+                "paid"
+            ]
+        )
     )
 
 
-    loans = LoanRequest.objects.filter(
-        **loan_filter,
-        status="approved"
+
+    loans = (
+        LoanRequest.objects
+        .filter(
+            **loan_filter,
+            status="approved"
+        )
     )
+
+
 
 
 
@@ -4330,12 +4366,14 @@ def generate_monthly_report(request):
     # TOTALS
     # ==========================================
 
+
     total_savings = (
         savings.aggregate(
             total=Sum("amount")
         )["total"]
         or Decimal("0.00")
     )
+
 
 
     total_commission = (
@@ -4346,12 +4384,14 @@ def generate_monthly_report(request):
     )
 
 
+
     total_withdrawals = (
         withdrawals.aggregate(
             total=Sum("amount")
         )["total"]
         or Decimal("0.00")
     )
+
 
 
     total_loans = (
@@ -4362,12 +4402,26 @@ def generate_monthly_report(request):
     )
 
 
+
     total_balance = (
+
         total_savings
-        + total_loans
-        - total_withdrawals
-        - total_commission
+
+        +
+
+        total_loans
+
+        -
+
+        total_withdrawals
+
+        -
+
+        total_commission
+
     )
+
+
 
 
 
@@ -4375,91 +4429,140 @@ def generate_monthly_report(request):
     # CREATE PDF
     # ==========================================
 
+
     buffer = BytesIO()
 
 
+
     pdf = SimpleDocTemplate(
+
         buffer,
+
         pagesize=A4
+
     )
+
 
 
     styles = getSampleStyleSheet()
 
 
+
     content = []
 
 
+
     content.append(
+
         Paragraph(
+
             "RESCUE JAH VENTURES",
+
             styles["Title"]
+
         )
+
     )
 
 
+
     content.append(
-        Spacer(1, 12)
+
+        Spacer(
+            1,
+            12
+        )
+
     )
 
 
+
     content.append(
+
         Paragraph(
+
             report_title,
+
             styles["Heading2"]
+
         )
+
     )
 
 
+
     content.append(
+
         Paragraph(
+
             f"Generated Date: {today}",
+
             styles["Normal"]
+
         )
+
     )
+
 
 
     content.append(
-        Spacer(1, 20)
+
+        Spacer(
+            1,
+            20
+        )
+
     )
+
+
 
 
 
     report_data = [
 
-        ["Category", "Amount"],
+        [
+            "Category",
+            "Amount"
+        ],
+
 
         [
             "Total Savings",
             f"₦{total_savings:,.2f}"
         ],
 
+
         [
             "Total Commission",
             f"₦{total_commission:,.2f}"
         ],
+
 
         [
             "Total Withdrawals",
             f"₦{total_withdrawals:,.2f}"
         ],
 
+
         [
             "Total Loans",
             f"₦{total_loans:,.2f}"
         ],
+
 
         [
             "Available Balance",
             f"₦{total_balance:,.2f}"
         ],
 
+
         [
             "Total Transactions",
-            transactions.count()
-        ],
+            str(transactions.count())
+        ]
 
     ]
+
 
 
 
@@ -4468,19 +4571,33 @@ def generate_monthly_report(request):
     )
 
 
+
     table.setStyle(
+
         TableStyle(
+
             [
+
                 (
+
                     "GRID",
+
                     (0,0),
+
                     (-1,-1),
+
                     1,
+
                     None
+
                 )
+
             ]
+
         )
+
     )
+
 
 
     content.append(
@@ -4488,91 +4605,181 @@ def generate_monthly_report(request):
     )
 
 
-    content.append(
-        Spacer(1,20)
-    )
-
-
 
     content.append(
-        Paragraph(
-            "Savings Records",
-            styles["Heading3"]
+
+        Spacer(
+            1,
+            20
         )
+
     )
+
+
+
+
+
+    # ==========================================
+    # SAVINGS DETAILS
+    # ==========================================
+
+
+    content.append(
+
+        Paragraph(
+
+            "Savings Records",
+
+            styles["Heading3"]
+
+        )
+
+    )
+
 
 
     savings_data = [
+
         [
+
             "User",
+
             "Amount",
+
             "Plan",
+
             "Date"
+
         ]
+
     ]
+
 
 
     for saving in savings:
 
 
+        plan = (
+
+            saving.plan_type
+
+            or
+
+            "N/A"
+
+        )
+
+
+
         savings_data.append(
+
             [
+
                 saving.user.username,
 
                 f"₦{saving.amount:,.2f}",
 
-                saving.plan_type,
+                plan,
 
-                saving.created_at.date()
+                str(
+                    saving.created_at.date()
+                )
+
             ]
+
         )
+
+
 
 
 
     savings_table = Table(
+
         savings_data
+
     )
+
 
 
     savings_table.setStyle(
+
         TableStyle(
+
             [
+
                 (
+
                     "GRID",
+
                     (0,0),
+
                     (-1,-1),
+
                     1,
+
                     None
+
                 )
+
             ]
+
         )
+
     )
+
 
 
     content.append(
+
         savings_table
+
     )
+
+
+
 
 
     pdf.build(
+
         content
+
     )
+
 
 
     buffer.seek(0)
 
 
 
+
     filename = (
+
         f"{report_type}_report_{today}.pdf"
+
     )
 
 
-    return FileResponse(
+
+    response = FileResponse(
+
         buffer,
-        as_attachment=False,
-        filename=filename
+
+        content_type="application/pdf"
+
     )
+
+
+
+    response["Content-Disposition"] = (
+
+        f'inline; filename="{filename}"'
+
+    )
+
+
+
+    return response
+
 # =====================================================
 # 🔎 SEARCH ADMIN / AGENT SUPPORT
 # =====================================================
