@@ -1062,15 +1062,12 @@ def create_savings_plan(request):
 @login_required
 def start_saving(request, card_id):
 
-
     card = get_object_or_404(
         SavingsCard,
         id=card_id
     )
 
-
     if request.method == "POST":
-
 
         # ==========================================
         # GET CLIENT INPUT
@@ -1083,8 +1080,6 @@ def start_saving(request, card_id):
         screenshot = request.FILES.get(
             "screenshot"
         )
-
-
 
         # ==========================================
         # CHECK RECEIPT SCREENSHOT
@@ -1101,8 +1096,6 @@ def start_saving(request, card_id):
                 "start_saving",
                 card_id=card.id
             )
-
-
 
         # ==========================================
         # CHECK AMOUNT
@@ -1124,14 +1117,11 @@ def start_saving(request, card_id):
                 card_id=card.id
             )
 
-
-
         # ==========================================
         # VERIFY PLAN AMOUNT
         # ==========================================
 
         if amount != card.amount:
-
 
             messages.error(
                 request,
@@ -1142,76 +1132,45 @@ def start_saving(request, card_id):
                 )
             )
 
-
             return redirect(
                 "start_saving",
                 card_id=card.id
             )
 
-
-
         # ==========================================
-        # CHECK FIRST COMMISSION
+        # CALCULATE COMMISSION
         # ==========================================
 
-        previous_saving = Transaction.objects.filter(
+        if card.frequency == "daily":
 
-            user=request.user,
-
-            txn_type="saving",
-
-            commission__gt=0
-
-        ).exists()
-
-
-
-        if previous_saving:
-
-
-            commission = Decimal(
-                "0.00"
+            commission = (
+                amount *
+                Decimal("0.0322")
+            ).quantize(
+                Decimal("0.01")
             )
 
+        elif card.frequency == "weekly":
+
+            commission = (
+                amount *
+                Decimal("0.04")
+            ).quantize(
+                Decimal("0.01")
+            )
+
+        elif card.frequency == "monthly":
+
+            commission = (
+                amount *
+                Decimal("0.05")
+            ).quantize(
+                Decimal("0.01")
+            )
 
         else:
 
-
-            if card.frequency == "daily":
-
-
-                commission = card.amount
-
-
-
-            elif card.frequency == "weekly":
-
-
-                commission = (
-                    card.amount *
-                    Decimal("0.04")
-                )
-
-
-
-            elif card.frequency == "monthly":
-
-
-                commission = (
-                    card.amount *
-                    Decimal("0.05")
-                )
-
-
-
-            else:
-
-
-                commission = Decimal(
-                    "0.00"
-                )
-
-
+            commission = Decimal("0.00")
 
         # ==========================================
         # CREATE SAVINGS TRANSACTION
@@ -1219,35 +1178,25 @@ def start_saving(request, card_id):
 
         transaction = Transaction.objects.create(
 
-
             user=request.user,
-
 
             card=card,
 
-
             txn_type="saving",
-
 
             amount=amount,
 
-
             plan_type=card.frequency,
-
 
             commission=commission,
 
-
             screenshot=screenshot,
 
-
             status="pending",
-
 
             reference=str(
                 uuid.uuid4()
             ),
-
 
             notes=(
                 f"Savings plan: {card.name}"
@@ -1255,14 +1204,10 @@ def start_saving(request, card_id):
 
         )
 
-
-
         messages.success(
             request,
             "Payment submitted successfully. Waiting for approval."
         )
-
-
 
         return redirect(
 
@@ -1273,8 +1218,6 @@ def start_saving(request, card_id):
             + f"?txn={transaction.reference}"
 
         )
-
-
 
     return render(
 
@@ -1287,7 +1230,6 @@ def start_saving(request, card_id):
         }
 
     )
-
 
 
 # =====================================================
@@ -2219,7 +2161,6 @@ def admin_dashboard(request):
 @staff_member_required
 def admin_verify_transaction(request, pk):
 
-
     tx = get_object_or_404(
 
         Transaction,
@@ -2230,10 +2171,7 @@ def admin_verify_transaction(request, pk):
 
     )
 
-
-
     if tx.status.lower() == "approved":
-
 
         messages.info(
 
@@ -2243,93 +2181,63 @@ def admin_verify_transaction(request, pk):
 
         )
 
-
         return redirect(
             "admin_dashboard"
         )
 
-
-
-
     user = tx.user
 
-
-
-
     # ===========================================
-    # CHECK EXISTING COMMISSION
+    # CALCULATE COMMISSION
     # ===========================================
 
-    commission_already_taken = Transaction.objects.filter(
+    plan = ""
 
-        user=user,
+    if tx.plan_type:
 
-        txn_type="saving",
+        plan = tx.plan_type.lower()
 
-        status="approved",
+    elif tx.card:
 
-        commission__gt=0
+        plan = (
+            tx.card.frequency
+            or ""
+        ).lower()
 
-    ).exists()
+    if plan == "daily":
 
+        commission = (
+            tx.amount *
+            Decimal("0.0322")
+        ).quantize(
+            Decimal("0.01")
+        )
 
+    elif plan == "weekly":
 
+        commission = (
+            tx.amount *
+            Decimal("0.04")
+        ).quantize(
+            Decimal("0.01")
+        )
 
+    elif plan == "monthly":
 
-    commission = Decimal("0.00")
+        commission = (
+            tx.amount *
+            Decimal("0.05")
+        ).quantize(
+            Decimal("0.01")
+        )
 
+    else:
 
-
-    if not commission_already_taken:
-
-
-
-        plan = ""
-
-
-
-        if tx.plan_type:
-
-            plan = tx.plan_type.lower()
-
-
-
-        elif tx.card:
-
-            plan = (
-                tx.card.frequency
-                or ""
-            ).lower()
-
-
-
-
-        if plan == "daily":
-
-            commission = Decimal("500")
-
-
-
-        elif plan == "weekly":
-
-            commission = Decimal("1000")
-
-
-
-        elif plan == "monthly":
-
-            commission = Decimal("2000")
-
-
-
-
-
-
+        commission = Decimal("0.00")
 
     # ===========================================
     # UPDATE TRANSACTION
     # ===========================================
-
 
     tx.commission = commission
 
@@ -2341,51 +2249,26 @@ def admin_verify_transaction(request, pk):
 
     tx.approved_at = timezone.now()
 
-
-
     tx.save()
 
-
-
-
-
     # ===========================================
-    # CREDIT WALLET
+    # CREDIT USER WALLET
     # ===========================================
 
-
-    net_amount = (
-
-        tx.amount
-
-        -
-
-        commission
-
-    )
-
-
+    net_amount = tx.amount - commission
 
     user.wallet_balance = (
 
         user.wallet_balance
-
         or Decimal("0.00")
 
     ) + net_amount
 
-
-
     user.save()
 
-
-
-
-
     # ===========================================
-    # NOTIFY USER
+    # CREATE NOTIFICATION
     # ===========================================
-
 
     Notification.objects.create(
 
@@ -2397,13 +2280,13 @@ def admin_verify_transaction(request, pk):
 
             f"Your savings payment of "
             f"₦{tx.amount:,.2f} "
-            "has been approved successfully."
+            f"has been approved.\n\n"
+            f"Commission Deducted: ₦{commission:,.2f}\n"
+            f"Wallet Credited: ₦{net_amount:,.2f}"
 
         )
 
     )
-
-
 
     messages.success(
 
@@ -2413,14 +2296,9 @@ def admin_verify_transaction(request, pk):
 
     )
 
-
-
     return redirect(
         "admin_dashboard"
     )
-
-
-
 
 
 
@@ -3121,7 +2999,6 @@ def owner_dashboard(request):
 @user_passes_test(is_owner)
 def approve_saving(request, id):
 
-
     saving = get_object_or_404(
 
         Transaction,
@@ -3132,12 +3009,11 @@ def approve_saving(request, id):
 
     )
 
-
-
-    # Already approved protection
+    # ==========================================
+    # ALREADY APPROVED?
+    # ==========================================
 
     if saving.status.lower() == "approved":
-
 
         messages.info(
 
@@ -3147,106 +3023,93 @@ def approve_saving(request, id):
 
         )
 
-
         return redirect(
 
             "owner_dashboard"
 
         )
 
-
-
-
-
     user = saving.user
 
+    # ==========================================
+    # CALCULATE COMMISSION
+    # ==========================================
 
+    plan = (
 
+        saving.plan_type
 
+        or
 
-    # ==================================================
-    # ONE TIME COMMISSION CHECK
-    # ==================================================
+        ""
 
+    ).lower()
 
-    existing_commission = Transaction.objects.filter(
+    if plan == "daily":
 
-        user=user,
+        commission = (
 
-        txn_type="saving",
+            saving.amount *
 
-        commission__gt=0
+            Decimal("0.0322")
 
-    ).exists()
+        ).quantize(
 
+            Decimal("0.01")
 
+        )
 
-    if existing_commission:
+    elif plan == "weekly":
 
+        commission = (
 
-        commission = Decimal("0.00")
+            saving.amount *
 
+            Decimal("0.04")
+
+        ).quantize(
+
+            Decimal("0.01")
+
+        )
+
+    elif plan == "monthly":
+
+        commission = (
+
+            saving.amount *
+
+            Decimal("0.05")
+
+        ).quantize(
+
+            Decimal("0.01")
+
+        )
 
     else:
 
+        commission = Decimal("0.00")
 
-        plan = (
-
-            saving.plan_type
-
-            or
-
-            ""
-
-        ).lower()
-
-
-
-        if plan == "daily":
-
-            commission = Decimal("500")
-
-
-        elif plan == "weekly":
-
-            commission = Decimal("1000")
-
-
-        elif plan == "monthly":
-
-            commission = Decimal("2000")
-
-
-        else:
-
-            commission = Decimal("0.00")
-
-
-
-
-
+    # ==========================================
+    # UPDATE SAVING
+    # ==========================================
 
     saving.commission = commission
 
-
     saving.status = "approved"
-
 
     saving.is_verified = True
 
-
     saving.approved_by = request.user
-
 
     saving.approved_at = timezone.now()
 
+    saving.save()
 
-
-
-
-
-    # Credit wallet only once
-
+    # ==========================================
+    # CREDIT USER WALLET
+    # ==========================================
 
     net_amount = (
 
@@ -3258,8 +3121,6 @@ def approve_saving(request, id):
 
     )
 
-
-
     user.wallet_balance = (
 
         user.wallet_balance
@@ -3268,18 +3129,11 @@ def approve_saving(request, id):
 
     ) + net_amount
 
-
-
     user.save()
 
-
-
-    saving.save()
-
-
-
-
-
+    # ==========================================
+    # NOTIFICATION
+    # ==========================================
 
     Notification.objects.create(
 
@@ -3293,14 +3147,15 @@ def approve_saving(request, id):
 
             f"₦{saving.amount:,.2f} "
 
-            f"has been approved."
+            f"has been approved.\n\n"
+
+            f"Commission Deducted: ₦{commission:,.2f}\n"
+
+            f"Wallet Credited: ₦{net_amount:,.2f}"
 
         )
 
     )
-
-
-
 
     messages.success(
 
@@ -3310,15 +3165,11 @@ def approve_saving(request, id):
 
     )
 
-
-
     return redirect(
 
         "owner_dashboard"
 
     )
-
-
 
 
 
