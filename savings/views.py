@@ -12,6 +12,20 @@ from django.shortcuts import (
     redirect,
     get_object_or_404
 )
+from io import BytesIO
+
+from django.http import FileResponse
+
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    Table,
+    TableStyle
+)
+
+from reportlab.lib.styles import getSampleStyleSheet
+
 
 from django.contrib import messages
 
@@ -4205,7 +4219,7 @@ def admin_delete_user(request, user_id):
 
     return redirect("admin_dashboard")
 # =====================================================
-# 📊 GENERATE MONTHLY REPORT
+# 📊 GENERATE FINANCIAL PDF REPORT
 # =====================================================
 
 @staff_member_required
@@ -4218,8 +4232,9 @@ def generate_monthly_report(request):
 
     today = timezone.now().date()
 
+
     # ==========================================
-    # REPORT FILTER
+    # REPORT PERIOD
     # ==========================================
 
     if report_type == "daily":
@@ -4236,7 +4251,8 @@ def generate_monthly_report(request):
             "created_at__date": today
         }
 
-        report_title = "Daily Report"
+        report_title = "Daily Financial Report"
+
 
     elif report_type == "yearly":
 
@@ -4252,7 +4268,8 @@ def generate_monthly_report(request):
             "created_at__year": today.year
         }
 
-        report_title = "Yearly Report"
+        report_title = "Yearly Financial Report"
+
 
     else:
 
@@ -4271,10 +4288,12 @@ def generate_monthly_report(request):
             "created_at__month": today.month,
         }
 
-        report_title = "Monthly Report"
+        report_title = "Monthly Financial Report"
+
+
 
     # ==========================================
-    # TRANSACTIONS
+    # RECORDS
     # ==========================================
 
     transactions = Transaction.objects.filter(
@@ -4284,23 +4303,28 @@ def generate_monthly_report(request):
         "card"
     )
 
+
     savings = transactions.filter(
         txn_type="saving",
         status="approved"
     )
 
+
     withdrawals = WithdrawalRequest.objects.filter(
         **wd_filter,
         status__in=[
             "approved",
-            "paid",
+            "paid"
         ]
     )
+
 
     loans = LoanRequest.objects.filter(
         **loan_filter,
         status="approved"
     )
+
+
 
     # ==========================================
     # TOTALS
@@ -4313,12 +4337,14 @@ def generate_monthly_report(request):
         or Decimal("0.00")
     )
 
+
     total_commission = (
         savings.aggregate(
             total=Sum("commission")
         )["total"]
         or Decimal("0.00")
     )
+
 
     total_withdrawals = (
         withdrawals.aggregate(
@@ -4327,12 +4353,14 @@ def generate_monthly_report(request):
         or Decimal("0.00")
     )
 
+
     total_loans = (
         loans.aggregate(
             total=Sum("amount")
         )["total"]
         or Decimal("0.00")
     )
+
 
     total_balance = (
         total_savings
@@ -4341,68 +4369,210 @@ def generate_monthly_report(request):
         - total_commission
     )
 
-    daily_savings = (
-        savings.filter(
-            plan_type="daily"
-        ).aggregate(
-            total=Sum("amount")
-        )["total"]
-        or Decimal("0.00")
-    )
 
-    weekly_savings = (
-        savings.filter(
-            plan_type="weekly"
-        ).aggregate(
-            total=Sum("amount")
-        )["total"]
-        or Decimal("0.00")
-    )
-
-    monthly_savings = (
-        savings.filter(
-            plan_type="monthly"
-        ).aggregate(
-            total=Sum("amount")
-        )["total"]
-        or Decimal("0.00")
-    )
 
     # ==========================================
-    # SAVE REPORT DATA
+    # CREATE PDF
     # ==========================================
 
-    request.session["report_title"] = report_title
-    request.session["report_type"] = report_type
-    request.session["report_date"] = str(today)
+    buffer = BytesIO()
 
-    request.session["report_total_savings"] = float(total_savings)
-    request.session["report_daily_savings"] = float(daily_savings)
-    request.session["report_weekly_savings"] = float(weekly_savings)
-    request.session["report_monthly_savings"] = float(monthly_savings)
-    request.session["report_total_withdrawals"] = float(total_withdrawals)
-    request.session["report_total_loans"] = float(total_loans)
-    request.session["report_total_commission"] = float(total_commission)
-    request.session["report_total_balance"] = float(total_balance)
 
-    request.session["report_total_transactions"] = transactions.count()
-    request.session["report_total_clients"] = User.objects.filter(
-        role="client"
-    ).count()
-
-    request.session["report_total_admins"] = User.objects.filter(
-        role="admin"
-    ).count()
-
-    messages.success(
-        request,
-        f"{report_title} generated successfully."
+    pdf = SimpleDocTemplate(
+        buffer,
+        pagesize=A4
     )
 
-    return redirect(
-        "admin_dashboard"
+
+    styles = getSampleStyleSheet()
+
+
+    content = []
+
+
+    content.append(
+        Paragraph(
+            "RESCUE JAH VENTURES",
+            styles["Title"]
+        )
     )
 
+
+    content.append(
+        Spacer(1, 12)
+    )
+
+
+    content.append(
+        Paragraph(
+            report_title,
+            styles["Heading2"]
+        )
+    )
+
+
+    content.append(
+        Paragraph(
+            f"Generated Date: {today}",
+            styles["Normal"]
+        )
+    )
+
+
+    content.append(
+        Spacer(1, 20)
+    )
+
+
+
+    report_data = [
+
+        ["Category", "Amount"],
+
+        [
+            "Total Savings",
+            f"₦{total_savings:,.2f}"
+        ],
+
+        [
+            "Total Commission",
+            f"₦{total_commission:,.2f}"
+        ],
+
+        [
+            "Total Withdrawals",
+            f"₦{total_withdrawals:,.2f}"
+        ],
+
+        [
+            "Total Loans",
+            f"₦{total_loans:,.2f}"
+        ],
+
+        [
+            "Available Balance",
+            f"₦{total_balance:,.2f}"
+        ],
+
+        [
+            "Total Transactions",
+            transactions.count()
+        ],
+
+    ]
+
+
+
+    table = Table(
+        report_data
+    )
+
+
+    table.setStyle(
+        TableStyle(
+            [
+                (
+                    "GRID",
+                    (0,0),
+                    (-1,-1),
+                    1,
+                    None
+                )
+            ]
+        )
+    )
+
+
+    content.append(
+        table
+    )
+
+
+    content.append(
+        Spacer(1,20)
+    )
+
+
+
+    content.append(
+        Paragraph(
+            "Savings Records",
+            styles["Heading3"]
+        )
+    )
+
+
+    savings_data = [
+        [
+            "User",
+            "Amount",
+            "Plan",
+            "Date"
+        ]
+    ]
+
+
+    for saving in savings:
+
+
+        savings_data.append(
+            [
+                saving.user.username,
+
+                f"₦{saving.amount:,.2f}",
+
+                saving.plan_type,
+
+                saving.created_at.date()
+            ]
+        )
+
+
+
+    savings_table = Table(
+        savings_data
+    )
+
+
+    savings_table.setStyle(
+        TableStyle(
+            [
+                (
+                    "GRID",
+                    (0,0),
+                    (-1,-1),
+                    1,
+                    None
+                )
+            ]
+        )
+    )
+
+
+    content.append(
+        savings_table
+    )
+
+
+    pdf.build(
+        content
+    )
+
+
+    buffer.seek(0)
+
+
+
+    filename = (
+        f"{report_type}_report_{today}.pdf"
+    )
+
+
+    return FileResponse(
+        buffer,
+        as_attachment=False,
+        filename=filename
+    )
 # =====================================================
 # 🔎 SEARCH ADMIN / AGENT SUPPORT
 # =====================================================
