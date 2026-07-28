@@ -1244,868 +1244,1861 @@ Send Notification
 
 </div>
 
-<!-- ========================================= -->
-<!-- CLIENT CARD -->
-<!-- ========================================= -->
+<!-- ==================================
+        CLIENT ACCOUNTS
+================================== -->
 
-<div class="client-card">
+<div class="section">
 
-    <!-- ========================= -->
-    <!-- CLIENT HEADER -->
-    <!-- ========================= -->
 
-    <div class="client-header">
-
-        <div class="client-avatar">
-            👤
-        </div>
+    <div class="section-head d-flex justify-content-between align-items-center">
 
         <div>
 
             <h3>
-                {{ user.username }}
+                👥 Client Accounts
             </h3>
 
             <small>
-                {{ user.email|default:"No Email" }}
+
+                {{ total_clients }} Clients •
+
+                {{ active_clients_today }} Active Today
+
             </small>
 
         </div>
 
-    </div>
-
-
-    <!-- ========================= -->
-    <!-- CLIENT STATUS -->
-    <!-- ========================= -->
-
-    <div style="margin-top:15px;">
-
-        {% if user.active_today %}
-
-            <span class="approved-badge">
-                🟢 Active Today
-            </span>
-
-        {% endif %}
-
-
-        {% if user.pending_actions %}
-
-            <span class="pending-badge">
-                🔔 {{ user.pending_actions }} Pending
-            </span>
-
-        {% endif %}
-
-    </div>
-
-
-    <!-- ========================= -->
-    <!-- CLIENT INFORMATION -->
-    <!-- ========================= -->
-
-    <div class="client-details">
-
-        <p>
-
-            <strong>📞 Phone:</strong>
-
-            {{ user.phone_number|default:"-" }}
-
-        </p>
-
-        <p>
-
-            <strong>📅 Joined:</strong>
-
-            {{ user.date_joined|date:"M d, Y" }}
-
-        </p>
-
-        <p>
-
-            <strong>⚡ Latest Activity:</strong>
-
-            {% if user.latest_activity %}
-
-                {{ user.latest_activity }}
-
-            {% else %}
-
-                No recent activity
-
-            {% endif %}
-
-        </p>
-
-        <p>
-
-            <strong>🕒 Activity Time:</strong>
-
-            {% if user.latest_activity_time %}
-
-                {{ user.latest_activity_time|date:"M d, Y g:i A" }}
-
-            {% else %}
-
-                -
-
-            {% endif %}
-
-        </p>
-
-    </div>
-
-
-    <!-- ========================= -->
-    <!-- QUICK ACTION BUTTONS -->
-    <!-- ========================= -->
-
-    <div class="admin-actions">
-
-        <a
-            href="{% url 'admin_view_user' user.id %}"
-            class="btn blue">
-
-            👤 View
-
-        </a>
-
-
-        <a
-            href="{% url 'admin_block_user' user.id %}"
-            class="btn yellow">
-
-            {% if user.is_active %}
-
-                🚫 Block
-
-            {% else %}
-
-                ✅ Activate
-
-            {% endif %}
-
-        </a>
-
-
-        <a
-            href="{% url 'admin_delete_user' user.id %}"
-            class="btn red"
-            onclick="return confirm('Delete this client account?');">
-
-            🗑 Delete
-
-        </a>
-
 
         <button
-            type="button"
-            class="btn green"
-            onclick="toggleClientTransactions('records{{ user.id }}', this)">
+            class="toggle-btn"
+            onclick="toggleSection('clients', this)">
 
-            📂 Transactions
+            Close
 
         </button>
 
+
     </div>
 
 
-    <!-- ========================= -->
-    <!-- TRANSACTION PANEL START -->
-    <!-- ========================= -->
+
+    <!-- ALL CLIENTS -->
 
     <div
-        class="client-records"
-        id="records{{ user.id }}">
+        class="table-wrap active"
+        id="clients">
 
-        <!-- ========================================= -->
-<!-- CLIENT TRANSACTIONS -->
-<!-- ========================================= -->
 
-<div class="client-transactions">
-
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
-
-        <h3 style="margin:0;color:#16a34a;">
-
-            📑 {{ user.username }} Transactions
-
-        </h3>
-
-        <button
-            type="button"
-            class="btn red"
-            onclick="toggleClientTransactions('records{{ user.id }}')">
-
-            ✖ Close
-
-        </button>
-
-    </div>
+        <div class="client-grid">
 
 
 
-    <!-- ===================================== -->
-    <!-- SAVINGS CARD -->
-    <!-- ===================================== -->
+        {% for user in users %}
 
-    <div class="client-box">
 
-        <div class="client-box-header">
+        {% if not user.is_staff and not user.is_superuser %}
 
-            <h4>
 
-                💰 Savings History
 
-                {% if user.saving_notification_count %}
+        <!-- ==================================
+                SINGLE CLIENT CARD
+        ================================== -->
 
-                    <span class="badge bg-danger">
 
-                        {{ user.saving_notification_count }}
+        <div class="client-card">
+
+
+
+            <!-- CLIENT HEADER -->
+
+            <div class="client-header">
+
+
+                <div class="client-avatar">
+
+                    👤
+
+                </div>
+
+
+                <div>
+
+
+                    <h3>
+
+                        {{ user.username }}
+
+                    </h3>
+
+
+                    <small>
+
+                        {{ user.email|default:"No Email" }}
+
+                    </small>
+
+
+                </div>
+
+
+            </div>
+
+
+
+
+            <!-- CLIENT DETAILS -->
+
+
+            <div class="client-details">
+
+
+                <p>
+
+                    <strong>
+                        📞 Phone:
+                    </strong>
+
+                    {{ user.phone_number|default:"-" }}
+
+                </p>
+
+
+
+                <p>
+
+                    <strong>
+                        📅 Joined:
+                    </strong>
+
+                    {{ user.date_joined|date:"M d, Y" }}
+
+                </p>
+
+
+
+
+                <p>
+
+                    <strong>
+                        ⚡ Latest Activity:
+                    </strong>
+
+
+                    {% if user.latest_activity %}
+
+                        {{ user.latest_activity }}
+
+                    {% else %}
+
+                        No activity
+
+                    {% endif %}
+
+
+                </p>
+
+
+
+
+                <p>
+
+                    <strong>
+                        🕒 Activity Time:
+                    </strong>
+
+
+                    {% if user.latest_activity_time %}
+
+                        {{ user.latest_activity_time|date:"M d, Y g:i A" }}
+
+                    {% else %}
+
+                        No activity yet
+
+                    {% endif %}
+
+
+                </p>
+
+
+
+            </div>
+
+
+
+
+
+
+            <!-- STATUS -->
+
+
+            <div class="client-status">
+
+
+                {% if user.active_today %}
+
+
+                    <span class="approved-badge">
+
+                        🟢 Active Today
 
                     </span>
 
+
                 {% endif %}
 
-            </h4>
-
-            <button
-                type="button"
-                class="toggle-btn"
-                onclick="toggleTransaction('saving{{ user.id }}', this)">
-
-                Open
-
-            </button>
-
-        </div>
-
-        <div
-            class="transaction-body"
-            id="saving{{ user.id }}">
-
-            <!-- PART 4C GOES HERE -->
-
-        </div>
-
-    </div>
 
 
 
-    <!-- ===================================== -->
-    <!-- WITHDRAWAL CARD -->
-    <!-- ===================================== -->
 
-    <div class="client-box">
+                {% if user.pending_actions %}
 
-        <div class="client-box-header">
 
-            <h4>
+                    <span class="pending-badge">
 
-                💸 Withdrawal History
-
-                {% if user.withdraw_notification_count %}
-
-                    <span class="badge bg-danger">
-
-                        {{ user.withdraw_notification_count }}
+                        🔔 {{ user.pending_actions }} Pending
 
                     </span>
 
-                {% endif %}
-
-            </h4>
-
-            <button
-                type="button"
-                class="toggle-btn"
-                onclick="toggleTransaction('withdraw{{ user.id }}', this)">
-
-                Open
-
-            </button>
-
-        </div>
-
-        <div
-            class="transaction-body"
-            id="withdraw{{ user.id }}">
-
-            <!-- PART 4D GOES HERE -->
-
-        </div>
-
-    </div>
-
-
-
-    <!-- ===================================== -->
-    <!-- LOAN CARD -->
-    <!-- ===================================== -->
-
-    <div class="client-box">
-
-        <div class="client-box-header">
-
-            <h4>
-
-                🏦 Loan History
-
-                {% if user.loan_notification_count %}
-
-                    <span class="badge bg-danger">
-
-                        {{ user.loan_notification_count }}
-
-                    </span>
 
                 {% endif %}
 
-            </h4>
 
-            <button
-                type="button"
-                class="toggle-btn"
-                onclick="toggleTransaction('loan{{ user.id }}', this)">
 
-                Open
+            </div>
 
-            </button>
 
-        </div>
 
-        <div
-            class="transaction-body"
-            id="loan{{ user.id }}">
 
-            <!-- PART 4E GOES HERE -->
 
-        </div>
 
-    </div>
 
-</div>
+            <!-- ACTION BUTTONS -->
 
-{% if user.savings %}
 
-    {% for s in user.savings %}
+            <div class="admin-actions">
 
-    <div class="record-item">
-
-        {% if s.is_today %}
-
-        <div class="alert alert-success">
-
-            🔔 <strong>Today's Savings Activity</strong>
-
-            <br>
-
-            Client made a savings payment at
-
-            {{ s.created_at|date:"g:i A" }}
-
-        </div>
-
-        {% endif %}
-
-
-        <p>
-
-            <strong>Amount:</strong>
-
-            ₦{{ s.amount }}
-
-        </p>
-
-
-        <p>
-
-            <strong>Plan:</strong>
-
-            {% if s.plan_type %}
-
-                {{ s.plan_type|title }}
-
-            {% elif s.card %}
-
-                {{ s.card.frequency|title }}
-
-            {% else %}
-
-                -
-
-            {% endif %}
-
-        </p>
-
-
-        <p>
-
-            <strong>Duration:</strong>
-
-            {{ s.duration_display }}
-
-        </p>
-
-
-        <p>
-
-            <strong>Date:</strong>
-
-            {{ s.created_at|date:"M d, Y g:i A" }}
-
-        </p>
-
-
-        <p>
-
-            <strong>Status:</strong>
-
-            {% if s.status == "approved" %}
-
-                <span class="badge bg-success">
-
-                    Approved
-
-                </span>
-
-            {% elif s.status == "rejected" %}
-
-                <span class="badge bg-danger">
-
-                    Rejected
-
-                </span>
-
-            {% else %}
-
-                <span class="badge bg-warning text-dark">
-
-                    Pending
-
-                </span>
-
-            {% endif %}
-
-        </p>
-
-
-        {% if s.screenshot %}
-
-        <p>
-
-            <a
-                href="{{ s.screenshot.url }}"
-                target="_blank"
-                class="btn blue">
-
-                📄 View Receipt
-
-            </a>
-
-        </p>
-
-        {% endif %}
-
-
-        <div class="actions">
-
-            {% if s.status == "pending" %}
 
                 <a
-                    href="{% url 'approve_saving' s.id %}"
-                    class="btn green">
-
-                    Approve
-
-                </a>
-
-                <a
-                    href="{% url 'reject_saving' s.id %}"
-                    class="btn red">
-
-                    Reject
-
-                </a>
-
-            {% endif %}
-
-            <a
-                href="{% url 'delete_saving' s.id %}"
-                class="btn blue"
-                onclick="return confirm('Delete this savings record?');">
-
-                Delete
-
-            </a>
-
-        </div>
-
-    </div>
-
-    {% endfor %}
-
-{% else %}
-
-<div class="empty-box">
-
-    No savings records available.
-
-</div>
-
-{% endif %}
-
-        {% if user.withdrawals %}
-
-    {% for w in user.withdrawals %}
-
-    <div class="record-item">
-
-        {% if w.is_today %}
-
-        <div class="alert alert-warning">
-
-            🔔 <strong>Today's Withdrawal Activity</strong>
-
-            <br>
-
-            Client requested a withdrawal at
-
-            {{ w.created_at|date:"g:i A" }}
-
-        </div>
-
-        {% endif %}
-
-
-        <p>
-
-            <strong>Amount:</strong>
-
-            ₦{{ w.amount }}
-
-        </p>
-
-
-        <p>
-
-            <strong>Phone:</strong>
-
-            {% if w.phone_number %}
-
-                {{ w.phone_number }}
-
-            {% else %}
-
-                {{ w.user.phone_number|default:"-" }}
-
-            {% endif %}
-
-        </p>
-
-
-        <p>
-
-            <strong>Bank:</strong>
-
-            {{ w.bank_name|default:"-" }}
-
-        </p>
-
-
-        <p>
-
-            <strong>Account Number:</strong>
-
-            {{ w.account_number|default:"-" }}
-
-        </p>
-
-
-        <p>
-
-            <strong>Date:</strong>
-
-            {{ w.created_at|date:"M d, Y g:i A" }}
-
-        </p>
-
-
-        <p>
-
-            <strong>Status:</strong>
-
-            {% if w.status == "paid" %}
-
-                <span class="badge bg-primary">
-
-                    Paid
-
-                </span>
-
-            {% elif w.status == "approved" %}
-
-                <span class="badge bg-success">
-
-                    Approved
-
-                </span>
-
-            {% elif w.status == "rejected" %}
-
-                <span class="badge bg-danger">
-
-                    Rejected
-
-                </span>
-
-            {% else %}
-
-                <span class="badge bg-warning text-dark">
-
-                    Pending
-
-                </span>
-
-            {% endif %}
-
-        </p>
-
-
-        <div class="actions">
-
-            {% if w.status == "pending" %}
-
-                <a
-                    href="{% url 'withdraw_approve' w.id %}"
-                    class="btn green">
-
-                    Approve
-
-                </a>
-
-                <a
-                    href="{% url 'withdraw_reject' w.id %}"
-                    class="btn red">
-
-                    Reject
-
-                </a>
-
-            {% elif w.status == "approved" %}
-
-                <a
-                    href="{% url 'withdraw_mark_paid' w.id %}"
+                    href="{% url 'admin_view_user' user.id %}"
                     class="btn blue">
 
-                    Mark Paid
+                    👤 View
 
                 </a>
+
+
+
+
 
                 <a
-                    href="{% url 'withdraw_reject' w.id %}"
-                    class="btn red">
+                    href="{% url 'admin_block_user' user.id %}"
+                    class="btn yellow">
 
-                    Reject
+
+                    {% if user.is_active %}
+
+                        Block
+
+                    {% else %}
+
+                        Activate
+
+                    {% endif %}
+
 
                 </a>
 
-            {% endif %}
+
+
+
+
+
+
+                <a
+                    href="{% url 'admin_delete_user' user.id %}"
+                    class="btn red"
+                    onclick="return confirm('Delete this client account?');">
+
+
+                    Delete
+
+
+                </a>
+
+
+
+
+
+
+
+
+                <!-- IMPORTANT:
+                     UNIQUE CLIENT ID
+                -->
+
+
+                <button
+                    type="button"
+                    class="btn green"
+                    onclick="toggleClientTransactions(
+                    'records{{ user.id }}',
+                    this
+                    )">
+
+
+                    📂 Transactions
+
+
+                </button>
+
+
+
+
+            </div>
+
+
+
+
+
+
+
+
+
+            <!-- ==================================
+                 CLIENT TRANSACTION AREA
+                 EACH CLIENT HAS UNIQUE ID
+            ================================== -->
+
+
+            <div
+                class="client-records"
+                id="records{{ user.id }}">
+
+
+
+
+
+                <div class="transaction-header">
+
+
+                    <h4>
+
+                        📑 {{ user.username }} Transactions
+
+                    </h4>
+
+
+
+                    <button
+                        type="button"
+                        class="btn red"
+                        onclick="toggleClientTransactions(
+                        'records{{ user.id }}',
+                        this
+                        )">
+
+
+                        ✖ Close
+
+
+                    </button>
+
+
+                </div>
+
+
+
+
+
+                <!-- PART 2, 3, 4 GOES HERE -->
+
+
+            </div>
+            <!-- END CLIENT RECORDS -->
+
+
+
+
 
         </div>
+        <!-- END CLIENT CARD -->
 
-    </div>
 
-    {% endfor %}
-
-{% else %}
-
-<div class="empty-box">
-
-    No withdrawal records available.
-
-</div>
-
-{% endif %}
-
-        {% if user.loans %}
-
-    {% for loan in user.loans %}
-
-    <div class="record-item">
-
-        {% if loan.is_today %}
-
-        <div class="alert alert-info">
-
-            🔔 <strong>Today's Loan Activity</strong>
-
-            <br>
-
-            Client requested a loan at
-
-            {{ loan.created_at|date:"g:i A" }}
-
-        </div>
 
         {% endif %}
 
 
-        <p>
 
-            <strong>Amount:</strong>
-
-            ₦{{ loan.amount }}
-
-        </p>
+        {% empty %}
 
 
-        <p>
+        <div class="empty-box">
 
-            <strong>Reason:</strong>
-
-            {{ loan.reason|default:"-" }}
-
-        </p>
-
-
-        <p>
-
-            <strong>Duration:</strong>
-
-            {{ loan.duration|default:"-" }} Days
-
-        </p>
-
-
-        <p>
-
-            <strong>Date:</strong>
-
-            {{ loan.created_at|date:"M d, Y g:i A" }}
-
-        </p>
-
-
-        <p>
-
-            <strong>Status:</strong>
-
-            {% if loan.status == "approved" %}
-
-                <span class="badge bg-success">
-
-                    Approved
-
-                </span>
-
-            {% elif loan.status == "rejected" %}
-
-                <span class="badge bg-danger">
-
-                    Rejected
-
-                </span>
-
-            {% else %}
-
-                <span class="badge bg-warning text-dark">
-
-                    Pending
-
-                </span>
-
-            {% endif %}
-
-        </p>
-
-
-        <div class="actions">
-
-            {% if loan.status == "pending" %}
-
-                <a
-                    href="{% url 'approve_loan' loan.id %}"
-                    class="btn green">
-
-                    Approve
-
-                </a>
-
-                <a
-                    href="{% url 'reject_loan' loan.id %}"
-                    class="btn red">
-
-                    Reject
-
-                </a>
-
-            {% elif loan.status == "approved" %}
-
-                <a
-                    href="{% url 'disburse_loan' loan.id %}"
-                    class="btn blue">
-
-                    Disburse
-
-                </a>
-
-            {% endif %}
+            No client accounts found.
 
         </div>
 
-    </div>
 
-    {% endfor %}
 
-{% else %}
+        {% endfor %}
 
-<div class="empty-box">
 
-    No loan records available.
-
-</div>
-
-{% endif %}
 
         </div>
-        <!-- END LOAN BODY -->
+        <!-- END CLIENT GRID -->
+
+
 
     </div>
-    <!-- END LOAN CARD -->
+    <!-- END CLIENT TABLE -->
 
-</div>
-<!-- END CLIENT TRANSACTIONS -->
 
-</div>
-<!-- END CLIENT RECORDS -->
-
-</div>
-<!-- END CLIENT CARD -->
-
-{% endif %}
-
-{% empty %}
-
-<div class="empty-box">
-
-    No client accounts found.
-
-</div>
-
-{% endfor %}
-
-</div>
-<!-- END CLIENT GRID -->
-
-</div>
-<!-- END CLIENTS -->
 
 </div>
 <!-- END CLIENT SECTION -->
 
+    <!-- =====================================
+        SAVINGS HISTORY CARD
+===================================== -->
+
+
+<div class="client-box">
+
+
+
+    <div class="client-box-header">
+
+
+        <h4>
+
+            💰 Savings History
+
+
+            {% if user.saving_notification_count %}
+
+            <span class="badge bg-danger ms-2">
+
+                {{ user.saving_notification_count }}
+
+            </span>
+
+            {% endif %}
+
+
+        </h4>
+
+
+
+
+
+        <button
+            type="button"
+            class="toggle-btn"
+            onclick="toggleTransaction(
+            'saving{{ user.id }}',
+            this
+            )">
+
+
+            Open
+
+
+        </button>
+
+
+
+    </div>
+
+
+
+
+
+
+
+
+    <!-- UNIQUE SAVINGS AREA -->
+
+    <div
+        class="transaction-body"
+        id="saving{{ user.id }}">
+
+
+
+
+
+
+        {% if user.savings %}
+
+
+
+
+
+            {% for s in user.savings %}
+
+
+
+            <div class="record-item">
+
+
+
+
+
+
+                {% if s.is_today %}
+
+
+                <div class="alert alert-success">
+
+
+                    🔔
+
+                    <strong>
+                        Today's Savings Activity
+                    </strong>
+
+
+                    <br>
+
+
+                    Client made savings payment at
+
+
+                    {{ s.created_at|date:"g:i A" }}
+
+
+
+                </div>
+
+
+                {% endif %}
+
+
+
+
+
+
+
+
+                <p>
+
+
+                    <strong>
+                        Amount:
+                    </strong>
+
+
+                    ₦{{ s.amount }}
+
+
+                </p>
+
+
+
+
+
+
+
+
+                <p>
+
+
+                    <strong>
+                        Plan:
+                    </strong>
+
+
+
+                    {% if s.plan_type %}
+
+
+                        {{ s.plan_type|title }}
+
+
+
+                    {% elif s.card %}
+
+
+                        {{ s.card.frequency|title }}
+
+
+
+                    {% else %}
+
+
+                        -
+
+
+
+                    {% endif %}
+
+
+
+                </p>
+
+
+
+
+
+
+
+
+
+                <p>
+
+
+                    <strong>
+                        Duration:
+                    </strong>
+
+
+                    {{ s.duration_display|default:"-" }}
+
+
+
+                </p>
+
+
+
+
+
+
+
+
+                <p>
+
+
+                    <strong>
+                        Date:
+                    </strong>
+
+
+                    {{ s.created_at|date:"M d, Y g:i A" }}
+
+
+
+                </p>
+
+
+
+
+
+
+
+
+
+                <p>
+
+
+                    <strong>
+                        Status:
+                    </strong>
+
+
+
+
+
+                    {% if s.status == "approved" %}
+
+
+
+                        <span class="badge bg-success">
+
+                            Approved
+
+                        </span>
+
+
+
+
+
+                    {% elif s.status == "rejected" %}
+
+
+
+
+                        <span class="badge bg-danger">
+
+                            Rejected
+
+                        </span>
+
+
+
+
+
+                    {% else %}
+
+
+
+
+                        <span class="badge bg-warning text-dark">
+
+                            Pending
+
+                        </span>
+
+
+
+
+
+                    {% endif %}
+
+
+
+
+                </p>
+
+
+
+
+
+
+
+
+
+                {% if s.screenshot %}
+
+
+
+                <p>
+
+
+                    <a
+                        href="{{ s.screenshot.url }}"
+                        target="_blank"
+                        class="btn blue">
+
+
+                        📄 View Receipt
+
+
+
+                    </a>
+
+
+
+                </p>
+
+
+
+                {% endif %}
+
+
+
+
+
+
+
+
+
+                <div class="actions">
+
+
+
+
+
+
+                    <a
+                        href="{% url 'approve_saving' s.id %}"
+                        class="btn green">
+
+
+                        Approve
+
+
+
+                    </a>
+
+
+
+
+
+
+
+                    <a
+                        href="{% url 'reject_saving' s.id %}"
+                        class="btn red">
+
+
+                        Reject
+
+
+
+                    </a>
+
+
+
+
+
+
+
+                    <a
+                        href="{% url 'delete_saving' s.id %}"
+                        class="btn blue"
+                        onclick="return confirm('Delete this savings record?');">
+
+
+                        Delete
+
+
+
+                    </a>
+
+
+
+
+
+
+                </div>
+
+
+
+
+
+
+            </div>
+
+
+
+            {% endfor %}
+
+
+
+
+
+
+        {% else %}
+
+
+
+
+
+            <div class="empty-box">
+
+
+                No savings records available.
+
+
+
+            </div>
+
+
+
+
+
+        {% endif %}
+
+
+
+
+
+    </div>
+
+
+
+
+
+</div>
+
+
+    <!-- =====================================
+        WITHDRAWAL HISTORY CARD
+===================================== -->
+
+
+<div class="client-box">
+
+
+
+    <div class="client-box-header">
+
+
+        <h4>
+
+            💸 Withdrawal History
+
+
+            {% if user.withdraw_notification_count %}
+
+
+            <span class="badge bg-danger ms-2">
+
+
+                {{ user.withdraw_notification_count }}
+
+
+            </span>
+
+
+            {% endif %}
+
+
+
+        </h4>
+
+
+
+
+
+        <button
+            type="button"
+            class="toggle-btn"
+            onclick="toggleTransaction(
+            'withdraw{{ user.id }}',
+            this
+            )">
+
+
+            Open
+
+
+        </button>
+
+
+
+    </div>
+
+
+
+
+
+
+
+
+    <!-- UNIQUE WITHDRAWAL AREA -->
+
+
+    <div
+        class="transaction-body"
+        id="withdraw{{ user.id }}">
+
+
+
+
+
+
+
+        {% if user.withdrawals %}
+
+
+
+
+
+            {% for w in user.withdrawals %}
+
+
+
+
+
+            <div class="record-item">
+
+
+
+
+
+
+
+                {% if w.is_today %}
+
+
+
+
+                <div class="alert alert-warning">
+
+
+                    🔔
+
+                    <strong>
+                        Today's Withdrawal Activity
+                    </strong>
+
+
+                    <br>
+
+
+                    Client requested withdrawal at
+
+
+                    {{ w.created_at|date:"g:i A" }}
+
+
+
+                </div>
+
+
+
+
+                {% endif %}
+
+
+
+
+
+
+
+
+
+                <p>
+
+
+                    <strong>
+                        Amount:
+                    </strong>
+
+
+                    ₦{{ w.amount }}
+
+
+
+                </p>
+
+
+
+
+
+
+
+
+
+                <p>
+
+
+                    <strong>
+                        Phone:
+                    </strong>
+
+
+
+
+                    {% if w.phone_number %}
+
+
+                        {{ w.phone_number }}
+
+
+
+                    {% else %}
+
+
+                        {{ w.user.phone_number|default:"-" }}
+
+
+
+                    {% endif %}
+
+
+
+                </p>
+
+
+
+
+
+
+
+
+
+                <p>
+
+
+                    <strong>
+                        Bank:
+                    </strong>
+
+
+                    {{ w.bank_name|default:"-" }}
+
+
+
+                </p>
+
+
+
+
+
+
+
+
+
+                <p>
+
+
+                    <strong>
+                        Account Number:
+                    </strong>
+
+
+                    {{ w.account_number|default:"-" }}
+
+
+
+                </p>
+
+
+
+
+
+
+
+
+
+                <p>
+
+
+                    <strong>
+                        Date:
+                    </strong>
+
+
+                    {{ w.created_at|date:"M d, Y g:i A" }}
+
+
+
+                </p>
+
+
+
+
+
+
+
+
+
+                <p>
+
+
+                    <strong>
+                        Status:
+                    </strong>
+
+
+
+
+
+
+
+                    {% if w.status == "paid" %}
+
+
+
+
+                        <span class="badge bg-primary">
+
+
+                            Paid
+
+
+                        </span>
+
+
+
+
+
+
+                    {% elif w.status == "approved" %}
+
+
+
+
+
+                        <span class="badge bg-success">
+
+
+                            Approved
+
+
+                        </span>
+
+
+
+
+
+
+
+                    {% elif w.status == "rejected" %}
+
+
+
+
+
+                        <span class="badge bg-danger">
+
+
+                            Rejected
+
+
+                        </span>
+
+
+
+
+
+
+
+                    {% else %}
+
+
+
+
+
+                        <span class="badge bg-warning text-dark">
+
+
+                            Pending
+
+
+                        </span>
+
+
+
+
+
+                    {% endif %}
+
+
+
+                </p>
+
+
+
+
+
+
+
+
+
+                <div class="actions">
+
+
+
+
+
+
+
+                    {% if w.status == "pending" %}
+
+
+
+
+
+
+
+                        <a
+                            href="{% url 'withdraw_approve' w.id %}"
+                            class="btn green">
+
+
+                            Approve
+
+
+                        </a>
+
+
+
+
+
+
+
+                        <a
+                            href="{% url 'withdraw_reject' w.id %}"
+                            class="btn red">
+
+
+                            Reject
+
+
+                        </a>
+
+
+
+
+
+
+
+                    {% elif w.status == "approved" %}
+
+
+
+
+
+
+
+                        <a
+                            href="{% url 'withdraw_mark_paid' w.id %}"
+                            class="btn blue">
+
+
+                            Mark Paid
+
+
+                        </a>
+
+
+
+
+
+
+
+                        <a
+                            href="{% url 'withdraw_reject' w.id %}"
+                            class="btn red">
+
+
+                            Reject
+
+
+                        </a>
+
+
+
+
+
+
+
+                    {% endif %}
+
+
+
+
+
+                </div>
+
+
+
+
+
+
+            </div>
+
+
+
+
+
+
+            {% endfor %}
+
+
+
+
+
+
+
+
+        {% else %}
+
+
+
+
+
+            <div class="empty-box">
+
+
+                No withdrawal records available.
+
+
+
+            </div>
+
+
+
+
+
+        {% endif %}
+
+
+
+
+
+
+
+    </div>
+
+
+
+
+
+
+</div>
+
+<!-- =====================================
+        LOAN HISTORY CARD
+===================================== -->
+
+
+<div class="client-box">
+
+
+
+    <div class="client-box-header">
+
+
+        <h4>
+
+            🏦 Loan History
+
+
+
+            {% if user.loan_notification_count %}
+
+
+
+            <span class="badge bg-danger ms-2">
+
+
+                {{ user.loan_notification_count }}
+
+
+            </span>
+
+
+
+            {% endif %}
+
+
+
+        </h4>
+
+
+
+
+
+
+
+        <button
+            type="button"
+            class="toggle-btn"
+            onclick="toggleTransaction(
+            'loan{{ user.id }}',
+            this
+            )">
+
+
+            Open
+
+
+        </button>
+
+
+
+
+
+    </div>
+
+
+
+
+
+
+
+
+
+    <!-- UNIQUE LOAN AREA -->
+
+
+    <div
+        class="transaction-body"
+        id="loan{{ user.id }}">
+
+
+
+
+
+
+
+        {% if user.loans %}
+
+
+
+
+
+            {% for loan in user.loans %}
+
+
+
+
+
+
+
+            <div class="record-item">
+
+
+
+
+
+
+
+                {% if loan.is_today %}
+
+
+
+
+                <div class="alert alert-info">
+
+
+                    🔔
+
+                    <strong>
+                        Today's Loan Activity
+                    </strong>
+
+
+                    <br>
+
+
+                    Client requested loan at
+
+
+                    {{ loan.created_at|date:"g:i A" }}
+
+
+
+                </div>
+
+
+
+
+                {% endif %}
+
+
+
+
+
+
+
+
+
+                <p>
+
+
+                    <strong>
+                        Amount:
+                    </strong>
+
+
+                    ₦{{ loan.amount }}
+
+
+
+                </p>
+
+
+
+
+
+
+
+
+
+                <p>
+
+
+                    <strong>
+                        Reason:
+                    </strong>
+
+
+                    {{ loan.reason|default:"-" }}
+
+
+
+                </p>
+
+
+
+
+
+
+
+
+
+                <p>
+
+
+                    <strong>
+                        Duration:
+                    </strong>
+
+
+                    {{ loan.duration|default:"-" }} Days
+
+
+
+                </p>
+
+
+
+
+
+
+
+
+
+                <p>
+
+
+                    <strong>
+                        Date:
+                    </strong>
+
+
+                    {{ loan.created_at|date:"M d, Y g:i A" }}
+
+
+
+                </p>
+
+
+
+
+
+
+
+
+
+                <p>
+
+
+                    <strong>
+                        Status:
+                    </strong>
+
+
+
+
+
+
+
+                    {% if loan.status == "approved" %}
+
+
+
+
+                        <span class="badge bg-success">
+
+
+                            Approved
+
+
+                        </span>
+
+
+
+
+
+
+                    {% elif loan.status == "rejected" %}
+
+
+
+
+
+                        <span class="badge bg-danger">
+
+
+                            Rejected
+
+
+                        </span>
+
+
+
+
+
+
+
+                    {% else %}
+
+
+
+
+
+                        <span class="badge bg-warning text-dark">
+
+
+                            Pending
+
+
+                        </span>
+
+
+
+
+
+                    {% endif %}
+
+
+
+
+
+                </p>
+
+
+
+
+
+
+
+
+
+                <div class="actions">
+
+
+
+
+
+
+
+                    {% if loan.status == "pending" %}
+
+
+
+
+
+
+
+                    <a
+                        href="{% url 'approve_loan' loan.id %}"
+                        class="btn green">
+
+
+                        Approve
+
+
+                    </a>
+
+
+
+
+
+
+
+
+                    <a
+                        href="{% url 'reject_loan' loan.id %}"
+                        class="btn red">
+
+
+                        Reject
+
+
+                    </a>
+
+
+
+
+
+
+
+
+
+                    {% elif loan.status == "approved" %}
+
+
+
+
+
+
+                    <a
+                        href="{% url 'disburse_loan' loan.id %}"
+                        class="btn blue">
+
+
+                        Disburse
+
+
+                    </a>
+
+
+
+
+
+
+
+
+                    <a
+                        href="{% url 'reject_loan' loan.id %}"
+                        class="btn red">
+
+
+                        Reject
+
+
+                    </a>
+
+
+
+
+
+
+
+                    {% endif %}
+
+
+
+
+
+
+
+                </div>
+
+
+
+
+
+
+
+            </div>
+
+
+
+
+
+
+            {% endfor %}
+
+
+
+
+
+
+
+        {% else %}
+
+
+
+
+
+            <div class="empty-box">
+
+
+                No loan records available.
+
+
+
+            </div>
+
+
+
+
+
+        {% endif %}
+
+
+
+
+
+
+
+    </div>
+
+
+
+
+
+
+</div>
         
         
 <!-- ==================================
@@ -2114,44 +3107,75 @@ Send Notification
 
 <script>
 
+
 let currentClient = null;
 
 
 /* ==========================================
-   CLIENT TRANSACTIONS
+   OPEN / CLOSE CLIENT TRANSACTIONS
 ========================================== */
+
 
 function toggleClientTransactions(id, btn){
 
+
     const panel = document.getElementById(id);
 
+
     if(!panel){
+
         return;
+
     }
 
-    /* Close previously opened client */
+
+
+
+    /* Close another client first */
+
 
     if(currentClient && currentClient !== panel){
 
+
         currentClient.style.display = "none";
 
-        const oldBtn = document.querySelector(
-            '[onclick*="' + currentClient.id + '"]'
+
+        const buttons = document.querySelectorAll(
+            ".admin-actions button"
         );
 
-        if(oldBtn){
 
-            oldBtn.innerHTML = "📂 Transactions";
+        buttons.forEach(function(button){
 
-        }
+
+            if(button.dataset.target === currentClient.id){
+
+
+                button.innerHTML = "📂 Transactions";
+
+
+            }
+
+
+        });
+
 
     }
 
+
+
+
+
+
     if(panel.style.display === "block"){
+
 
         panel.style.display = "none";
 
+
         currentClient = null;
+
+
 
         if(btn){
 
@@ -2159,11 +3183,17 @@ function toggleClientTransactions(id, btn){
 
         }
 
+
+
     }else{
+
 
         panel.style.display = "block";
 
+
         currentClient = panel;
+
+
 
         if(btn){
 
@@ -2171,26 +3201,50 @@ function toggleClientTransactions(id, btn){
 
         }
 
+
+
     }
+
 
 }
 
 
+
+
+
+
+
+
 /* ==========================================
-   SAVINGS / WITHDRAWALS / LOANS
+   SAVINGS / WITHDRAWAL / LOAN TOGGLE
 ========================================== */
+
 
 function toggleTransaction(id, btn){
 
-    const section = document.getElementById(id);
 
-    if(!section){
+    const box = document.getElementById(id);
+
+
+
+    if(!box){
+
         return;
+
     }
 
-    if(section.style.display === "block"){
 
-        section.style.display = "none";
+
+
+
+
+    if(box.style.display === "block"){
+
+
+
+        box.style.display = "none";
+
+
 
         if(btn){
 
@@ -2198,9 +3252,16 @@ function toggleTransaction(id, btn){
 
         }
 
+
+
+
     }else{
 
-        section.style.display = "block";
+
+
+        box.style.display = "block";
+
+
 
         if(btn){
 
@@ -2208,26 +3269,52 @@ function toggleTransaction(id, btn){
 
         }
 
+
+
     }
+
 
 }
 
 
+
+
+
+
+
+
+
 /* ==========================================
-   GENERAL TOGGLE
+   GENERAL PAGE TOGGLE
 ========================================== */
+
 
 function toggleSection(id, btn){
 
+
+
     const section = document.getElementById(id);
 
+
+
     if(!section){
+
         return;
+
     }
+
+
+
+
+
 
     if(section.style.display === "block"){
 
+
+
         section.style.display = "none";
+
+
 
         if(btn){
 
@@ -2235,9 +3322,15 @@ function toggleSection(id, btn){
 
         }
 
+
+
     }else{
 
+
+
         section.style.display = "block";
+
+
 
         if(btn){
 
@@ -2245,62 +3338,152 @@ function toggleSection(id, btn){
 
         }
 
+
+
     }
+
 
 }
 
 
+
+
+
+
+
+
+
 /* ==========================================
-   PAGE LOAD
+   PAGE READY
 ========================================== */
 
-document.addEventListener("DOMContentLoaded", function(){
 
-    /* Hide all client transaction panels */
+document.addEventListener(
+"DOMContentLoaded",
+function(){
 
-    document.querySelectorAll(".client-records").forEach(function(panel){
+
+
+    /*
+        Hide all client transactions
+    */
+
+
+    document
+    .querySelectorAll(".client-records")
+    .forEach(function(panel){
+
 
         panel.style.display = "none";
+
 
     });
 
 
-    /* Hide Savings, Withdrawals & Loans */
 
-    document.querySelectorAll(".transaction-body").forEach(function(panel){
 
-        panel.style.display = "none";
+
+
+
+    /*
+        Hide savings withdrawal loan
+    */
+
+
+    document
+    .querySelectorAll(".transaction-body")
+    .forEach(function(box){
+
+
+        box.style.display = "none";
+
 
     });
 
 
-    /* Client Search */
 
-    const search = document.getElementById("clientSearch");
+
+
+
+
+    /*
+        Client search
+    */
+
+
+    const search = document.getElementById(
+        "clientSearch"
+    );
+
+
 
     if(search){
 
-        search.addEventListener("keyup", function(){
 
-            const keyword = this.value.toLowerCase();
 
-            document.querySelectorAll(".client-card").forEach(function(card){
+        search.addEventListener(
+        "keyup",
+        function(){
 
-                const text = card.innerText.toLowerCase();
 
-                card.style.display = text.includes(keyword) ? "" : "none";
+
+            const keyword =
+            this.value.toLowerCase();
+
+
+
+
+            document
+            .querySelectorAll(".client-card")
+            .forEach(function(card){
+
+
+
+                const text =
+                card.innerText.toLowerCase();
+
+
+
+
+                if(text.includes(keyword)){
+
+
+
+                    card.style.display = "";
+
+
+
+                }else{
+
+
+
+                    card.style.display = "none";
+
+
+
+                }
+
+
 
             });
 
+
+
         });
+
+
 
     }
 
+
+
+
+
 });
 
+
+
 </script>
-
-
     
 </body>
 
