@@ -560,7 +560,7 @@ Logout
 
 </div>
 <!-- ===========================================
-            MONTHLY REPORT
+            FINANCIAL REPORTS
 ============================================ -->
 
 <div class="report-card">
@@ -571,35 +571,64 @@ Logout
 
 <h3 class="fw-bold">
 
-📄 Monthly Financial Report
+📄 Financial Reports
 
 </h3>
 
+
 <p class="mb-0">
 
-Generate end-of-month reports including savings,
-withdrawals, loans, commissions and member activities.
+Generate daily, monthly and yearly financial reports
+including savings, withdrawals, loans, commissions
+and member activities.
 
 </p>
 
+
 </div>
+
+
 
 <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
 
-<a href="{% url 'generate_monthly_report' %}"
 
-class="report-btn">
+<a href="{% url 'generate_monthly_report' %}?type=daily"
 
-Generate Report
+class="report-btn mb-2">
+
+📅 Daily Report
 
 </a>
 
-</div>
+
+
+<a href="{% url 'generate_monthly_report' %}?type=monthly"
+
+class="report-btn mb-2">
+
+📄 Monthly Report
+
+</a>
+
+
+
+<a href="{% url 'generate_monthly_report' %}?type=yearly"
+
+class="report-btn">
+
+📊 Yearly Report
+
+</a>
+
+
 
 </div>
 
+
 </div>
 
+
+</div>
 <!-- ===========================================
                 CLIENT RECORDS
 ============================================ -->
