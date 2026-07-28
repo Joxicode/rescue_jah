@@ -658,18 +658,11 @@ def dashboard(request):
 
 
 
-        # ==========================
+       # ==========================
     # DURATION DISPLAY
     # ==========================
 
-    today = timezone.now().date()
-
     for tx in savings_transactions:
-
-        elapsed_days = (
-            today -
-            tx.created_at.date()
-        ).days + 1
 
         plan = (
             tx.plan_type or ""
@@ -677,46 +670,36 @@ def dashboard(request):
 
         if plan == "daily":
 
-            total = tx.days or 1
-
-            current = min(
-                elapsed_days,
-                total
-            )
+            duration = tx.days or 1
 
             tx.duration_display = (
-                f"{current} / {total} Days"
+                f"{duration} Day"
+                f"{'s' if duration != 1 else ''}"
             )
 
         elif plan == "weekly":
 
-            total = tx.weeks or 1
-
-            current = min(
-                (elapsed_days // 7) + 1,
-                total
-            )
+            duration = tx.weeks or 1
 
             tx.duration_display = (
-                f"{current} / {total} Weeks"
+                f"{duration} Week"
+                f"{'s' if duration != 1 else ''}"
             )
 
         elif plan == "monthly":
 
-            total = tx.months or 1
-
-            current = min(
-                (elapsed_days // 30) + 1,
-                total
-            )
+            duration = tx.months or 1
 
             tx.duration_display = (
-                f"{current} / {total} Months"
+                f"{duration} Month"
+                f"{'s' if duration != 1 else ''}"
             )
 
         else:
 
             tx.duration_display = "-"
+
+
 
     # ==========================
     # MONTHLY PROGRESS
@@ -724,13 +707,10 @@ def dashboard(request):
 
     today = timezone.now().date()
 
-
     days_in_month = monthrange(
         today.year,
         today.month
     )[1]
-
-
 
     daily_verified = approved_savings.filter(
 
@@ -742,20 +722,15 @@ def dashboard(request):
 
     )
 
-
     saved_days = daily_verified.count()
 
-
     progress = 0
-
 
     if days_in_month:
 
         progress = int(
             (saved_days / days_in_month) * 100
         )
-
-
 
     if progress >= 100:
 
@@ -769,9 +744,6 @@ def dashboard(request):
 
         monthly_status = "Behind"
 
-
-
-
     weekly_total = approved_savings.filter(
 
         plan_type="weekly",
@@ -782,14 +754,10 @@ def dashboard(request):
 
     ).count()
 
-
-
     weekly_progress = min(
         int((weekly_total / 5) * 100),
         100
     )
-
-
 
     monthly_total = approved_savings.filter(
 
@@ -801,13 +769,10 @@ def dashboard(request):
 
     ).count()
 
-
-
     monthly_plan_progress = min(
         monthly_total * 100,
         100
     )
-
 
 
 
@@ -1511,8 +1476,7 @@ def admin_dashboard(request):
 
 
 
-
-        # ==================================================
+    # ==================================================
     # BUILD USER RECORDS
     # ==================================================
 
@@ -1543,49 +1507,31 @@ def admin_dashboard(request):
                     or ""
                 ).lower()
 
-            elapsed_days = (
-                timezone.now().date()
-                -
-                s.created_at.date()
-            ).days + 1
-
             if plan == "daily":
 
-                total = s.days or 1
-
-                current = min(
-                    elapsed_days,
-                    total
-                )
+                duration = s.days or 1
 
                 s.duration_display = (
-                    f"{current} / {total} Days"
+                    f"{duration} Day"
+                    f"{'s' if duration != 1 else ''}"
                 )
 
             elif plan == "weekly":
 
-                total = s.weeks or 1
-
-                current = min(
-                    ((elapsed_days - 1) // 7) + 1,
-                    total
-                )
+                duration = s.weeks or 1
 
                 s.duration_display = (
-                    f"{current} / {total} Weeks"
+                    f"{duration} Week"
+                    f"{'s' if duration != 1 else ''}"
                 )
 
             elif plan == "monthly":
 
-                total = s.months or 1
-
-                current = min(
-                    ((elapsed_days - 1) // 30) + 1,
-                    total
-                )
+                duration = s.months or 1
 
                 s.duration_display = (
-                    f"{current} / {total} Months"
+                    f"{duration} Month"
+                    f"{'s' if duration != 1 else ''}"
                 )
 
             else:
@@ -1599,7 +1545,6 @@ def admin_dashboard(request):
         # WITHDRAWALS
         # -----------------------------
 
-
         user.withdrawal_records = list(
             withdrawals.filter(
                 user=user
@@ -1607,23 +1552,15 @@ def admin_dashboard(request):
         )
 
 
-
-
-
         # -----------------------------
         # LOANS
         # -----------------------------
-
 
         user.loan_records = list(
             loans.filter(
                 user=user
             )
         )
-
-
-
-
 
 
         # ==================================================
@@ -1641,13 +1578,9 @@ def admin_dashboard(request):
         activity_notifications = []
 
 
-
-
-
         # -----------------------------
         # Latest Savings
         # -----------------------------
-
 
         latest_saving = max(
             user.savings_records,
@@ -1655,43 +1588,30 @@ def admin_dashboard(request):
             default=None
         )
 
-
-
         if latest_saving:
-
 
             latest_activity = (
                 latest_saving.created_at
             )
 
-
             latest_type = "Savings"
-
 
             latest_status = (
                 latest_saving.status
             )
 
-
-
             if latest_saving.status.lower() == "pending":
 
-
                 pending_actions += 1
-
 
                 activity_notifications.append(
                     "💰 Savings awaiting approval"
                 )
 
 
-
-
-
         # -----------------------------
         # Latest Withdrawal
         # -----------------------------
-
 
         latest_withdrawal = max(
             user.withdrawal_records,
@@ -1699,53 +1619,35 @@ def admin_dashboard(request):
             default=None
         )
 
-
-
         if latest_withdrawal:
-
-
 
             if (
                 latest_activity is None
-                or
-                latest_withdrawal.created_at
-                >
-                latest_activity
+                or latest_withdrawal.created_at > latest_activity
             ):
-
 
                 latest_activity = (
                     latest_withdrawal.created_at
                 )
 
-
                 latest_type = "Withdrawal"
-
 
                 latest_status = (
                     latest_withdrawal.status
                 )
 
-
-
-
             if latest_withdrawal.status.lower() == "pending":
 
-
                 pending_actions += 1
-
 
                 activity_notifications.append(
                     "💸 Withdrawal awaiting approval"
                 )
 
 
-
-
         # -----------------------------
         # Latest Loan
         # -----------------------------
-
 
         latest_loan = max(
             user.loan_records,
@@ -1753,48 +1655,30 @@ def admin_dashboard(request):
             default=None
         )
 
-
-
         if latest_loan:
-
-
 
             if (
                 latest_activity is None
-                or
-                latest_loan.created_at
-                >
-                latest_activity
+                or latest_loan.created_at > latest_activity
             ):
-
 
                 latest_activity = (
                     latest_loan.created_at
                 )
 
-
                 latest_type = "Loan"
-
 
                 latest_status = (
                     latest_loan.status
                 )
 
-
-
-
             if latest_loan.status.lower() == "pending":
 
-
                 pending_actions += 1
-
 
                 activity_notifications.append(
                     "🏦 Loan awaiting approval"
                 )
-
-
-
 
 
         user.latest_activity = latest_type
@@ -1807,17 +1691,10 @@ def admin_dashboard(request):
 
         user.activity_notifications = activity_notifications
 
-
-
-
-
         user.active_today = (
             latest_activity is not None
-            and
-            latest_activity.date() == today
+            and latest_activity.date() == today
         )
-
-
 
         if user.active_today:
 
@@ -2537,7 +2414,7 @@ def owner_dashboard(request):
         )
 
 
-               # ==================================================
+                # ==================================================
         # SAVINGS DURATION DISPLAY
         # ==================================================
 
@@ -2553,48 +2430,31 @@ def owner_dashboard(request):
 
                 plan = saving.card.frequency.lower()
 
-            elapsed_days = (
-                today -
-                saving.created_at.date()
-            ).days + 1
-
             if plan == "daily":
 
-                total = saving.days or 1
-
-                current = min(
-                    elapsed_days,
-                    total
-                )
+                duration = saving.days or 1
 
                 saving.duration_display = (
-                    f"{current} / {total} Days"
+                    f"{duration} Day"
+                    f"{'s' if duration != 1 else ''}"
                 )
 
             elif plan == "weekly":
 
-                total = saving.weeks or 1
-
-                current = min(
-                    ((elapsed_days - 1) // 7) + 1,
-                    total
-                )
+                duration = saving.weeks or 1
 
                 saving.duration_display = (
-                    f"{current} / {total} Weeks"
+                    f"{duration} Week"
+                    f"{'s' if duration != 1 else ''}"
                 )
 
             elif plan == "monthly":
 
-                total = saving.months or 1
-
-                current = min(
-                    ((elapsed_days - 1) // 30) + 1,
-                    total
-                )
+                duration = saving.months or 1
 
                 saving.duration_display = (
-                    f"{current} / {total} Months"
+                    f"{duration} Month"
+                    f"{'s' if duration != 1 else ''}"
                 )
 
             else:
