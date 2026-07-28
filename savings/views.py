@@ -4211,12 +4211,197 @@ def admin_delete_user(request, user_id):
 @staff_member_required
 def generate_monthly_report(request):
 
-    messages.success(
-        request,
-        "Monthly report generated successfully."
+    report_type = request.GET.get(
+        "type",
+        "monthly"
     )
 
-    return redirect("admin_dashboard")
+    today = timezone.now().date()
+
+    # ==========================================
+    # REPORT FILTER
+    # ==========================================
+
+    if report_type == "daily":
+
+        tx_filter = {
+            "created_at__date": today
+        }
+
+        wd_filter = {
+            "created_at__date": today
+        }
+
+        loan_filter = {
+            "created_at__date": today
+        }
+
+        report_title = "Daily Report"
+
+    elif report_type == "yearly":
+
+        tx_filter = {
+            "created_at__year": today.year
+        }
+
+        wd_filter = {
+            "created_at__year": today.year
+        }
+
+        loan_filter = {
+            "created_at__year": today.year
+        }
+
+        report_title = "Yearly Report"
+
+    else:
+
+        tx_filter = {
+            "created_at__year": today.year,
+            "created_at__month": today.month,
+        }
+
+        wd_filter = {
+            "created_at__year": today.year,
+            "created_at__month": today.month,
+        }
+
+        loan_filter = {
+            "created_at__year": today.year,
+            "created_at__month": today.month,
+        }
+
+        report_title = "Monthly Report"
+
+    # ==========================================
+    # TRANSACTIONS
+    # ==========================================
+
+    transactions = Transaction.objects.filter(
+        **tx_filter
+    ).select_related(
+        "user",
+        "card"
+    )
+
+    savings = transactions.filter(
+        txn_type="saving",
+        status="approved"
+    )
+
+    withdrawals = WithdrawalRequest.objects.filter(
+        **wd_filter,
+        status__in=[
+            "approved",
+            "paid",
+        ]
+    )
+
+    loans = LoanRequest.objects.filter(
+        **loan_filter,
+        status="approved"
+    )
+
+    # ==========================================
+    # TOTALS
+    # ==========================================
+
+    total_savings = (
+        savings.aggregate(
+            total=Sum("amount")
+        )["total"]
+        or Decimal("0.00")
+    )
+
+    total_commission = (
+        savings.aggregate(
+            total=Sum("commission")
+        )["total"]
+        or Decimal("0.00")
+    )
+
+    total_withdrawals = (
+        withdrawals.aggregate(
+            total=Sum("amount")
+        )["total"]
+        or Decimal("0.00")
+    )
+
+    total_loans = (
+        loans.aggregate(
+            total=Sum("amount")
+        )["total"]
+        or Decimal("0.00")
+    )
+
+    total_balance = (
+        total_savings
+        + total_loans
+        - total_withdrawals
+        - total_commission
+    )
+
+    daily_savings = (
+        savings.filter(
+            plan_type="daily"
+        ).aggregate(
+            total=Sum("amount")
+        )["total"]
+        or Decimal("0.00")
+    )
+
+    weekly_savings = (
+        savings.filter(
+            plan_type="weekly"
+        ).aggregate(
+            total=Sum("amount")
+        )["total"]
+        or Decimal("0.00")
+    )
+
+    monthly_savings = (
+        savings.filter(
+            plan_type="monthly"
+        ).aggregate(
+            total=Sum("amount")
+        )["total"]
+        or Decimal("0.00")
+    )
+
+    # ==========================================
+    # SAVE REPORT DATA
+    # ==========================================
+
+    request.session["report_title"] = report_title
+    request.session["report_type"] = report_type
+    request.session["report_date"] = str(today)
+
+    request.session["report_total_savings"] = float(total_savings)
+    request.session["report_daily_savings"] = float(daily_savings)
+    request.session["report_weekly_savings"] = float(weekly_savings)
+    request.session["report_monthly_savings"] = float(monthly_savings)
+    request.session["report_total_withdrawals"] = float(total_withdrawals)
+    request.session["report_total_loans"] = float(total_loans)
+    request.session["report_total_commission"] = float(total_commission)
+    request.session["report_total_balance"] = float(total_balance)
+
+    request.session["report_total_transactions"] = transactions.count()
+    request.session["report_total_clients"] = User.objects.filter(
+        role="client"
+    ).count()
+
+    request.session["report_total_admins"] = User.objects.filter(
+        role="admin"
+    ).count()
+
+    messages.success(
+        request,
+        f"{report_title} generated successfully."
+    )
+
+    return redirect(
+        "admin_dashboard"
+    )
 
 # =====================================================
 # 🔎 SEARCH ADMIN / AGENT SUPPORT
