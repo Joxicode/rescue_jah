@@ -2570,15 +2570,21 @@ Amount (Minimum ₦500)
 
 
 
-<div class="alert alert-success">
+<div class="alert alert-success py-2">
 
-    Daily Commission (3.22%)
 
-    <strong>
-        ₦<span id="dailyCommission">
-            {{ daily_commission|floatformat:2 }}
-        </span>
-    </strong>
+3.22% Commission:
+
+
+<strong>
+
+₦<span id="dailyCommission">
+0.00
+</span>
+
+
+</strong>
+
 
 </div>
 
@@ -4020,13 +4026,16 @@ function openSelectedPlan(){
 // DAILY PLAN
 function calculateDaily(){
 
-    const commission = 500;
+    let amount = parseFloat(
+        document.getElementById("dailyAmount").value
+    ) || 0;
+
+    let commission = amount * 0.0322; // 3.22%
 
     document.getElementById("dailyCommission").innerHTML =
         commission.toFixed(2);
 
 }
-
 
 // WEEKLY PLAN
 function calculateWeekly(){
