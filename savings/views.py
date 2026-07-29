@@ -4636,23 +4636,26 @@ def search_support(request):
 
     results = []
 
-    if query:
+    admins = User.objects.filter(
+        is_staff=True,
+        is_superuser=False
+    )
 
-        admins = User.objects.filter(
-            is_staff=True,
-            is_superuser=False
-        ).filter(
+    if query:
+        admins = admins.filter(
             Q(username__icontains=query) |
             Q(first_name__icontains=query) |
             Q(last_name__icontains=query) |
             Q(phone_number__icontains=query)
-        )[:10]
+        )
 
-        for admin in admins:
-            results.append({
-                "name": admin.get_full_name() or admin.username,
-                "phone": getattr(admin, "phone_number", "No phone added"),
-                "role": "Admin /Agent"
-            })
+    admins = admins[:10]
+
+    for admin in admins:
+        results.append({
+            "name": admin.get_full_name() or admin.username,
+            "phone": getattr(admin, "phone_number", "No phone added"),
+            "role": "Admin / Agent"
+        })
 
     return JsonResponse(results, safe=False)
