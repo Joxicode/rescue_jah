@@ -15,6 +15,12 @@ from django.shortcuts import (
 from io import BytesIO
 from reportlab.lib.pagesizes import A4
 from django.http import FileResponse
+from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth import get_user_model
+from django.contrib.auth.decorators import user_passes_test
+from django.db import transaction
+from django.shortcuts import render, redirect
 
 from reportlab.platypus import (
     SimpleDocTemplate,
@@ -76,7 +82,148 @@ from .models import (
 
 
 User = get_user_model()
+# =====================================================
+# 👑 ONE-TIME OWNER SETUP
+# =====================================================
 
+
+
+def owner_setup(request, setup_key):
+    """
+    One-time owner account creation.
+
+    The setup key comes from Render Environment Variables.
+    This page becomes unusable once a superuser exists.
+    """
+
+    
+
+    # -------------------------------------------------
+    # Check setup key
+    # -------------------------------------------------
+
+    configured_key = getattr(settings, "OWNER_SETUP_KEY", "")
+
+    if not configured_key or setup_key != configured_key:
+        return render(
+            request,
+            "savings/owner_setup_error.html",
+            {
+                "message": "Invalid or expired setup link."
+            },
+            status=403,
+        )
+
+    # -------------------------------------------------
+    # Prevent creating another owner
+    # -------------------------------------------------
+
+    if User.objects.filter(is_superuser=True).exists():
+        return render(
+            request,
+            "savings/owner_setup_error.html",
+            {
+                "message": "Owner account has already been created."
+            },
+            status=403,
+        )
+
+    # -------------------------------------------------
+    # Create owner
+    # -------------------------------------------------
+
+    if request.method == "POST":
+
+        username = request.POST.get("username", "").strip()
+        email = request.POST.get("email", "").strip()
+        phone_number = request.POST.get("phone_number", "").strip()
+        password = request.POST.get("password", "")
+        password_confirm = request.POST.get("password_confirm", "")
+
+        # Basic validation
+        if not username:
+            messages.error(request, "Username is required.")
+            return render(
+                request,
+                "savings/owner_setup.html"
+            )
+
+        if not password:
+            messages.error(request, "Password is required.")
+            return render(
+                request,
+                "savings/owner_setup.html"
+            )
+
+        if password != password_confirm:
+            messages.error(request, "Passwords do not match.")
+            return render(
+                request,
+                "savings/owner_setup.html"
+            )
+
+        if len(password) < 8:
+            messages.error(
+                request,
+                "Password must be at least 8 characters."
+            )
+            return render(
+                request,
+                "savings/owner_setup.html"
+            )
+
+        if User.objects.filter(username=username).exists():
+            messages.error(
+                request,
+                "That username already exists."
+            )
+            return render(
+                request,
+                "savings/owner_setup.html"
+            )
+
+        # -------------------------------------------------
+        # Create account safely
+        # -------------------------------------------------
+
+        try:
+            with transaction.atomic():
+
+                user = User.objects.create_user(
+                    username=username,
+                    email=email,
+                    password=password,
+                )
+
+                # Your owner system checks is_superuser.
+                user.is_superuser = True
+                user.is_staff = True
+                user.is_active = True
+
+                # Your custom User model uses phone_number.
+                if phone_number:
+                    user.phone_number = phone_number
+
+                user.save()
+
+            messages.success(
+                request,
+                "Owner account created successfully."
+            )
+
+            return redirect("owner_login")
+
+        except Exception as e:
+
+            messages.error(
+                request,
+                f"Could not create owner account: {e}"
+            )
+
+    return render(
+        request,
+        "savings/owner_setup.html"
+    )
 
 
 # =====================================================
