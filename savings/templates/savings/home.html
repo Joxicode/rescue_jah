@@ -24,10 +24,7 @@
     overflow: hidden;
 }
 
-/* =========================
-   HERO SECTION
-========================= */
-
+/* HERO */
 .hero-section {
     min-height: 100vh;
     position: relative;
@@ -52,17 +49,14 @@
         );
 }
 
-/* =========================
-   BACKGROUND LOGO
-========================= */
-
+/* BACKGROUND LOGO */
 .logo-bg {
     position: absolute;
     inset: 0;
 
     display: flex;
-    align-items: center;
     justify-content: center;
+    align-items: center;
 
     z-index: 1;
     pointer-events: none;
@@ -86,28 +80,14 @@
     }
 }
 
-/* =========================
-   CAROUSEL
-========================= */
-
-.hero-carousel {
-    position: relative;
-    z-index: 2;
-    min-height: 100vh;
-}
-
-.hero-carousel .carousel-inner {
-    min-height: 100vh;
-}
-
+/* CAROUSEL */
+.hero-carousel,
+.hero-carousel .carousel-inner,
 .hero-carousel .carousel-item {
     min-height: 100vh;
 }
 
-/* =========================
-   HERO WRAPPER
-========================= */
-
+/* SLIDE CONTENT */
 .hero-wrapper {
     min-height: 100vh;
 
@@ -116,7 +96,7 @@
     align-items: center;
     justify-content: center;
 
-    padding: 90px 8% 80px;
+    padding: 80px 6% 90px;
 
     position: relative;
     z-index: 5;
@@ -124,71 +104,33 @@
     text-align: center;
 }
 
-/* =========================
-   HEADER
-========================= */
-
-.cta-header {
-    width: 100%;
-    margin-bottom: 45px;
-}
-
-.cta-badge {
-    display: inline-block;
-
-    background: rgba(250, 204, 21, 0.15);
-    color: var(--gold);
-
-    padding: 8px 18px;
-    border-radius: 30px;
-
-    font-size: 13px;
-    font-weight: 700;
-
-    margin-bottom: 14px;
-}
-
+/* TITLE */
 .hero-title {
     color: white;
 
-    font-size: clamp(2.5rem, 5vw, 5.8rem);
+    font-size: clamp(2.5rem, 5vw, 5rem);
+
     font-weight: 900;
 
     line-height: 1.05;
+
+    margin-bottom: 40px;
 }
 
-/* =========================
-   IMAGE + TEXT AREA
-========================= */
-
-.hero-middle {
-    width: 100%;
-    max-width: 1200px;
-
-    display: flex;
-    align-items: stretch;
-    justify-content: center;
-
-    gap: 60px;
-}
-
-/* =========================
-   IMAGE
-========================= */
-
+/* IMAGE */
 .hero-image {
-    flex: 1;
-    min-height: 560px;
+    width: 100%;
+    max-width: 1000px;
 
     display: flex;
-    align-items: stretch;
+    justify-content: center;
 }
 
 .hero-image img {
     display: block;
 
     width: 100%;
-    height: 560px;
+    height: 520px;
 
     object-fit: cover;
 
@@ -202,84 +144,7 @@
     animation: floatImg 6s ease-in-out infinite;
 }
 
-/* =========================
-   TEXT AREA
-========================= */
-
-.hero-text {
-    flex: 1;
-    min-height: 560px;
-
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-
-    color: white;
-
-    text-align: center;
-}
-
-.hero-text h3 {
-    font-size: 2.5rem;
-    font-weight: 900;
-    line-height: 1.15;
-
-    margin-bottom: 20px;
-}
-
-.hero-text p {
-    font-size: 1.2rem;
-    line-height: 1.8;
-
-    opacity: 0.95;
-
-    margin-bottom: 20px;
-}
-
-/* =========================
-   INFO GRID
-========================= */
-
-.hero-matrix {
-    width: 100%;
-
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-
-    gap: 10px;
-
-    margin-top: 15px;
-}
-
-.hero-matrix div {
-    background: rgba(255, 255, 255, 0.08);
-
-    padding: 12px;
-
-    border-radius: 12px;
-
-    font-size: 0.95rem;
-    line-height: 1.4;
-}
-
-/* =========================
-   EXTRA TEXT
-========================= */
-
-.hero-extra {
-    margin-top: 15px;
-
-    font-size: 1rem;
-    line-height: 1.8;
-
-    opacity: 0.9;
-}
-
-/* =========================
-   BUTTONS
-========================= */
-
+/* BUTTONS */
 .hero-buttons {
     display: flex;
 
@@ -340,10 +205,7 @@
     transform: translateY(-3px);
 }
 
-/* =========================
-   CAROUSEL INDICATORS
-========================= */
-
+/* INDICATORS */
 .carousel-indicators {
     position: absolute;
 
@@ -385,10 +247,7 @@
     transform: scale(1.4);
 }
 
-/* =========================
-   IMAGE ANIMATION
-========================= */
-
+/* IMAGE ANIMATION */
 @keyframes floatImg {
     0%,
     100% {
@@ -400,58 +259,25 @@
     }
 }
 
-/* =========================
-   MOBILE
-========================= */
-
-@media (max-width: 900px) {
+/* MOBILE */
+@media (max-width: 768px) {
 
     .hero-wrapper {
-        padding: 80px 6% 70px;
+        padding: 70px 5% 80px;
     }
 
     .hero-title {
-        font-size: clamp(2.2rem, 8vw, 4rem);
-    }
-
-    .hero-middle {
-        flex-direction: column;
-
-        gap: 30px;
-    }
-
-    .hero-image {
-        min-height: auto;
-        width: 100%;
+        font-size: 2.3rem;
+        margin-bottom: 25px;
     }
 
     .hero-image img {
-        width: 100%;
-        height: 360px;
-    }
-
-    .hero-text {
-        min-height: auto;
-
-        width: 100%;
-
-        text-align: center;
-    }
-
-    .hero-text h3 {
-        font-size: 1.8rem;
-    }
-
-    .hero-text p {
-        font-size: 1.05rem;
-    }
-
-    .hero-matrix {
-        grid-template-columns: 1fr;
+        height: 350px;
+        border-radius: 18px;
     }
 
     .hero-buttons {
-        margin-top: 20px;
+        margin-top: 25px;
     }
 
     .btn-register,
@@ -460,41 +286,19 @@
     }
 }
 
-/* =========================
-   SMALL MOBILE
-========================= */
-
-@media (max-width: 576px) {
-
-    .hero-wrapper {
-        padding: 70px 5% 65px;
-    }
-
-    .cta-header {
-        margin-bottom: 25px;
-    }
+/* SMALL MOBILE */
+@media (max-width: 480px) {
 
     .hero-title {
-        font-size: 2.2rem;
+        font-size: 2rem;
     }
 
     .hero-image img {
         height: 280px;
-
-        border-radius: 18px;
-    }
-
-    .hero-text h3 {
-        font-size: 1.6rem;
-    }
-
-    .hero-text p {
-        font-size: 0.95rem;
     }
 
     .hero-buttons {
         flex-direction: column;
-
         width: 100%;
     }
 
@@ -502,10 +306,6 @@
     .btn-login {
         width: 100%;
         max-width: 280px;
-    }
-
-    .carousel-indicators {
-        bottom: 15px;
     }
 }
 </style><div class="home-page"><section class="hero-section">
@@ -519,13 +319,12 @@
     </div>
 
 
-    <!-- HERO CAROUSEL -->
+    <!-- CAROUSEL -->
     <div
         id="heroCarousel"
         class="carousel slide hero-carousel"
         data-bs-ride="carousel"
         data-bs-interval="5000"
-        data-bs-touch="true"
     >
 
         <div class="carousel-inner">
@@ -539,64 +338,192 @@
 
                 <div class="hero-wrapper">
 
-                    <div class="cta-header">
+                    <div class="hero-title">
+                        Smart Savings For Everyone
+                    </div>
 
-                        <div class="cta-badge">
-                            RESCUE JAH VENTURE
-                        </div>
+                    <div class="hero-image">
+                        <img
+                            src="{% static 'images/savings1.jpg' %}"
+                            alt="Smart Savings"
+                        >
+                    </div>
 
-                        <div class="hero-title">
-                            Smart Savings For Everyone
-                        </div>
+                    <div class="hero-buttons">
+
+                        <a
+                            href="{% url 'signup' %}"
+                            class="btn-register"
+                        >
+                            <i class="fas fa-user-plus"></i>
+                            Register
+                        </a>
+
+                        <a
+                            href="{% url 'login' %}"
+                            class="btn-login"
+                        >
+                            <i class="fas fa-right-to-bracket"></i>
+                            Login
+                        </a>
 
                     </div>
 
+                </div>
 
-                    <div class="hero-middle">
-
-                        <!-- IMAGE -->
-                        <div class="hero-image">
-
-                            <img
-                                src="{% static 'images/savings1.jpg' %}"
-                                alt="Smart Savings"
-                            >
-
-                        </div>
+            </div>
 
 
-                        <!-- CONTENT -->
-                        <div class="hero-text">
+            <!-- =========================
+                 SLIDE 2
+            ========================== -->
 
-                            <h3>
-                                Save Today. Build Tomorrow.
-                            </h3>
+            <div class="carousel-item">
 
-                            <p>
-                                Take control of your finances with
-                                simple and reliable savings solutions
-                                designed to help you build a stronger
-                                financial future.
-                            </p>
+                <div class="hero-wrapper">
 
-                            <div class="hero-matrix">
+                    <div class="hero-title">
+                        Fast & Reliable Loan Support
+                    </div>
 
-                                <div>
-                                    <strong>💰 Easy Savings</strong><br>
-                                    Save conveniently and consistently.
-                                </div>
+                    <div class="hero-image">
+                        <img
+                            src="{% static 'images/savings2.jpg' %}"
+                            alt="Loan Support"
+                        >
+                    </div>
 
-                                <div>
-                                    <strong>🔐 Secure</strong><br>
-                                    Your financial goals matter to us.
-                                </div>
+                    <div class="hero-buttons">
 
-                            </div>
+                        <a
+                            href="{% url 'signup' %}"
+                            class="btn-register"
+                        >
+                            <i class="fas fa-user-plus"></i>
+                            Register
+                        </a>
+
+                        <a
+                            href="{% url 'login' %}"
+                            class="btn-login"
+                        >
+                            <i class="fas fa-right-to-bracket"></i>
+                            Login
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
 
 
-                            <div class="hero-buttons">
+            <!-- =========================
+                 SLIDE 3
+            ========================== -->
 
-                                <a
+            <div class="carousel-item">
+
+                <div class="hero-wrapper">
+
+                    <div class="hero-title">
+                        Grow Your Financial Future
+                    </div>
+
+                    <div class="hero-image">
+                        <img
+                            src="{% static 'images/savings3.jpg' %}"
+                            alt="Financial Growth"
+                        >
+                    </div>
+
+                    <div class="hero-buttons">
+
+                        <a
+                            href="{% url 'signup' %}"
+                            class="btn-register"
+                        >
+                            <i class="fas fa-user-plus"></i>
+                            Register
+                        </a>
+
+                        <a
+                            href="{% url 'login' %}"
+                            class="btn-login"
+                        >
+                            <i class="fas fa-right-to-bracket"></i>
+                            Login
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+        <!-- SLIDE INDICATORS -->
+
+        <div class="carousel-indicators">
+
+            <button
+                type="button"
+                data-bs-target="#heroCarousel"
+                data-bs-slide-to="0"
+                class="active"
+                aria-current="true"
+                aria-label="Slide 1"
+            ></button>
+
+            <button
+                type="button"
+                data-bs-target="#heroCarousel"
+                data-bs-slide-to="1"
+                aria-label="Slide 2"
+            ></button>
+
+            <button
+                type="button"
+                data-bs-target="#heroCarousel"
+                data-bs-slide-to="2"
+                aria-label="Slide 3"
+            ></button>
+
+        </div>
+
+    </div>
+
+</section>
+
+</div><script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const carouselElement =
+        document.getElementById("heroCarousel");
+
+    if (
+        carouselElement &&
+        typeof bootstrap !== "undefined"
+    ) {
+
+        bootstrap.Carousel.getOrCreateInstance(
+            carouselElement,
+            {
+                interval: 5000,
+                ride: "carousel",
+                wrap: true,
+                touch: true,
+                pause: false
+            }
+        );
+
+    }
+
+});
+</script>{% endblock %}                               <a
                                     href="{% url 'signup' %}"
                                     class="btn-register"
                                 >
