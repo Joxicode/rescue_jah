@@ -7,6 +7,10 @@
 
 <style>
 
+/* =====================================================
+   GLOBAL
+===================================================== */
+
 :root {
     --primary: #16a34a;
     --primary-dark: #064e3b;
@@ -20,14 +24,191 @@
     box-sizing: border-box;
 }
 
+body {
+    margin: 0;
+}
+
 .home-page {
     width: 100%;
     overflow: hidden;
 }
 
+
+/* =====================================================
+   SPLASH SCREEN
+===================================================== */
+
+#rescueSplash {
+    position: fixed;
+    inset: 0;
+
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+
+    background:
+        radial-gradient(
+            circle at 50% 35%,
+            rgba(34, 197, 94, 0.20),
+            transparent 35%
+        ),
+        linear-gradient(
+            135deg,
+            #022c22 0%,
+            #064e3b 50%,
+            #16a34a 100%
+        );
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    z-index: 99999;
+
+    opacity: 1;
+    visibility: visible;
+
+    transition:
+        opacity .8s ease,
+        visibility .8s ease;
+}
+
+#rescueSplash.hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+
+/* SPLASH CONTENT */
+
+.splash-content {
+    width: 90%;
+    max-width: 500px;
+
+    text-align: center;
+
+    color: white;
+
+    animation: splashAppear 1s ease forwards;
+}
+
+@keyframes splashAppear {
+
+    from {
+        opacity: 0;
+        transform: scale(.85) translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+
+}
+
+
+/* LOGO */
+
+.splash-logo {
+    width: 170px;
+    height: 170px;
+
+    object-fit: contain;
+
+    border-radius: 50%;
+
+    margin-bottom: 25px;
+
+    box-shadow:
+        0 0 0 6px rgba(250,204,21,.12),
+        0 15px 50px rgba(0,0,0,.35);
+
+    animation: logoPulse 2s ease-in-out infinite;
+}
+
+@keyframes logoPulse {
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.04);
+    }
+
+}
+
+
+/* BRAND NAME */
+
+.splash-title {
+    font-size: clamp(2rem, 7vw, 3.5rem);
+
+    font-weight: 900;
+
+    color: white;
+
+    letter-spacing: .5px;
+
+    margin-bottom: 8px;
+}
+
+
+/* TAGLINE */
+
+.splash-tagline {
+    color: var(--gold);
+
+    font-size: 1rem;
+
+    font-weight: 700;
+
+    letter-spacing: 2px;
+
+    text-transform: uppercase;
+
+    margin-bottom: 30px;
+}
+
+
+/* LOADING */
+
+.splash-loader {
+    width: 55px;
+    height: 55px;
+
+    margin: 0 auto;
+
+    border-radius: 50%;
+
+    border: 4px solid rgba(255,255,255,.18);
+
+    border-top-color: var(--gold);
+
+    animation: loadingSpin 1s linear infinite;
+}
+
+@keyframes loadingSpin {
+
+    to {
+        transform: rotate(360deg);
+    }
+
+}
+
+
+/* =====================================================
+   HERO SECTION
+===================================================== */
+
 .hero-section {
+
     min-height: 100vh;
+
     position: relative;
+
     overflow: hidden;
 
     background:
@@ -49,22 +230,34 @@
         );
 }
 
-/* BACKGROUND LOGO */
+
+/* =====================================================
+   BACKGROUND LOGO
+===================================================== */
 
 .logo-bg {
+
     position: absolute;
+
     inset: 0;
 
     display: flex;
-    align-items: center;
+
     justify-content: center;
 
+    align-items: center;
+
     z-index: 1;
+
     pointer-events: none;
 }
 
 .logo-bg img {
-    width: min(750px, 80vw);
+
+    width: min(750px,80vw);
+
+    max-width: 90%;
+
     opacity: .06;
 
     animation: spin 55s linear infinite;
@@ -82,28 +275,40 @@
 
 }
 
-/* CAROUSEL */
+
+/* =====================================================
+   CAROUSEL
+===================================================== */
 
 .hero-carousel {
+
     position: relative;
+
     z-index: 5;
 }
 
 .hero-carousel,
 .hero-carousel .carousel-inner,
 .hero-carousel .carousel-item {
+
     min-height: 100vh;
 }
 
-/* SLIDE */
+
+/* =====================================================
+   HERO WRAPPER
+===================================================== */
 
 .hero-wrapper {
+
     min-height: 100vh;
 
     display: flex;
+
     flex-direction: column;
 
     align-items: center;
+
     justify-content: center;
 
     padding: 80px 6% 90px;
@@ -111,12 +316,20 @@
     text-align: center;
 }
 
-/* TITLE */
+
+/* =====================================================
+   TITLE
+===================================================== */
 
 .hero-title {
+
     color: white;
 
-    font-size: clamp(2.5rem, 5vw, 5rem);
+    font-size: clamp(
+        2.5rem,
+        5vw,
+        5rem
+    );
 
     font-weight: 900;
 
@@ -125,36 +338,56 @@
     margin-bottom: 40px;
 }
 
-/* IMAGE */
+
+/* =====================================================
+   IMAGE
+===================================================== */
 
 .hero-image {
+
     width: 100%;
+
     max-width: 1100px;
 
     display: flex;
+
     justify-content: center;
 }
 
 .hero-image img {
+
     display: block;
 
     width: 100%;
+
     height: 520px;
 
     object-fit: cover;
 
     border-radius: 25px;
 
-    border: 3px solid rgba(250,204,21,.35);
+    border: 3px solid rgba(
+        250,
+        204,
+        21,
+        .35
+    );
 
-    box-shadow: 0 20px 60px rgba(0,0,0,.35);
+    box-shadow:
+        0 20px 60px rgba(
+            0,
+            0,
+            0,
+            .35
+        );
 
     animation: floatImg 6s ease-in-out infinite;
 }
 
 @keyframes floatImg {
 
-    0%,100% {
+    0%,
+    100% {
         transform: translateY(0);
     }
 
@@ -164,19 +397,24 @@
 
 }
 
-/* BUTTONS */
+
+/* =====================================================
+   BUTTONS
+===================================================== */
 
 .hero-buttons {
+
     display: flex;
 
     align-items: center;
+
     justify-content: center;
 
     gap: 16px;
 
-    margin-top: 35px;
-
     flex-wrap: wrap;
+
+    margin-top: 35px;
 }
 
 .btn-register,
@@ -185,6 +423,7 @@
     display: inline-flex;
 
     align-items: center;
+
     justify-content: center;
 
     gap: 10px;
@@ -222,7 +461,12 @@
 
     color: white;
 
-    background: rgba(255,255,255,.08);
+    background: rgba(
+        255,
+        255,
+        255,
+        .08
+    );
 }
 
 .btn-login:hover {
@@ -234,7 +478,10 @@
     transform: translateY(-3px);
 }
 
-/* INDICATORS */
+
+/* =====================================================
+   INDICATORS
+===================================================== */
 
 .carousel-indicators {
 
@@ -258,6 +505,7 @@
 .carousel-indicators button {
 
     width: 14px;
+
     height: 14px;
 
     padding: 0;
@@ -266,7 +514,12 @@
 
     border-radius: 50%;
 
-    background: rgba(255,255,255,.4);
+    background: rgba(
+        255,
+        255,
+        255,
+        .4
+    );
 
     opacity: 1;
 }
@@ -278,11 +531,29 @@
     transform: scale(1.4);
 }
 
-/* MOBILE */
+
+/* =====================================================
+   MOBILE
+===================================================== */
 
 @media (max-width: 768px) {
 
+    .splash-logo {
+
+        width: 140px;
+
+        height: 140px;
+    }
+
+    .splash-tagline {
+
+        font-size: .8rem;
+
+        letter-spacing: 1.5px;
+    }
+
     .hero-wrapper {
+
         padding: 70px 5% 80px;
     }
 
@@ -313,15 +584,32 @@
 
 }
 
-/* SMALL MOBILE */
+
+/* =====================================================
+   SMALL MOBILE
+===================================================== */
 
 @media (max-width: 480px) {
 
+    .splash-logo {
+
+        width: 120px;
+
+        height: 120px;
+    }
+
+    .splash-title {
+
+        font-size: 2rem;
+    }
+
     .hero-title {
+
         font-size: 2rem;
     }
 
     .hero-image img {
+
         height: 280px;
     }
 
@@ -342,19 +630,45 @@
 
 }
 
-</style><div class="home-page"><section class="hero-section"><!-- BACKGROUND LOGO -->
+</style><!-- =====================================================
+     SPLASH SCREEN
+===================================================== --><div id="rescueSplash"><div class="splash-content">
+
+    <img
+        src="{% static 'images/rescue-jah-logo.jpg' %}"
+        class="splash-logo"
+        alt="Rescue Jah Ventures Logo"
+    >
+
+    <div class="splash-title">
+        Rescue Jah Ventures
+    </div>
+
+    <div class="splash-tagline">
+        Saving Today • Securing Tomorrow
+    </div>
+
+    <div class="splash-loader"></div>
+
+</div>
+
+</div><!-- =====================================================
+     MAIN HOME PAGE
+===================================================== --><div class="home-page"><section class="hero-section"><!-- BACKGROUND LOGO -->
 
 <div class="logo-bg">
 
     <img
         src="{% static 'images/rescue-jah-logo.jpg' %}"
-        alt="Rescue Jah Venture"
+        alt="Rescue Jah Ventures"
     >
 
 </div>
 
 
-<!-- CAROUSEL -->
+<!-- =================================================
+     CAROUSEL
+================================================== -->
 
 <div
     id="heroCarousel"
@@ -366,7 +680,9 @@
     <div class="carousel-inner">
 
 
-        <!-- SLIDE 1 -->
+        <!-- ===============================
+             SLIDE 1
+        ================================ -->
 
         <div class="carousel-item active">
 
@@ -391,16 +707,22 @@
                         href="{% url 'signup' %}"
                         class="btn-register"
                     >
+
                         <i class="fas fa-user-plus"></i>
+
                         Register
+
                     </a>
 
                     <a
                         href="{% url 'login' %}"
                         class="btn-login"
                     >
+
                         <i class="fas fa-right-to-bracket"></i>
+
                         Login
+
                     </a>
 
                 </div>
@@ -410,7 +732,9 @@
         </div>
 
 
-        <!-- SLIDE 2 -->
+        <!-- ===============================
+             SLIDE 2
+        ================================ -->
 
         <div class="carousel-item">
 
@@ -435,16 +759,22 @@
                         href="{% url 'signup' %}"
                         class="btn-register"
                     >
+
                         <i class="fas fa-user-plus"></i>
+
                         Register
+
                     </a>
 
                     <a
                         href="{% url 'login' %}"
                         class="btn-login"
                     >
+
                         <i class="fas fa-right-to-bracket"></i>
+
                         Login
+
                     </a>
 
                 </div>
@@ -454,7 +784,9 @@
         </div>
 
 
-        <!-- SLIDE 3 -->
+        <!-- ===============================
+             SLIDE 3
+        ================================ -->
 
         <div class="carousel-item">
 
@@ -479,16 +811,22 @@
                         href="{% url 'signup' %}"
                         class="btn-register"
                     >
+
                         <i class="fas fa-user-plus"></i>
+
                         Register
+
                     </a>
 
                     <a
                         href="{% url 'login' %}"
                         class="btn-login"
                     >
+
                         <i class="fas fa-right-to-bracket"></i>
+
                         Login
+
                     </a>
 
                 </div>
@@ -501,7 +839,9 @@
     </div>
 
 
-    <!-- INDICATORS -->
+    <!-- =================================================
+         INDICATORS
+    ================================================== -->
 
     <div class="carousel-indicators">
 
@@ -532,20 +872,56 @@
 
 </div>
 
-</section></div><script>
+</section></div><!-- =====================================================
+     SPLASH + CAROUSEL JAVASCRIPT
+===================================================== --><script>
+
 document.addEventListener("DOMContentLoaded", function () {
 
-    var carouselElement = document.getElementById("heroCarousel");
+    /* -----------------------------------------
+       SPLASH SCREEN
+    ----------------------------------------- */
 
-    if (carouselElement && typeof bootstrap !== "undefined") {
+    const splash =
+        document.getElementById("rescueSplash");
 
-        new bootstrap.Carousel(carouselElement, {
-            interval: 5000,
-            wrap: true,
-            touch: true
-        });
+
+    setTimeout(function () {
+
+        if (splash) {
+
+            splash.classList.add("hide");
+
+        }
+
+    }, 2500);
+
+
+    /* -----------------------------------------
+       CAROUSEL
+    ----------------------------------------- */
+
+    const carouselElement =
+        document.getElementById("heroCarousel");
+
+
+    if (
+        carouselElement &&
+        typeof bootstrap !== "undefined"
+    ) {
+
+        bootstrap.Carousel.getOrCreateInstance(
+            carouselElement,
+            {
+                interval: 5000,
+                wrap: true,
+                touch: true,
+                pause: false
+            }
+        );
 
     }
 
 });
+
 </script>{% endblock %}
