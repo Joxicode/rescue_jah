@@ -254,20 +254,3 @@ SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 # 🔑 DEFAULT PRIMARY KEY
 # =====================================================
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
-
-LOGGING = {
-    "version": 1,
-    "disable_existing_loggers": False,
-    "handlers": {
-        "console": {
-            "class": "logging.StreamHandler",
-        },
-    },
-    "loggers": {
-        "django": {
-            "handlers": ["console"],
-            "level": "ERROR",
-            "propagate": False,
-        },
-    },
-}
