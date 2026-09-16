@@ -51,11 +51,11 @@ cloudinary.config(
     api_secret=os.getenv("CLOUDINARY_API_SECRET"),
     secure=True
 )
-print("=" * 60)
-print("CLOUD NAME :", os.getenv("CLOUDINARY_CLOUD_NAME"))
-print("API KEY    :", os.getenv("CLOUDINARY_API_KEY"))
-print("API SECRET :", "***FOUND***" if os.getenv("CLOUDINARY_API_SECRET") else "MISSING")
-print("=" * 60)
+#print("=" * 60)
+#print("CLOUD NAME :", os.getenv("CLOUDINARY_CLOUD_NAME"))
+#print("API KEY    :", os.getenv("CLOUDINARY_API_KEY"))
+#print("API SECRET :", "***FOUND***" if os.getenv("CLOUDINARY_API_SECRET") else "MISSING")
+#print("=" * 60)
 # 👇 IMPORTANT: modern Django 4+ way
 STORAGES = {
     "default": {
@@ -253,4 +253,21 @@ SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 # =====================================================
 # 🔑 DEFAULT PRIMARY KEY
 # =====================================================
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+        },
+    },
+    "loggers": {
+        "django": {
+            "handlers": ["console"],
+            "level": "ERROR",
+            "propagate": False,
+        },
+    },
+}
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
