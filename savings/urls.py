@@ -137,7 +137,7 @@ path("secure-admin/user/<int:user_id>/delete/", views.admin_delete_user, name="a
     # =====================================================
     path(
     "owner/setup/<str:setup_key>/", views.owner_setup, name="owner_setup"),
-    path("owner/login/", views.owner_login, name="owner_login"),
+    #path("owner/login/", views.owner_login, name="owner_login"),
     path("owner/logout/", views.owner_logout, name="owner_logout"),
 
     path("owner/dashboard/", views.owner_dashboard, name="owner_dashboard"),
