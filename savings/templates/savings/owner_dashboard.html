@@ -789,21 +789,164 @@ border-radius:10px;
 display:block;
 
 } 
+
+    .header-actions{
+display:flex;
+align-items:center;
+gap:10px;
+}
+
+.create-admin-btn{
+display:inline-flex;
+align-items:center;
+justify-content:center;
+gap:6px;
+
+padding:10px 15px;
+
+background:#ffffff;
+color:#064e3b;
+
+border-radius:10px;
+
+text-decoration:none;
+
+font-size:13px;
+font-weight:700;
+
+transition:0.2s ease;
+
+}
+
+.create-admin-btn:hover{
+background:#dcfce7;
+transform:translateY(-1px);
+}
+
+.logout-btn{
+color:white;
+text-decoration:none;
+font-weight:600;
+padding:10px 12px;
+border-radius:8px;
+}
+
+.logout-btn:hover{
+background:rgba(255,255,255,0.12);
+}
+
+@media(max-width:600px){
+
+.header{
+    align-items:flex-start;
+    gap:12px;
+}
+
+.header-actions{
+    flex-direction:column;
+    align-items:stretch;
+}
+
+.create-admin-btn,
+.logout-btn{
+    text-align:center;
+    white-space:nowrap;
+}
+
+}
+.header-actions{
+display:flex;
+align-items:center;
+gap:10px;
+}
+
+.create-admin-btn{
+display:inline-flex;
+align-items:center;
+justify-content:center;
+gap:6px;
+
+padding:10px 15px;
+
+background:#ffffff;
+color:#064e3b;
+
+border-radius:10px;
+
+text-decoration:none;
+
+font-size:13px;
+font-weight:700;
+
+transition:0.2s ease;
+
+}
+
+.create-admin-btn:hover{
+background:#dcfce7;
+transform:translateY(-1px);
+}
+
+.logout-btn{
+color:white;
+text-decoration:none;
+font-weight:600;
+padding:10px 12px;
+border-radius:8px;
+}
+
+.logout-btn:hover{
+background:rgba(255,255,255,0.12);
+}
+
+@media(max-width:600px){
+
+.header{
+    align-items:flex-start;
+    gap:12px;
+}
+
+.header-actions{
+    flex-direction:column;
+    align-items:stretch;
+}
+
+.create-admin-btn,
+.logout-btn{
+    text-align:center;
+    white-space:nowrap;
+}
+
+}
+
  </style>
 </head>
 <body>
 
-<!-- HEADER -->
 <div class="header">
 
-    <h2>👑 Owner Dashboard</h2>
+<h2>👑 Owner Dashboard</h2>
 
-    <a href="{% url 'owner_logout' %}"
-       style="color:white;text-decoration:none;">
+<div class="header-actions">
+
+    <!-- OWNER ONLY: CREATE ADMIN -->
+    <a
+        href="{% url 'admin_signup' %}"
+        class="create-admin-btn">
+        🛡️ Create Admin
+    </a>
+
+    <!-- LOGOUT -->
+    <a
+        href="{% url 'owner_logout' %}"
+        class="logout-btn">
         Logout
     </a>
 
 </div>
+
+</div>
+
 
 
 <!-- ===========================
