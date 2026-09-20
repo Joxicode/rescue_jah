@@ -211,7 +211,7 @@ def owner_setup(request, setup_key):
                 "Owner account created successfully."
             )
 
-            return redirect("owner_login")
+            return redirect("login")
 
         except Exception as e:
 
@@ -402,13 +402,30 @@ def admin_pending(request):
 
 
 
+# =====================================================
+# 🔐 LOGIN
+# =====================================================
+
 def login_view(request):
+
+    # Already logged in
+    if request.user.is_authenticated:
+
+        if request.user.role == "owner":
+            return redirect("owner_dashboard")
+
+        elif request.user.role == "admin":
+            return redirect("admin_dashboard")
+
+        elif request.user.role == "client":
+            return redirect("dashboard")
+
+        return redirect("home")
 
     form = AuthenticationForm(
         request,
         data=request.POST or None
     )
-
 
     if request.method == "POST":
 
@@ -416,53 +433,76 @@ def login_view(request):
 
             user = form.get_user()
 
+            # ==========================================
+            # CHECK ACCOUNT STATUS
+            # ==========================================
 
+            if not user.is_active:
 
-            # BLOCK UNAPPROVED ADMIN
+                if user.role == "admin":
+                    messages.warning(
+                        request,
+                        "Your admin account is waiting for owner approval."
+                    )
+                else:
+                    messages.error(
+                        request,
+                        "Your account is currently inactive."
+                    )
 
-            if user.role == "admin":
+                return redirect("login")
 
-                if not user.is_active or not user.is_staff:
+            # ==========================================
+            # LOGIN
+            # ==========================================
+
+            login(request, user)
+
+            # ==========================================
+            # OWNER
+            # ==========================================
+
+            if user.role == "owner":
+
+                messages.success(
+                    request,
+                    "Welcome Owner."
+                )
+
+                return redirect(
+                    "owner_dashboard"
+                )
+
+            # ==========================================
+            # ADMIN
+            # ==========================================
+
+            elif user.role == "admin":
+
+                # Admin must also be staff
+                if not user.is_staff:
+
+                    logout(request)
 
                     messages.warning(
                         request,
                         "Your admin account is waiting for owner approval."
                     )
 
-                    return redirect(
-                        "login"
-                    )
+                    return redirect("login")
 
-
-
-            login(
-                request,
-                user
-            )
-
-
-
-            # OWNER
-
-            if user.role == "owner":
-
-                return redirect(
-                    "owner_dashboard"
+                messages.success(
+                    request,
+                    "Welcome Admin."
                 )
-
-
-
-            # APPROVED ADMIN
-
-            elif user.role == "admin":
 
                 return redirect(
                     "admin_dashboard"
                 )
 
-
-
+            # ==========================================
             # CLIENT
+            # ==========================================
 
             elif user.role == "client":
 
@@ -470,7 +510,18 @@ def login_view(request):
                     "dashboard"
                 )
 
+            # ==========================================
+            # UNKNOWN ROLE
+            # ==========================================
 
+            logout(request)
+
+            messages.error(
+                request,
+                "Your account does not have a valid role."
+            )
+
+            return redirect("login")
 
     return render(
         request,
@@ -479,7 +530,6 @@ def login_view(request):
             "form": form
         }
     )
-
 @login_required
 def logout_view(request):
 
@@ -2420,7 +2470,7 @@ def is_owner(user):
 # =====================================================
 
 
-def owner_login(request):
+"""def owner_login(request):
 
     if request.method == "POST":
 
@@ -2473,7 +2523,7 @@ def owner_login(request):
         request,
         "savings/owner_login.html"
     )
-
+"""
 
 
 
@@ -2484,7 +2534,7 @@ def owner_logout(request):
 
 
     return redirect(
-        "owner_login"
+        "login"
     )
 
 # =====================================================
