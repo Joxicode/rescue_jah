@@ -196,6 +196,7 @@ def owner_setup(request, setup_key):
                 )
 
                 # Your owner system checks is_superuser.
+                user.role = "owner"
                 user.is_superuser = True
                 user.is_staff = True
                 user.is_active = True
@@ -408,16 +409,15 @@ def admin_pending(request):
 
 def login_view(request):
 
-    # Already logged in
     if request.user.is_authenticated:
 
-        if request.user.role == "owner":
+        if request.user.is_superuser:
             return redirect("owner_dashboard")
 
-        elif request.user.role == "admin":
+        if request.user.role == "admin":
             return redirect("admin_dashboard")
 
-        elif request.user.role == "client":
+        if request.user.role == "client":
             return redirect("dashboard")
 
         return redirect("home")
@@ -433,88 +433,62 @@ def login_view(request):
 
             user = form.get_user()
 
-            # ==========================================
-            # CHECK ACCOUNT STATUS
-            # ==========================================
-
-            if not user.is_active:
-
-                if user.role == "admin":
-                    messages.warning(
-                        request,
-                        "Your admin account is waiting for owner approval."
-                    )
-                else:
-                    messages.error(
-                        request,
-                        "Your account is currently inactive."
-                    )
-
-                return redirect("login")
-
-            # ==========================================
-            # LOGIN
-            # ==========================================
-
-            login(request, user)
-
-            # ==========================================
             # OWNER
-            # ==========================================
+            if user.is_superuser:
 
-            if user.role == "owner":
+                # Correct the old owner account automatically
+                if user.role != "owner":
+                    user.role = "owner"
+                    user.save(update_fields=["role"])
+
+                login(request, user)
 
                 messages.success(
                     request,
                     "Welcome Owner."
                 )
 
-                return redirect(
-                    "owner_dashboard"
-                )
+                return redirect("owner_dashboard")
 
-            # ==========================================
             # ADMIN
-            # ==========================================
+            if user.role == "admin":
 
-            elif user.role == "admin":
-
-                # Admin must also be staff
-                if not user.is_staff:
-
-                    logout(request)
-
+                if not user.is_active:
                     messages.warning(
                         request,
-                        "Your admin account is waiting for owner approval."
+                        "Your admin account is currently inactive."
                     )
-
                     return redirect("login")
+
+                if not user.is_staff:
+                    messages.warning(
+                        request,
+                        "Your admin account does not have admin access."
+                    )
+                    return redirect("login")
+
+                login(request, user)
 
                 messages.success(
                     request,
                     "Welcome Admin."
                 )
 
-                return redirect(
-                    "admin_dashboard"
-                )
+                return redirect("admin_dashboard")
 
-            # ==========================================
             # CLIENT
-            # ==========================================
+            if user.role == "client":
 
-            elif user.role == "client":
+                if not user.is_active:
+                    messages.error(
+                        request,
+                        "Your account is currently inactive."
+                    )
+                    return redirect("login")
 
-                return redirect(
-                    "dashboard"
-                )
+                login(request, user)
 
-            # ==========================================
-            # UNKNOWN ROLE
-            # ==========================================
-
-            logout(request)
+                return redirect("dashboard")
 
             messages.error(
                 request,
@@ -526,10 +500,9 @@ def login_view(request):
     return render(
         request,
         "savings/login.html",
-        {
-            "form": form
-        }
+        {"form": form}
     )
+
 @login_required
 def logout_view(request):
 
