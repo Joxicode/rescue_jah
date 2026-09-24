@@ -1336,67 +1336,153 @@ background:linear-gradient(135deg,#dc2626,#ef4444);
 
 <div id="dashboard" class="container dashboard-wrapper">
 
-<!-- ================= HERO ================= -->
-<div class="card hero-card">
-    <div class="card-body">
-        <div class="hero-layout">
-            <div>
-                <div class="hero-sub"><i class="fa-solid fa-hand-wave"></i> Welcome Back</div>
-                <div class="hero-title">{{ request.user.username }}</div>
-                <div class="hero-sub">Manage your savings, withdrawals and loans easily.</div>
+    <!-- ================= HERO ================= -->
+    <div class="card hero-card">
+
+        <div class="card-body">
+
+            <div class="hero-layout">
+
+                <!-- Welcome Text -->
+                <div>
+                    <div class="hero-sub">
+                        <i class="fa-solid fa-hand-wave"></i>
+                        Welcome Back
+                    </div>
+
+                    <div class="hero-title">
+                        {{ request.user.username }}
+                    </div>
+
+                    <div class="hero-sub">
+                        Manage your savings, withdrawals and loans easily.
+                    </div>
+                </div>
+
+
+                <!-- Quick Access -->
+                <div class="hero-tools" aria-label="Quick access">
+
+                    <!-- Notifications -->
+                    <button
+                        type="button"
+                        class="hero-tool"
+                        data-bs-toggle="modal"
+                        data-bs-target="#notificationModal"
+                        aria-label="Notifications"
+                        title="Notifications"
+                    >
+                        <i class="fa-solid fa-bell"></i>
+
+                        {% if unread_notifications %}
+                            <span class="badge bg-danger rounded-pill notification-badge">
+                                {{ unread_notifications }}
+                            </span>
+                        {% endif %}
+                    </button>
+
+
+                    <!-- Reminders -->
+                    <button
+                        type="button"
+                        class="hero-tool"
+                        data-bs-toggle="modal"
+                        data-bs-target="#reminderModal"
+                        aria-label="Savings reminders"
+                        title="Savings reminders"
+                    >
+                        <i class="fa-solid fa-clock"></i>
+
+                        {% if reminder_count %}
+                            <span class="badge bg-danger rounded-pill notification-badge">
+                                {{ reminder_count }}
+                            </span>
+                        {% endif %}
+                    </button>
+
+
+                    <!-- WhatsApp Support -->
+                    <a
+                        href="{% url 'contact_whatsapp' %}"
+                        class="hero-tool"
+                        aria-label="WhatsApp Support"
+                        title="WhatsApp Support"
+                    >
+                        <i class="fa-brands fa-whatsapp"></i>
+                    </a>
+
+                </div>
+                <!-- END hero-tools -->
+
             </div>
-
-            <div class="hero-tools" aria-label="Quick access">
-                <button type="button" class="hero-tool" data-bs-toggle="modal" data-bs-target="#notificationModal" aria-label="Notifications" title="Notifications">
-                    <i class="fa-solid fa-bell"></i>
-                    {% if unread_notifications %}<span class="badge bg-danger rounded-pill notification-badge">{{ unread_notifications }}</span>{% endif %}
-                </button>
-
-                <button type="button" class="hero-tool" data-bs-toggle="modal" data-bs-target="#reminderModal" aria-label="Savings reminders" title="Savings reminders">
-                    <i class="fa-solid fa-clock"></i>
-                    {% if reminder_count %}<span class="badge bg-danger rounded-pill notification-badge">{{ reminder_count }}</span>{% endif %}
-                </button>
-
-<a href="{% url 'contact_whatsapp' %}"
-   class="hero-tool"
-   aria-label="WhatsApp Support"
-   title="WhatsApp Support">
-    <i class="fa-brands fa-whatsapp"></i>
-</a>
-<!-- ================= WALLET ================= -->
-<div class="card wallet-card">
-
-    <div class="card-body">
-<small>Available Balance</small>
-
-<div class="balance">
-    ₦{{ wallet_balance|default:0|floatformat:2 }}
-</div>
-        
-        <div class="action-grid">
-
-            <button class="action-btn save-btn"
-                    data-bs-toggle="modal"
-                    data-bs-target="#choosePlanModal">
-                <i class="fa-solid fa-piggy-bank"></i> Savings
-            </button>
-
-            <button class="action-btn withdraw-btn"
-                    data-bs-toggle="modal"
-                    data-bs-target="#withdrawModal">
-                <i class="fa-solid fa-money-bill-transfer"></i> Withdraw
-            </button>
-
-            <a href="{% url 'request_loan' %}" class="action-btn loan-btn">
-                <i class="fa-solid fa-building-columns"></i> Loan
-            </a>
+            <!-- END hero-layout -->
 
         </div>
+        <!-- END hero-card .card-body -->
 
     </div>
+    <!-- END hero-card -->
+
+
+    <!-- ================= WALLET ================= -->
+    <div class="card wallet-card">
+
+        <div class="card-body">
+
+            <small>Available Balance</small>
+
+            <div class="balance">
+                ₦{{ wallet_balance|default:0|floatformat:2 }}
+            </div>
+
+
+            <!-- Wallet Actions -->
+            <div class="action-grid">
+
+                <!-- Savings -->
+                <button
+                    type="button"
+                    class="action-btn save-btn"
+                    data-bs-toggle="modal"
+                    data-bs-target="#choosePlanModal"
+                >
+                    <i class="fa-solid fa-piggy-bank"></i>
+                    <span>Savings</span>
+                </button>
+
+
+                <!-- Withdraw -->
+                <button
+                    type="button"
+                    class="action-btn withdraw-btn"
+                    data-bs-toggle="modal"
+                    data-bs-target="#withdrawModal"
+                >
+                    <i class="fa-solid fa-money-bill-transfer"></i>
+                    <span>Withdraw</span>
+                </button>
+
+
+                <!-- Loan -->
+                <a
+                    href="{% url 'request_loan' %}"
+                    class="action-btn loan-btn"
+                >
+                    <i class="fa-solid fa-building-columns"></i>
+                    <span>Loan</span>
+                </a>
+
+            </div>
+            <!-- END action-grid -->
+
+        </div>
+        <!-- END wallet-card .card-body -->
+
+    </div>
+    <!-- END wallet-card -->
 
 </div>
-
+<!-- END dashboard -->
     <!-- ================= FINANCIAL SUMMARY ================= -->
 
 <div class="stats-grid mt-4">
