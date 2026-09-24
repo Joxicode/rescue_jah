@@ -289,7 +289,7 @@ def news_detail(request, pk):
 def contact_whatsapp(request):
 
     return redirect(
-        "https://wa.me/2348000000000"
+        "https://wa.me/2347076479800"
     )
 
 
