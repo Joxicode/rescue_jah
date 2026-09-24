@@ -1,10 +1,45 @@
-{% extends "savings/base.html" %}
-{% load static %}
-{% block title %}Dashboard{% endblock %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#064e3b">
+<title>Rescue Jah Venture - Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
 
-{% block content %}
 
 <style>
+
+
+/* ================= STANDALONE MOBILE APP SHELL ================= */
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0;min-height:100vh;font-family:"Inter",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:96px;}
+button,a{font-family:inherit;}
+.fa-solid,.fa-regular,.fa-brands{line-height:1;}
+.dashboard-wrapper{max-width:1180px;margin:0 auto;padding:22px 16px 35px;}
+.bottom-app-nav{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:8px;background:rgba(255,255,255,.96);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(6,78,59,.10);border-radius:24px;box-shadow:0 18px 45px rgba(6,78,59,.20);z-index:1050;}
+.bottom-nav-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:58px;border-radius:18px;text-decoration:none;color:#64748b;font-size:11px;font-weight:800;transition:.2s ease;}
+.bottom-nav-item i{font-size:19px;}
+.bottom-nav-item:hover,.bottom-nav-item.active{background:#dcfce7;color:#064e3b;transform:none;}
+.hero-layout{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:22px;}
+.hero-tools{display:flex;align-items:center;gap:12px;}
+.hero-tool{position:relative;width:58px;height:58px;border:1px solid rgba(255,255,255,.28);border-radius:18px;background:rgba(255,255,255,.12);color:#fff;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;transition:.2s ease;}
+.hero-tool:hover{background:rgba(255,255,255,.22);color:#fff;transform:translateY(-2px);}
+.hero-tool i{font-size:21px;}
+.hero-tool .badge{position:absolute;top:-6px;right:-5px;border:2px solid #064e3b;font-size:10px;padding:4px 6px;}
+.support-panel{display:none;margin:14px 0 20px;}
+.support-panel.open{display:block;}
+.support-panel-inner{position:relative;max-width:620px;}
+.support-panel input{width:100%;height:50px;border:1px solid #dbe4df;border-radius:16px;padding:0 48px 0 17px;background:#fff;box-shadow:0 8px 22px rgba(0,0,0,.06);outline:none;font-weight:600;}
+.support-panel .support-search-icon{position:absolute;right:17px;top:50%;transform:translateY(-50%);color:#16a34a;font-size:18px;}
+@media(max-width:768px){body{padding-bottom:90px;}.dashboard-wrapper{padding:14px 10px 25px;}.hero-layout{grid-template-columns:1fr;gap:18px;}.hero-tools{justify-content:flex-end;}.hero-tool{width:52px;height:52px;border-radius:16px;}.hero-tool i{font-size:19px;}.bottom-app-nav{bottom:9px;border-radius:21px;}.bottom-nav-item{min-height:55px;}.bottom-nav-item i{font-size:18px;}}
 
 /* ================= YOUR FULL CSS (UNCHANGED) ================= */
 
@@ -1283,106 +1318,45 @@ background:linear-gradient(135deg,#dc2626,#ef4444);
     
    </style>
 
-<div class="container dashboard-wrapper">
+<div id="dashboard" class="container dashboard-wrapper">
 
 <!-- ================= HERO ================= -->
 <div class="card hero-card">
-
     <div class="card-body">
-
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-
+        <div class="hero-layout">
             <div>
-                <div class="hero-sub">Welcome Back 👋</div>
+                <div class="hero-sub"><i class="fa-solid fa-hand-wave"></i> Welcome Back</div>
                 <div class="hero-title">{{ request.user.username }}</div>
-                <div class="hero-sub">Manage your savings, withdrawals and loans easily</div>
+                <div class="hero-sub">Manage your savings, withdrawals and loans easily.</div>
             </div>
 
-            <div class="d-flex gap-2 flex-wrap">
+            <div class="hero-tools" aria-label="Quick access">
+                <button type="button" class="hero-tool" data-bs-toggle="modal" data-bs-target="#notificationModal" aria-label="Notifications" title="Notifications">
+                    <i class="fa-solid fa-bell"></i>
+                    {% if unread_notifications %}<span class="badge bg-danger rounded-pill notification-badge">{{ unread_notifications }}</span>{% endif %}
+                </button>
 
-                <a href="{% url 'home' %}" class="rj-btn btn-home text-decoration-none">Home</a>
-                <a href="{% url 'logout' %}" class="rj-btn btn-logout text-decoration-none">Logout</a>
+                <button type="button" class="hero-tool" data-bs-toggle="modal" data-bs-target="#reminderModal" aria-label="Savings reminders" title="Savings reminders">
+                    <i class="fa-solid fa-clock"></i>
+                    {% if reminder_count %}<span class="badge bg-danger rounded-pill notification-badge">{{ reminder_count }}</span>{% endif %}
+                </button>
 
+                <button type="button" class="hero-tool" onclick="toggleSupportPanel()" aria-label="Support" title="Support">
+                    <i class="fa-solid fa-headset"></i>
+                </button>
             </div>
-
         </div>
-
     </div>
-
 </div>
 
-    <!-- QUICK TOOLS -->
-<!-- QUICK TOOLS -->
-<div class="quick-tools">
-
-
-<!-- SMART SUPPORT SEARCH -->
-
-<div class="support-search-box">
-
-<input
-type="text"
-id="supportSearch"
-placeholder="🔎 Search for agents..."
-autocomplete="off">
-
-
-<span class="support-search-icon">
-
-</span>
-
-
-<div id="searchResults" class="search-results"></div>
-
+<!-- SUPPORT SEARCH: opened by the headset icon; no card/button toolbar -->
+<div id="supportPanel" class="support-panel">
+    <div class="support-panel-inner">
+        <input type="text" id="supportSearch" placeholder="Search for an agent..." autocomplete="off">
+        <span class="support-search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+        <div id="searchResults" class="search-results"></div>
+    </div>
 </div>
-
-</div>
-<!-- ================= NOTIFICATION TOOLBAR ================= -->
-
-<div class="notification-toolbar">
-
-
-    <!-- ================= NOTIFICATIONS BUTTON ================= -->
-
-    <button class="tool-btn btn btn-success"
-            data-bs-toggle="modal"
-            data-bs-target="#notificationModal">
-
-        🔔 Notifications
-
-        {% if unread_notifications %}
-        <span class="badge bg-danger rounded-pill notification-badge">
-            {{ unread_notifications }}
-        </span>
-        {% endif %}
-
-    </button>
-
-
-
-    <!-- ================= SAVINGS REMINDER BUTTON ================= -->
-
-    <button class="tool-btn btn btn-warning"
-            data-bs-toggle="modal"
-            data-bs-target="#reminderModal">
-
-        ⏰ Savings Reminder
-
-
-        {% if reminder_count %}
-        <span class="badge bg-danger rounded-pill notification-badge">
-            {{ reminder_count }}
-        </span>
-        {% endif %}
-
-
-    </button>
-
-
-</div>
-
-
-
 
 <!-- =====================================================
                     SAVINGS REMINDER MODAL
@@ -1473,7 +1447,7 @@ autocomplete="off">
                     <a href="{% url 'mark_reminders_read' %}"
                        class="btn btn-success w-100 fw-bold">
 
-                        ✓ Mark Reminders Read
+                        <i class="fa-solid fa-check"></i> Mark Reminders Read
 
                     </a>
 
@@ -1529,17 +1503,17 @@ autocomplete="off">
             <button class="action-btn save-btn"
                     data-bs-toggle="modal"
                     data-bs-target="#choosePlanModal">
-                💰 Savings
+                <i class="fa-solid fa-piggy-bank"></i> Savings
             </button>
 
             <button class="action-btn withdraw-btn"
                     data-bs-toggle="modal"
                     data-bs-target="#withdrawModal">
-                💸 Withdraw
+                <i class="fa-solid fa-money-bill-transfer"></i> Withdraw
             </button>
 
             <a href="{% url 'request_loan' %}" class="action-btn loan-btn">
-                🏦 Loan
+                <i class="fa-solid fa-building-columns"></i> Loan
             </a>
 
         </div>
@@ -1562,7 +1536,7 @@ autocomplete="off">
     </h3>
 
     <div class="stat-icon">
-        📅
+        <i class="fa-solid fa-calendar-day"></i>
     </div>
 
 </div>
@@ -1578,7 +1552,7 @@ autocomplete="off">
     </h3>
 
     <div class="stat-icon">
-        📆
+        <i class="fa-solid fa-calendar-week"></i>
     </div>
 
 </div>
@@ -1594,7 +1568,7 @@ autocomplete="off">
     </h3>
 
     <div class="stat-icon">
-        🗓️
+        <i class="fa-solid fa-calendar-days"></i>️
     </div>
 
 </div>
@@ -1610,7 +1584,7 @@ autocomplete="off">
     </h3>
 
     <div class="stat-icon">
-        💸
+        <i class="fa-solid fa-money-bill-transfer"></i>
     </div>
 
 </div>
@@ -1626,7 +1600,7 @@ autocomplete="off">
     </h3>
 
     <div class="stat-icon">
-        🏦
+        <i class="fa-solid fa-building-columns"></i>
     </div>
 
 </div>
@@ -1644,7 +1618,7 @@ autocomplete="off">
     <div class="section-header header-green d-flex justify-content-between align-items-center">
 
         <span>
-            💰 Savings History
+            <i class="fa-solid fa-piggy-bank"></i> Savings History
         </span>
 
 
@@ -1681,7 +1655,7 @@ autocomplete="off">
 
                 <h6 class="fw-bold mb-3">
 
-                    📅 Daily Savings Monthly Status
+                    <i class="fa-solid fa-calendar-day"></i> Daily Savings Monthly Status
 
                 </h6>
 
@@ -1756,7 +1730,7 @@ autocomplete="off">
 
                     <span class="badge bg-primary">
 
-                        🟢 Active
+                        <i class="fa-solid fa-circle" style="color:#16a34a"></i> Active
 
                     </span>
 
@@ -1769,7 +1743,7 @@ autocomplete="off">
 
                     <span class="badge bg-warning text-dark">
 
-                        🟡 Behind
+                        <i class="fa-solid fa-circle" style="color:#f59e0b"></i> Behind
 
                     </span>
 
@@ -2065,7 +2039,7 @@ autocomplete="off">
 
     <div class="section-header header-yellow d-flex justify-content-between align-items-center">
 
-        <span>💸 Withdrawal History</span>
+        <span><i class="fa-solid fa-money-bill-transfer"></i> Withdrawal History</span>
 
         <button
             class="btn btn-light btn-sm fw-bold"
@@ -2227,7 +2201,7 @@ autocomplete="off">
 <div class="section-card">
 
     <div class="section-header header-blue d-flex justify-content-between align-items-center">
-        <span>🏦 Loan History</span>
+        <span><i class="fa-solid fa-building-columns"></i> Loan History</span>
 
         <button class="btn btn-light btn-sm fw-bold"
                 onclick="toggleSection('loanHistory', this)">
@@ -2434,7 +2408,7 @@ autocomplete="off">
 
 
 <h6 class="fw-bold mb-2">
-💳 Pay Before Submitting
+<i class="fa-solid fa-credit-card"></i> Pay Before Submitting
 </h6>
 
 
@@ -2608,7 +2582,7 @@ Upload Real Payment Receipt
 <div class="alert alert-info small">
 
 
-📌 Upload your actual bank/app payment receipt.
+<i class="fa-solid fa-thumbtack"></i> Upload your actual bank/app payment receipt.
 
 
 <br>
@@ -2770,7 +2744,7 @@ Submit Daily Savings
 
 
 <h6 class="fw-bold mb-2">
-💳 Pay Before Submitting
+<i class="fa-solid fa-credit-card"></i> Pay Before Submitting
 </h6>
 
 
@@ -3014,7 +2988,7 @@ Upload Real Payment Receipt
 <div class="alert alert-info small">
 
 
-📌 Upload the actual payment receipt from your bank/app.
+<i class="fa-solid fa-thumbtack"></i> Upload the actual payment receipt from your bank/app.
 
 
 <br>
@@ -3189,7 +3163,7 @@ Submit Weekly Savings
 
 
 <h6 class="fw-bold mb-2">
-💳 Pay Before Submitting
+<i class="fa-solid fa-credit-card"></i> Pay Before Submitting
 </h6>
 
 
@@ -3419,7 +3393,7 @@ Upload Real Payment Receipt
 <div class="alert alert-info small">
 
 
-📌 Upload your original payment receipt.
+<i class="fa-solid fa-thumbtack"></i> Upload your original payment receipt.
 
 
 <br>
@@ -3552,7 +3526,7 @@ Submit Monthly Savings
 
             <div class="modal-header bg-warning">
                 <h5 class="fw-bold mb-0">
-                    💸 Withdraw Funds
+                    <i class="fa-solid fa-money-bill-transfer"></i> Withdraw Funds
                 </h5>
 
                 <button type="button"
@@ -3686,7 +3660,7 @@ Submit Monthly Savings
             <div class="d-flex justify-content-between align-items-center w-100">
 
                 <h5 class="fw-bold mb-0">
-                    🔔 Notifications
+                    <i class="fa-solid fa-bell"></i> Notifications
                 </h5>
 
                 <div class="d-flex align-items-center gap-2">
@@ -3751,7 +3725,7 @@ Submit Monthly Savings
     </a>
 
     <small class="text-muted d-block mt-2">
-        📄 Tap the receipt to view it full size.
+        <i class="fa-solid fa-file-lines"></i> Tap the receipt to view it full size.
     </small>
 
 </div>
@@ -3774,7 +3748,7 @@ Submit Monthly Savings
 
             <div class="text-center text-muted py-4">
 
-                <div style="font-size:40px;">🔔</div>
+                <div style="font-size:40px;"><i class="fa-solid fa-bell"></i></div>
 
                 <p class="mb-0">
                     No notifications available
@@ -3854,7 +3828,7 @@ Submit Monthly Savings
                        class="btn btn-success w-100 fw-bold">
 
 
-                        ✓ Mark Reminders Read
+                        <i class="fa-solid fa-check"></i> Mark Reminders Read
 
 
                     </a>
@@ -3987,7 +3961,38 @@ Submit Monthly Savings
 
 
 <!-- ================= JS ================= -->
+<!-- ================= MOBILE APP BOTTOM NAVIGATION ================= -->
+<nav class="bottom-app-nav" aria-label="Main navigation">
+    <a href="#dashboard" class="bottom-nav-item active" onclick="setActiveNav(this)">
+        <i class="fa-solid fa-house"></i>
+        <span>Dashboard</span>
+    </a>
+    <a href="{% url 'home' %}#about" class="bottom-nav-item" onclick="setActiveNav(this)">
+        <i class="fa-solid fa-circle-info"></i>
+        <span>About</span>
+    </a>
+    <a href="{% url 'logout' %}" class="bottom-nav-item">
+        <i class="fa-solid fa-right-from-bracket"></i>
+        <span>Logout</span>
+    </a>
+</nav>
+
 <script>
+function toggleSupportPanel(){
+    const panel=document.getElementById("supportPanel");
+    if(!panel) return;
+    panel.classList.toggle("open");
+    if(panel.classList.contains("open")){
+        const input=document.getElementById("supportSearch");
+        if(input) setTimeout(()=>input.focus(),80);
+    }
+}
+function setActiveNav(el){
+    document.querySelectorAll(".bottom-nav-item").forEach(item=>item.classList.remove("active"));
+    el.classList.add("active");
+}
+
+
 function openSelectedPlan(){
 
     let plan = document.getElementById("planSelect").value;
@@ -4181,9 +4186,9 @@ if (searchBox && resultsBox) {
 
                             <strong>${person.name || "Unknown"}</strong><br>
 
-                            👤 ${person.role || "Agent"}<br>
+                            <i class="fa-solid fa-user"></i> ${person.role || "Agent"}<br>
 
-                            📞 
+                            <i class="fa-solid fa-phone"></i> 
                             <a href="tel:${person.phone || ''}">
                                 ${person.phone || "No phone"}
                             </a>
@@ -4240,9 +4245,9 @@ if (searchBox && resultsBox) {
 
                             <strong>${person.name}</strong><br>
 
-                            👤 ${person.role}<br>
+                            <i class="fa-solid fa-user"></i> ${person.role}<br>
 
-                            📞 
+                            <i class="fa-solid fa-phone"></i> 
                             <a href="tel:${person.phone}">
                                 ${person.phone}
                             </a>
@@ -4368,4 +4373,5 @@ resetInactivityTimer();
 }  
 </script>
 
-{% endblock %}
+</body>
+</html>
