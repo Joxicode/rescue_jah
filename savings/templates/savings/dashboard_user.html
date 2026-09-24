@@ -1367,7 +1367,6 @@ background:linear-gradient(135deg,#dc2626,#ef4444);
 
 <button type="button"
         class="hero-tool"
-        onclick="openWhatsAppSupport()"
         aria-label="WhatsApp Support"
         title="WhatsApp Support">
     <i class="fa-brands fa-whatsapp"></i>
@@ -3881,25 +3880,6 @@ function setActiveNav(el) {
     if (el) {
         el.classList.add("active");
     }
-}
-
-
-/* =========================================================
-   WHATSAPP SUPPORT
-========================================================= */
-
-function openWhatsAppSupport() {
-
-    const whatsappNumber = "2347076479800";
-
-    const message = encodeURIComponent(
-        "Hello Rescue Jah Venture Support, I need assistance with my account."
-    );
-
-    const whatsappURL =
-        "https://wa.me/" + whatsappNumber + "?text=" + message;
-
-    window.open(whatsappURL, "_blank");
 }
 
 
