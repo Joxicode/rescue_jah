@@ -22,9 +22,9 @@ DEBUG = os.getenv("DEBUG", "False") == "True"
 ALLOWED_HOSTS = [
     "127.0.0.1",
     "localhost",
-   ".onrender.com",
-   "rescuejah.com",
-   "www.rescuejah.com",
+ #  ".onrender.com",
+ #  "rescuejah.com",
+ #  "www.rescuejah.com",
 ]
 
 # =====================================================
