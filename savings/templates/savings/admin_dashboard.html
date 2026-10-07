@@ -1,695 +1,905 @@
-{% extends "savings/base.html" %}
-{% block title %}Admin Dashboard{% endblock %}
-
-{% block content %}
-
-<style>
-
-/* =====================================================
-   VARIABLES
-===================================================== */
-
-:root{
-    --green:#16a34a;
-    --green-dark:#065f46;
-    --blue:#2563eb;
-    --orange:#ea580c;
-    --red:#dc2626;
-    --purple:#7c3aed;
-    --bg:#f4f7fb;
-    --white:#ffffff;
-    --border:#e5e7eb;
-    --text:#334155;
-    --muted:#64748b;
-    --sidebar:#0f172a;
-    --sidebar-hover:#1e293b;
-}
-
-
-/* =====================================================
-   GLOBAL
-===================================================== */
-
-*{
-    box-sizing:border-box;
-}
-
-body{
-    margin:0;
-    background:var(--bg);
-    font-family:"Segoe UI",Arial,sans-serif;
-    color:var(--text);
-}
-
-img{
-    max-width:100%;
-}
-
-.table-responsive{
-    overflow-x:auto;
-}
-
-.table{
-    width:100%;
-    min-width:900px;
-    margin:0;
-    vertical-align:middle;
-}
-
-.table th{
-    white-space:nowrap;
-    font-size:13px;
-    color:#64748b;
-    font-weight:700;
-    padding:15px;
-}
-
-.table td{
-    padding:15px;
-    vertical-align:middle;
-}
-
-.badge{
-    font-weight:600;
-}
-
-
-/* =====================================================
-   SIDEBAR
-===================================================== */
-
-.admin-sidebar{
-    position:fixed;
-    left:0;
-    top:0;
-    bottom:0;
-    width:250px;
-    background:var(--sidebar);
-    color:white;
-    padding:20px 14px;
-    z-index:10000;
-    overflow-y:auto;
-    transition:.25s ease;
-}
-
-
-/* BRAND */
-
-.sidebar-brand{
-    padding:8px 12px 25px;
-    margin-bottom:15px;
-    border-bottom:1px solid rgba(255,255,255,.1);
-}
-
-.sidebar-brand h2{
-    margin:0;
-    font-size:20px;
-    font-weight:800;
-}
-
-.sidebar-brand small{
-    display:block;
-    color:#94a3b8;
-    margin-top:5px;
-}
-
-
-/* MENU */
-
-.sidebar-menu{
-    display:flex;
-    flex-direction:column;
-    gap:5px;
-}
-
-.sidebar-btn{
-    width:100%;
-    border:none;
-    background:transparent;
-    color:#cbd5e1;
-    padding:13px 14px;
-    border-radius:10px;
-    text-align:left;
-    cursor:pointer;
-    font-size:14px;
-    font-weight:600;
-    display:flex;
-    align-items:center;
-    gap:12px;
-    text-decoration:none;
-    transition:.2s;
-}
-
-.sidebar-btn:hover{
-    background:var(--sidebar-hover);
-    color:white;
-}
-
-.sidebar-btn.active{
-    background:var(--green);
-    color:white;
-}
-
-.sidebar-icon{
-    width:24px;
-    text-align:center;
-    font-size:17px;
-}
-
-.sidebar-divider{
-    height:1px;
-    background:rgba(255,255,255,.1);
-    margin:12px 5px;
-}
-
-
-/* =====================================================
-   MAIN CONTENT
-===================================================== */
-
-.admin-main{
-    margin-left:250px;
-    min-height:100vh;
-}
-
-
-/* =====================================================
-   TOP HEADER
-===================================================== */
-
-.admin-topbar{
-    background:linear-gradient(
-        135deg,
-        var(--green-dark),
-        var(--green)
-    );
-
-    color:white;
-
-    padding:20px 25px;
-
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-}
-
-.admin-topbar h1{
-    margin:0;
-    font-size:23px;
-    font-weight:800;
-}
-
-.admin-topbar p{
-    margin:5px 0 0;
-    opacity:.9;
-    font-size:13px;
-}
-
-
-/* MOBILE MENU BUTTON */
-
-.mobile-menu-btn{
-    display:none;
-    border:none;
-    background:white;
-    color:#0f172a;
-    font-size:22px;
-    padding:8px 12px;
-    border-radius:8px;
-    cursor:pointer;
-}
-
-
-/* =====================================================
-   PAGE SECTIONS
-===================================================== */
-
-.dashboard-section{
-    display:none;
-    padding:25px;
-    animation:fadeIn .2s ease;
-}
-
-.dashboard-section.active{
-    display:block;
-}
-
-@keyframes fadeIn{
-    from{
-        opacity:0;
-        transform:translateY(5px);
-    }
-
-    to{
-        opacity:1;
-        transform:translateY(0);
-    }
-}
-
-
-/* SECTION TITLE */
-
-.section-title{
-    margin-bottom:20px;
-}
-
-.section-title h2{
-    margin:0;
-    color:#0f172a;
-    font-size:24px;
-    font-weight:800;
-}
-
-.section-title p{
-    margin:6px 0 0;
-    color:var(--muted);
-}
-
-
-/* =====================================================
-   STATISTICS
-===================================================== */
-
-.stats-grid{
-    display:grid;
-    grid-template-columns:
-        repeat(auto-fit,minmax(220px,1fr));
-
-    gap:20px;
-}
-
-.stat-card{
-    position:relative;
-    overflow:hidden;
-    color:#fff;
-    border-radius:20px;
-    padding:25px;
-    box-shadow:0 8px 25px rgba(0,0,0,.08);
-}
-
-.stat-card small{
-    font-size:13px;
-    opacity:.9;
-}
-
-.stat-card h3{
-    font-size:28px;
-    font-weight:800;
-    margin:8px 0 0;
-}
-
-.stat-icon{
-    position:absolute;
-    right:20px;
-    bottom:10px;
-    opacity:.12;
-    font-size:52px;
-}
-
-.stat-green{
-    background:linear-gradient(135deg,#16a34a,#22c55e);
-}
-
-.stat-blue{
-    background:linear-gradient(135deg,#2563eb,#3b82f6);
-}
-
-.stat-orange{
-    background:linear-gradient(135deg,#ea580c,#fb923c);
-}
-
-.stat-red{
-    background:linear-gradient(135deg,#dc2626,#ef4444);
-}
-
-.stat-purple{
-    background:linear-gradient(135deg,#7c3aed,#8b5cf6);
-}
-
-
-/* =====================================================
-   GENERAL CARDS
-===================================================== */
-
-.notification-card,
-.report-card,
-.section-card,
-.client-card,
-.mini-card{
-    border-radius:20px;
-    overflow:hidden;
-    margin-bottom:25px;
-    box-shadow:0 8px 25px rgba(0,0,0,.05);
-}
-
-
-/* =====================================================
-   NOTIFICATIONS
-===================================================== */
-
-.notification-card{
-    background:white;
-}
-
-.notification-header{
-    background:linear-gradient(
-        135deg,
-        #1d4ed8,
-        #2563eb
-    );
-
-    color:white;
-
-    padding:18px 22px;
-
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    flex-wrap:wrap;
-    gap:15px;
-}
-
-.notification-body{
-    display:none;
-    max-height:500px;
-    overflow-y:auto;
-    padding:20px;
-}
-
-.notification-item{
-    background:#f8fafc;
-    border-left:4px solid var(--blue);
-    border-radius:15px;
-    padding:18px;
-    margin-bottom:15px;
-}
-
-
-/* =====================================================
-   FINANCIAL REPORTS
-===================================================== */
-
-.report-card{
-    background:linear-gradient(
-        135deg,
-        #0f766e,
-        #16a34a
-    );
-
-    color:white;
-
-    padding:30px;
-}
-
-.report-card h3{
-    margin-top:0;
-    font-weight:800;
-}
-
-.report-card p{
-    line-height:1.7;
-}
-
-.report-buttons{
-    display:flex;
-    gap:10px;
-    flex-wrap:wrap;
-    justify-content:flex-end;
-}
-
-.report-btn{
-    display:inline-block;
-    background:white;
-    color:#065f46;
-    padding:10px 15px;
-    border-radius:10px;
-    text-decoration:none;
-    font-weight:700;
-    font-size:13px;
-    transition:.2s;
-}
-
-.report-btn:hover{
-    background:#dcfce7;
-    color:#065f46;
-    transform:translateY(-1px);
-}
-
-
-/* =====================================================
-   CLIENT RECORDS
-===================================================== */
-
-.section-card{
-    background:white;
-}
-
-.section-top{
-    background:linear-gradient(
-        135deg,
-        var(--green-dark),
-        var(--green)
-    );
-
-    color:white;
-
-    padding:18px 22px;
-
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    flex-wrap:wrap;
-    gap:15px;
-}
-
-.section-body{
-    display:none;
-    padding:20px;
-}
-
-
-/* SEARCH */
-
-.search-box{
-    width:320px;
-    max-width:100%;
-}
-
-.search-box input{
-    width:100%;
-    border:none;
-    outline:none;
-    background:white;
-    border-radius:40px;
-    padding:11px 18px;
-}
-
-
-/* =====================================================
-   CLIENT CARD
-===================================================== */
-
-.client-card{
-    background:white;
-    border:1px solid var(--border);
-}
-
-.client-header{
-    background:#f8fafc;
-    padding:20px;
-
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-
-    flex-wrap:wrap;
-    gap:15px;
-}
-
-.client-body{
-    display:none;
-    padding:20px;
-}
-
-
-/* =====================================================
-   MINI CARDS
-===================================================== */
-
-.mini-card{
-    background:white;
-    border:1px solid var(--border);
-}
-
-.mini-header{
-    background:#eef6ff;
-
-    padding:15px 20px;
-
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-
-    flex-wrap:wrap;
-}
-
-.mini-body{
-    display:none;
-    padding:20px;
-}
-
-
-/* =====================================================
-   BUTTONS
-===================================================== */
-
-.open-btn{
-    background:white;
-    color:var(--green);
-    border:none;
-    padding:8px 18px;
-    border-radius:8px;
-    font-weight:700;
-    cursor:pointer;
-}
-
-.action-btns{
-    display:flex;
-    align-items:center;
-    gap:8px;
-    flex-wrap:wrap;
-    min-width:230px;
-}
-
-.action-btns .btn{
-    flex:0 0 auto;
-    white-space:nowrap;
-    padding:6px 12px;
-    font-size:12px;
-    border-radius:8px;
-}
-
-
-/* =====================================================
-   IMAGES
-===================================================== */
-
-td img{
-    width:55px;
-    height:55px;
-    object-fit:cover;
-    border-radius:8px;
-    border:2px solid #e2e8f0;
-}
-
-
-/* =====================================================
-   MOBILE
-===================================================== */
-
-@media(max-width:992px){
-
-    .admin-sidebar{
-        transform:translateX(-100%);
-    }
-
-    .admin-sidebar.open{
-        transform:translateX(0);
-    }
-
-    .admin-main{
-        margin-left:0;
-    }
-
-    .mobile-menu-btn{
-        display:block;
-    }
-
-    .admin-topbar{
-        padding:15px;
-    }
-
-    .dashboard-section{
-        padding:15px;
-    }
-
-    .report-buttons{
-        justify-content:flex-start;
-    }
-
-    .search-box{
-        width:100%;
-    }
-
-}
-
-
-@media(max-width:768px){
-
-    .stats-grid{
-        grid-template-columns:1fr;
-    }
-
-    .admin-topbar h1{
-        font-size:19px;
-    }
-
-    .section-top,
-    .notification-header,
-    .client-header,
-    .mini-header{
-        align-items:flex-start;
-    }
-
-    .table{
-        min-width:850px;
-    }
-
-    .report-card{
-        padding:20px;
-    }
-
-    .report-buttons{
-        flex-direction:column;
-    }
-
-    .report-btn{
-        width:100%;
-        text-align:center;
-    }
-
-}
-
-
-/* =====================================================
-   MOBILE SIDEBAR OVERLAY
-===================================================== */
-
-.sidebar-overlay{
-    display:none;
-    position:fixed;
-    inset:0;
-    background:rgba(0,0,0,.45);
-    z-index:9999;
-}
-
-@media(max-width:992px){
-
-    .sidebar-overlay.active{
-        display:block;
-    }
-
-}
-
-</style>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard</title>
+
+    <!-- Bootstrap CSS -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <style>
+
+        /* =====================================================
+           VARIABLES
+        ===================================================== */
+
+        :root{
+            --green:#16a34a;
+            --green-dark:#065f46;
+            --blue:#2563eb;
+            --orange:#ea580c;
+            --red:#dc2626;
+            --purple:#7c3aed;
+
+            --bg:#f4f7fb;
+            --white:#ffffff;
+            --border:#e5e7eb;
+            --text:#334155;
+            --muted:#64748b;
+
+            --sidebar:#0f172a;
+            --sidebar-hover:#1e293b;
+        }
+
+
+        /* =====================================================
+           GLOBAL
+        ===================================================== */
+
+        *{
+            box-sizing:border-box;
+        }
+
+        html{
+            scroll-behavior:smooth;
+        }
+
+        body{
+            margin:0;
+            padding:0;
+            background:var(--bg);
+            font-family:"Segoe UI",Arial,sans-serif;
+            color:var(--text);
+        }
+
+        img{
+            max-width:100%;
+        }
+
+        button,
+        a,
+        input{
+            font-family:inherit;
+        }
+
+        .table-responsive{
+            overflow-x:auto;
+        }
+
+        .table{
+            width:100%;
+            min-width:900px;
+            margin:0;
+            vertical-align:middle;
+        }
+
+        .table th{
+            white-space:nowrap;
+            font-size:13px;
+            color:#64748b;
+            font-weight:700;
+            padding:15px;
+        }
+
+        .table td{
+            padding:15px;
+            vertical-align:middle;
+        }
+
+        .badge{
+            font-weight:600;
+        }
+
+
+        /* =====================================================
+           SIDEBAR
+        ===================================================== */
+
+        .admin-sidebar{
+            position:fixed;
+            left:0;
+            top:0;
+            bottom:0;
+
+            width:250px;
+
+            background:var(--sidebar);
+            color:white;
+
+            padding:20px 14px;
+
+            z-index:10000;
+
+            overflow-y:auto;
+
+            transition:.25s ease;
+        }
+
+
+        /* BRAND */
+
+        .sidebar-brand{
+            padding:8px 12px 25px;
+            margin-bottom:15px;
+
+            border-bottom:1px solid rgba(255,255,255,.1);
+        }
+
+        .sidebar-brand h2{
+            margin:0;
+            font-size:20px;
+            font-weight:800;
+        }
+
+        .sidebar-brand small{
+            display:block;
+            color:#94a3b8;
+            margin-top:5px;
+        }
+
+
+        /* MENU */
+
+        .sidebar-menu{
+            display:flex;
+            flex-direction:column;
+            gap:5px;
+        }
+
+        .sidebar-btn{
+            width:100%;
+
+            border:none;
+            background:transparent;
+
+            color:#cbd5e1;
+
+            padding:13px 14px;
+
+            border-radius:10px;
+
+            text-align:left;
+            cursor:pointer;
+
+            font-size:14px;
+            font-weight:600;
+
+            display:flex;
+            align-items:center;
+            gap:12px;
+
+            text-decoration:none;
+
+            transition:.2s;
+        }
+
+        .sidebar-btn:hover{
+            background:var(--sidebar-hover);
+            color:white;
+        }
+
+        .sidebar-btn.active{
+            background:var(--green);
+            color:white;
+        }
+
+        .sidebar-icon{
+            width:24px;
+            text-align:center;
+            font-size:17px;
+        }
+
+        .sidebar-divider{
+            height:1px;
+            background:rgba(255,255,255,.1);
+            margin:12px 5px;
+        }
+
+
+        /* =====================================================
+           MAIN CONTENT
+        ===================================================== */
+
+        .admin-main{
+            margin-left:250px;
+            min-height:100vh;
+        }
+
+
+        /* =====================================================
+           TOP HEADER
+        ===================================================== */
+
+        .admin-topbar{
+            background:linear-gradient(
+                135deg,
+                var(--green-dark),
+                var(--green)
+            );
+
+            color:white;
+
+            padding:20px 25px;
+
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+
+            position:sticky;
+            top:0;
+
+            z-index:1000;
+        }
+
+        .admin-topbar h1{
+            margin:0;
+            font-size:23px;
+            font-weight:800;
+        }
+
+        .admin-topbar p{
+            margin:5px 0 0;
+            opacity:.9;
+            font-size:13px;
+        }
+
+
+        /* MOBILE MENU BUTTON */
+
+        .mobile-menu-btn{
+            display:none;
+
+            border:none;
+
+            background:white;
+            color:#0f172a;
+
+            font-size:22px;
+
+            padding:8px 12px;
+
+            border-radius:8px;
+
+            cursor:pointer;
+        }
+
+
+        /* =====================================================
+           PAGE SECTIONS
+        ===================================================== */
+
+        .dashboard-section{
+            display:none;
+
+            padding:25px;
+
+            animation:fadeIn .2s ease;
+        }
+
+        .dashboard-section.active{
+            display:block;
+        }
+
+        @keyframes fadeIn{
+
+            from{
+                opacity:0;
+                transform:translateY(5px);
+            }
+
+            to{
+                opacity:1;
+                transform:translateY(0);
+            }
+
+        }
+
+
+        /* =====================================================
+           SECTION TITLE
+        ===================================================== */
+
+        .section-title{
+            margin-bottom:20px;
+        }
+
+        .section-title h2{
+            margin:0;
+
+            color:#0f172a;
+
+            font-size:24px;
+            font-weight:800;
+        }
+
+        .section-title p{
+            margin:6px 0 0;
+            color:var(--muted);
+        }
+
+
+        /* =====================================================
+           STATISTICS
+        ===================================================== */
+
+        .stats-grid{
+            display:grid;
+
+            grid-template-columns:
+                repeat(auto-fit,minmax(220px,1fr));
+
+            gap:20px;
+        }
+
+        .stat-card{
+            position:relative;
+
+            overflow:hidden;
+
+            color:#fff;
+
+            border-radius:20px;
+
+            padding:25px;
+
+            box-shadow:
+                0 8px 25px rgba(0,0,0,.08);
+        }
+
+        .stat-card small{
+            font-size:13px;
+            opacity:.9;
+        }
+
+        .stat-card h3{
+            font-size:28px;
+            font-weight:800;
+
+            margin:8px 0 0;
+        }
+
+        .stat-icon{
+            position:absolute;
+
+            right:20px;
+            bottom:10px;
+
+            opacity:.12;
+
+            font-size:52px;
+        }
+
+        .stat-green{
+            background:
+                linear-gradient(
+                    135deg,
+                    #16a34a,
+                    #22c55e
+                );
+        }
+
+        .stat-blue{
+            background:
+                linear-gradient(
+                    135deg,
+                    #2563eb,
+                    #3b82f6
+                );
+        }
+
+        .stat-orange{
+            background:
+                linear-gradient(
+                    135deg,
+                    #ea580c,
+                    #fb923c
+                );
+        }
+
+        .stat-red{
+            background:
+                linear-gradient(
+                    135deg,
+                    #dc2626,
+                    #ef4444
+                );
+        }
+
+        .stat-purple{
+            background:
+                linear-gradient(
+                    135deg,
+                    #7c3aed,
+                    #8b5cf6
+                );
+        }
+
+
+        /* =====================================================
+           GENERAL CARDS
+        ===================================================== */
+
+        .notification-card,
+        .report-card,
+        .section-card,
+        .client-card,
+        .mini-card{
+
+            border-radius:20px;
+
+            overflow:hidden;
+
+            margin-bottom:25px;
+
+            box-shadow:
+                0 8px 25px rgba(0,0,0,.05);
+        }
+
+
+        /* =====================================================
+           NOTIFICATIONS
+        ===================================================== */
+
+        .notification-card{
+            background:white;
+        }
+
+        .notification-header{
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #1d4ed8,
+                    #2563eb
+                );
+
+            color:white;
+
+            padding:18px 22px;
+
+            display:flex;
+
+            justify-content:space-between;
+
+            align-items:center;
+
+            flex-wrap:wrap;
+
+            gap:15px;
+        }
+
+        .notification-body{
+
+            display:none;
+
+            max-height:500px;
+
+            overflow-y:auto;
+
+            padding:20px;
+        }
+
+        .notification-item{
+
+            background:#f8fafc;
+
+            border-left:4px solid var(--blue);
+
+            border-radius:15px;
+
+            padding:18px;
+
+            margin-bottom:15px;
+        }
+
+
+        /* =====================================================
+           FINANCIAL REPORTS
+        ===================================================== */
+
+        .report-card{
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #0f766e,
+                    #16a34a
+                );
+
+            color:white;
+
+            padding:30px;
+        }
+
+        .report-card h3{
+            margin-top:0;
+            font-weight:800;
+        }
+
+        .report-card p{
+            line-height:1.7;
+        }
+
+        .report-buttons{
+
+            display:flex;
+
+            gap:10px;
+
+            flex-wrap:wrap;
+
+            justify-content:flex-end;
+        }
+
+        .report-btn{
+
+            display:inline-block;
+
+            background:white;
+
+            color:#065f46;
+
+            padding:10px 15px;
+
+            border-radius:10px;
+
+            text-decoration:none;
+
+            font-weight:700;
+
+            font-size:13px;
+
+            transition:.2s;
+        }
+
+        .report-btn:hover{
+
+            background:#dcfce7;
+
+            color:#065f46;
+
+            transform:translateY(-1px);
+        }
+
+
+        /* =====================================================
+           CLIENT RECORDS
+        ===================================================== */
+
+        .section-card{
+            background:white;
+        }
+
+        .section-top{
+
+            background:
+                linear-gradient(
+                    135deg,
+                    var(--green-dark),
+                    var(--green)
+                );
+
+            color:white;
+
+            padding:18px 22px;
+
+            display:flex;
+
+            justify-content:space-between;
+
+            align-items:center;
+
+            flex-wrap:wrap;
+
+            gap:15px;
+        }
+
+        .section-body{
+
+            display:none;
+
+            padding:20px;
+        }
+
+
+        /* SEARCH */
+
+        .search-box{
+
+            width:320px;
+
+            max-width:100%;
+        }
+
+        .search-box input{
+
+            width:100%;
+
+            border:none;
+
+            outline:none;
+
+            background:white;
+
+            border-radius:40px;
+
+            padding:11px 18px;
+        }
+
+
+        /* =====================================================
+           CLIENT CARD
+        ===================================================== */
+
+        .client-card{
+
+            background:white;
+
+            border:1px solid var(--border);
+        }
+
+        .client-header{
+
+            background:#f8fafc;
+
+            padding:20px;
+
+            display:flex;
+
+            justify-content:space-between;
+
+            align-items:center;
+
+            flex-wrap:wrap;
+
+            gap:15px;
+        }
+
+        .client-body{
+
+            display:none;
+
+            padding:20px;
+        }
+
+
+        /* =====================================================
+           MINI CARDS
+        ===================================================== */
+
+        .mini-card{
+
+            background:white;
+
+            border:1px solid var(--border);
+        }
+
+        .mini-header{
+
+            background:#eef6ff;
+
+            padding:15px 20px;
+
+            display:flex;
+
+            justify-content:space-between;
+
+            align-items:center;
+
+            flex-wrap:wrap;
+        }
+
+        .mini-body{
+
+            display:none;
+
+            padding:20px;
+        }
+
+
+        /* =====================================================
+           BUTTONS
+        ===================================================== */
+
+        .open-btn{
+
+            background:white;
+
+            color:var(--green);
+
+            border:none;
+
+            padding:8px 18px;
+
+            border-radius:8px;
+
+            font-weight:700;
+
+            cursor:pointer;
+        }
+
+        .action-btns{
+
+            display:flex;
+
+            align-items:center;
+
+            gap:8px;
+
+            flex-wrap:wrap;
+
+            min-width:230px;
+        }
+
+        .action-btns .btn{
+
+            flex:0 0 auto;
+
+            white-space:nowrap;
+
+            padding:6px 12px;
+
+            font-size:12px;
+
+            border-radius:8px;
+        }
+
+
+        /* =====================================================
+           IMAGES
+        ===================================================== */
+
+        td img{
+
+            width:55px;
+            height:55px;
+
+            object-fit:cover;
+
+            border-radius:8px;
+
+            border:2px solid #e2e8f0;
+        }
+
+
+        /* =====================================================
+           SIDEBAR OVERLAY
+        ===================================================== */
+
+        .sidebar-overlay{
+
+            display:none;
+
+            position:fixed;
+
+            inset:0;
+
+            background:rgba(0,0,0,.45);
+
+            z-index:9999;
+        }
+
+
+        /* =====================================================
+           MOBILE
+        ===================================================== */
+
+        @media(max-width:992px){
+
+            .admin-sidebar{
+
+                transform:translateX(-100%);
+            }
+
+            .admin-sidebar.open{
+
+                transform:translateX(0);
+            }
+
+            .admin-main{
+
+                margin-left:0;
+            }
+
+            .mobile-menu-btn{
+
+                display:block;
+            }
+
+            .admin-topbar{
+
+                padding:15px;
+            }
+
+            .dashboard-section{
+
+                padding:15px;
+            }
+
+            .report-buttons{
+
+                justify-content:flex-start;
+            }
+
+            .search-box{
+
+                width:100%;
+            }
+
+            .sidebar-overlay.active{
+
+                display:block;
+            }
+
+        }
+
+
+        @media(max-width:768px){
+
+            .stats-grid{
+
+                grid-template-columns:1fr;
+            }
+
+            .admin-topbar h1{
+
+                font-size:19px;
+            }
+
+            .section-top,
+            .notification-header,
+            .client-header,
+            .mini-header{
+
+                align-items:flex-start;
+            }
+
+            .table{
+
+                min-width:850px;
+            }
+
+            .report-card{
+
+                padding:20px;
+            }
+
+            .report-buttons{
+
+                flex-direction:column;
+            }
+
+            .report-btn{
+
+                width:100%;
+
+                text-align:center;
+            }
+
+        }
+
+    </style>
+</head>
+
+
+<body>
 
 
 <!-- =====================================================
      SIDEBAR
 ===================================================== -->
 
-<aside class="admin-sidebar" id="adminSidebar">
+<aside
+    class="admin-sidebar"
+    id="adminSidebar"
+>
 
+    <!-- BRAND -->
 
     <div class="sidebar-brand">
 
@@ -704,14 +914,18 @@ td img{
     </div>
 
 
+    <!-- MENU -->
+
     <div class="sidebar-menu">
 
 
         <!-- STATISTICS -->
 
         <button
+            type="button"
             class="sidebar-btn active"
-            onclick="showDashboardSection('statistics',this)">
+            onclick="showDashboardSection('statistics',this)"
+        >
 
             <span class="sidebar-icon">
                 📊
@@ -727,8 +941,10 @@ td img{
         <!-- NOTIFICATIONS -->
 
         <button
+            type="button"
             class="sidebar-btn"
-            onclick="showDashboardSection('notifications',this)">
+            onclick="showDashboardSection('notifications',this)"
+        >
 
             <span class="sidebar-icon">
                 🔔
@@ -740,15 +956,17 @@ td img{
 
             {% if unread_notifications %}
 
-            <span style="
-                margin-left:auto;
-                background:#ef4444;
-                color:white;
-                padding:3px 7px;
-                border-radius:20px;
-                font-size:10px;
-                font-weight:800;
-            ">
+            <span
+                style="
+                    margin-left:auto;
+                    background:#ef4444;
+                    color:white;
+                    padding:3px 7px;
+                    border-radius:20px;
+                    font-size:10px;
+                    font-weight:800;
+                "
+            >
                 {{ unread_notifications }}
             </span>
 
@@ -760,8 +978,10 @@ td img{
         <!-- FINANCIAL REPORTS -->
 
         <button
+            type="button"
             class="sidebar-btn"
-            onclick="showDashboardSection('reports',this)">
+            onclick="showDashboardSection('reports',this)"
+        >
 
             <span class="sidebar-icon">
                 📄
@@ -777,8 +997,10 @@ td img{
         <!-- CLIENT RECORDS -->
 
         <button
+            type="button"
             class="sidebar-btn"
-            onclick="showDashboardSection('clients',this)">
+            onclick="showDashboardSection('clients',this)"
+        >
 
             <span class="sidebar-icon">
                 👥
@@ -798,7 +1020,8 @@ td img{
 
         <a
             href="{% url 'logout' %}"
-            class="sidebar-btn">
+            class="sidebar-btn"
+        >
 
             <span class="sidebar-icon">
                 🚪
@@ -810,19 +1033,21 @@ td img{
 
         </a>
 
-
     </div>
 
 </aside>
 
 
-<!-- MOBILE OVERLAY -->
+<!-- =====================================================
+     MOBILE OVERLAY
+===================================================== -->
 
 <div
     class="sidebar-overlay"
     id="sidebarOverlay"
-    onclick="closeAdminSidebar()">
-</div>
+    onclick="closeAdminSidebar()"
+></div>
+
 
 
 <!-- =====================================================
@@ -838,7 +1063,6 @@ td img{
 
     <header class="admin-topbar">
 
-
         <div>
 
             <h1>
@@ -853,16 +1077,18 @@ td img{
         </div>
 
 
+        <!-- MOBILE MENU -->
+
         <button
+            type="button"
             class="mobile-menu-btn"
-            onclick="toggleAdminSidebar()">
-
+            onclick="toggleAdminSidebar()"
+        >
             ☰
-
         </button>
 
-
     </header>
+
 
 
     <!-- =================================================
@@ -871,8 +1097,8 @@ td img{
 
     <section
         class="dashboard-section active"
-        id="statistics">
-
+        id="statistics"
+    >
 
         <div class="section-title">
 
@@ -984,11 +1210,10 @@ td img{
 
             </div>
 
-
         </div>
 
-
     </section>
+
 
 
     <!-- =================================================
@@ -997,8 +1222,8 @@ td img{
 
     <section
         class="dashboard-section"
-        id="notifications">
-
+        id="notifications"
+    >
 
         <div class="section-title">
 
@@ -1017,7 +1242,6 @@ td img{
 
 
             <div class="notification-header">
-
 
                 <div>
 
@@ -1041,86 +1265,76 @@ td img{
 
 
                 <button
+                    type="button"
                     class="btn btn-light btn-sm fw-bold"
                     onclick="toggleSection(
                         'notificationBody',
                         this
-                    )">
-
+                    )"
+                >
                     Show Notifications
-
                 </button>
-
 
             </div>
 
 
             <div
                 class="notification-body"
-                id="notificationBody">
-
+                id="notificationBody"
+            >
 
                 {% for notification in notifications %}
 
-
                 <div class="notification-item">
 
-
                     <h6 class="fw-bold mb-2">
-
                         {{ notification.title }}
-
                     </h6>
 
 
                     <p class="mb-3">
-
                         {{ notification.message }}
-
                     </p>
 
 
                     <div
-                        class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-
+                        class="
+                            d-flex
+                            justify-content-between
+                            align-items-center
+                            flex-wrap
+                            gap-2
+                        "
+                    >
 
                         <small>
-
                             {{ notification.created_at|date:"M d, Y h:i A" }}
-
                         </small>
 
 
                         {% if notification.is_read %}
 
                         <span class="badge bg-success">
-
                             ✓ Read
-
                         </span>
-
 
                         {% else %}
 
                         <a
                             href="{% url 'mark_notifications_read' %}"
-                            class="btn btn-success btn-sm">
-
+                            class="btn btn-success btn-sm"
+                        >
                             ✓ Mark as Read
-
                         </a>
 
                         {% endif %}
 
-
                     </div>
-
 
                 </div>
 
 
                 {% empty %}
-
 
                 <div class="text-center text-muted py-5">
 
@@ -1129,31 +1343,24 @@ td img{
                     </div>
 
                     <h5 class="mt-3">
-
                         No notifications available
-
                     </h5>
 
                     <p class="mb-0">
-
                         New notifications from the owner
                         will appear here.
-
                     </p>
 
                 </div>
 
-
                 {% endfor %}
-
 
             </div>
 
-
         </div>
 
-
     </section>
+
 
 
     <!-- =================================================
@@ -1162,8 +1369,8 @@ td img{
 
     <section
         class="dashboard-section"
-        id="reports">
-
+        id="reports"
+    >
 
         <div class="section-title">
 
@@ -1180,20 +1387,14 @@ td img{
 
         <div class="report-card">
 
-
-            <div
-                class="row align-items-center">
+            <div class="row align-items-center">
 
 
                 <div class="col-lg-8">
 
-
                     <h3 class="fw-bold">
-
                         📄 Financial Reports
-
                     </h3>
-
 
                     <p class="mb-0">
 
@@ -1204,57 +1405,48 @@ td img{
 
                     </p>
 
-
                 </div>
 
 
-                <div
-                    class="col-lg-4 mt-3 mt-lg-0">
-
+                <div class="col-lg-4 mt-3 mt-lg-0">
 
                     <div class="report-buttons">
 
 
                         <a
                             href="{% url 'generate_monthly_report' %}?type=daily"
-                            class="report-btn">
-
+                            class="report-btn"
+                        >
                             📅 Daily Report
-
                         </a>
 
 
                         <a
                             href="{% url 'generate_monthly_report' %}?type=monthly"
-                            class="report-btn">
-
+                            class="report-btn"
+                        >
                             📄 Monthly Report
-
                         </a>
 
 
                         <a
                             href="{% url 'generate_monthly_report' %}?type=yearly"
-                            class="report-btn">
-
+                            class="report-btn"
+                        >
                             📊 Yearly Report
-
                         </a>
 
 
                     </div>
 
-
                 </div>
-
 
             </div>
 
-
         </div>
 
-
     </section>
+
 
 
     <!-- =================================================
@@ -1263,8 +1455,8 @@ td img{
 
     <section
         class="dashboard-section"
-        id="clients">
-
+        id="clients"
+    >
 
         <div class="section-title">
 
@@ -1314,7 +1506,13 @@ td img{
 
 
                 <div
-                    class="d-flex align-items-center gap-2 flex-wrap">
+                    class="
+                        d-flex
+                        align-items-center
+                        gap-2
+                        flex-wrap
+                    "
+                >
 
 
                     <div class="search-box">
@@ -1322,66 +1520,58 @@ td img{
                         <input
                             type="text"
                             id="clientSearch"
-                            placeholder="🔍 Search username, email or phone...">
+                            placeholder="🔍 Search username, email or phone..."
+                        >
 
                     </div>
 
 
                     <button
+                        type="button"
                         class="btn btn-light btn-sm fw-bold"
                         onclick="toggleSection(
                             'clientRecords',
                             this
-                        )">
-
+                        )"
+                    >
                         Show Clients
-
                     </button>
 
 
                 </div>
 
-
             </div>
+
 
 
             <!-- CLIENT LIST -->
 
             <div
                 class="section-body"
-                id="clientRecords">
-
+                id="clientRecords"
+            >
 
                 {% for u in users %}
 
-
                 <div
                     class="client-card"
-                    data-client="
-                        {{ u.username|lower }}
-                        {{ u.email|lower }}
-                        {{ u.phone_number|default:'' }}
-                    ">
+                    data-client="{{ u.username|lower }} {{ u.email|lower }} {{ u.phone_number|default:'' }}"
+                >
 
 
                     <!-- CLIENT HEADER -->
 
                     <div class="client-header">
 
-
                         <div>
 
                             <h5 class="fw-bold mb-1">
-
                                 👤 {{ u.username }}
-
                             </h5>
-
 
                             <small class="text-muted">
 
                                 {{ u.email|default:"No Email" }}
-
 
                                 {% if u.phone_number %}
 
@@ -1402,17 +1592,13 @@ td img{
                             {% if u.active_today %}
 
                             <span class="badge bg-success">
-
                                 🟢 Active Today
-
                             </span>
 
                             {% else %}
 
                             <span class="badge bg-secondary">
-
                                 Offline
-
                             </span>
 
                             {% endif %}
@@ -1436,22 +1622,19 @@ td img{
 
                         </div>
 
-
                     </div>
+
 
 
                     <!-- ACTIVITY ALERTS -->
 
                     {% if u.activity_notifications %}
 
-
                     <div class="alert alert-warning m-3">
-
 
                         <strong>
                             🔔 Client Activity
                         </strong>
-
 
                         {% for note in u.activity_notifications %}
 
@@ -1467,49 +1650,47 @@ td img{
                         <small class="text-muted">
 
                             Last activity:
-
                             {{ u.latest_activity }}
-
                             -
-
                             {{ u.latest_activity_time|date:"M d, Y H:i" }}
 
                         </small>
 
                         {% endif %}
 
-
                     </div>
 
-
                     {% endif %}
+
 
 
                     <!-- OPEN CLIENT -->
 
                     <div class="p-3 text-end">
 
-
                         <button
+                            type="button"
                             class="btn btn-success"
                             onclick="toggleSection(
                                 'client{{ u.id }}',
                                 this
-                            )">
+                            )"
+                        >
 
                             👁 Open Client Records
 
                         </button>
 
-
                     </div>
+
 
 
                     <!-- FULL CLIENT AREA -->
 
                     <div
                         class="client-body"
-                        id="client{{ u.id }}">
+                        id="client{{ u.id }}"
+                    >
 
 
                         <!-- ==================================
@@ -1518,39 +1699,32 @@ td img{
 
                         <div class="mini-card">
 
-
                             <div class="mini-header">
 
-
                                 <span class="fw-bold">
-
                                     👤 Client Profile
-
                                 </span>
 
-
                                 <button
+                                    type="button"
                                     class="open-btn"
                                     onclick="toggleSection(
                                         'profile{{ u.id }}',
                                         this
-                                    )">
-
+                                    )"
+                                >
                                     Open
-
                                 </button>
-
 
                             </div>
 
 
                             <div
                                 class="mini-body"
-                                id="profile{{ u.id }}">
-
+                                id="profile{{ u.id }}"
+                            >
 
                                 <table class="table table-hover">
-
 
                                     <tr>
 
@@ -1653,13 +1827,12 @@ td img{
 
                                     </tr>
 
-
                                 </table>
-
 
                             </div>
 
                         </div>
+
 
 
                         <!-- ==================================
@@ -1668,23 +1841,21 @@ td img{
 
                         <div class="mini-card">
 
-
                             <div class="mini-header">
 
                                 <h5>
                                     💰 Savings History
                                 </h5>
 
-
                                 <button
+                                    type="button"
                                     class="open-btn"
                                     onclick="toggleSection(
                                         'saving{{ u.id }}',
                                         this
-                                    )">
-
+                                    )"
+                                >
                                     Open
-
                                 </button>
 
                             </div>
@@ -1692,14 +1863,12 @@ td img{
 
                             <div
                                 class="mini-body"
-                                id="saving{{ u.id }}">
-
+                                id="saving{{ u.id }}"
+                            >
 
                                 <div class="table-responsive">
 
-
                                     <table class="table table-hover">
-
 
                                         <thead class="table-light">
 
@@ -1721,12 +1890,9 @@ td img{
 
                                         <tbody>
 
-
                                         {% for s in u.savings_records %}
 
-
                                             <tr>
-
 
                                                 <td>
 
@@ -1735,9 +1901,7 @@ td img{
                                                     <br>
 
                                                     <small class="text-muted">
-
                                                         {{ s.created_at|date:"H:i" }}
-
                                                     </small>
 
                                                 </td>
@@ -1783,16 +1947,18 @@ td img{
 
                                                     <a
                                                         href="{{ s.screenshot.url }}"
-                                                        target="_blank">
+                                                        target="_blank"
+                                                    >
 
                                                         <img
                                                             src="{{ s.screenshot.url }}"
                                                             width="55"
                                                             height="55"
                                                             style="
-                                                            object-fit:cover;
-                                                            border-radius:10px;
-                                                            ">
+                                                                object-fit:cover;
+                                                                border-radius:10px;
+                                                            "
+                                                        >
 
                                                     </a>
 
@@ -1840,10 +2006,9 @@ td img{
 
                                                         <a
                                                             href="{% url 'admin_verify_transaction' s.id %}"
-                                                            class="btn btn-success btn-sm">
-
+                                                            class="btn btn-success btn-sm"
+                                                        >
                                                             Approve
-
                                                         </a>
 
                                                         {% else %}
@@ -1858,42 +2023,34 @@ td img{
 
                                                 </td>
 
-
                                             </tr>
 
 
                                         {% empty %}
 
-
                                             <tr>
 
                                                 <td
                                                     colspan="8"
-                                                    class="text-center text-muted">
-
+                                                    class="text-center text-muted"
+                                                >
                                                     No savings records found.
-
                                                 </td>
 
                                             </tr>
 
-
                                         {% endfor %}
-
 
                                         </tbody>
 
-
                                     </table>
-
 
                                 </div>
 
-
                             </div>
 
-
                         </div>
+
 
 
                         <!-- ==================================
@@ -1902,23 +2059,21 @@ td img{
 
                         <div class="mini-card">
 
-
                             <div class="mini-header">
 
                                 <h5>
                                     💸 Withdrawal History
                                 </h5>
 
-
                                 <button
+                                    type="button"
                                     class="open-btn"
                                     onclick="toggleSection(
                                         'withdraw{{ u.id }}',
                                         this
-                                    )">
-
+                                    )"
+                                >
                                     Open
-
                                 </button>
 
                             </div>
@@ -1926,14 +2081,12 @@ td img{
 
                             <div
                                 class="mini-body"
-                                id="withdraw{{ u.id }}">
-
+                                id="withdraw{{ u.id }}"
+                            >
 
                                 <div class="table-responsive">
 
-
                                     <table class="table table-hover">
-
 
                                         <thead class="table-light">
 
@@ -1954,12 +2107,9 @@ td img{
 
                                         <tbody>
 
-
                                         {% for w in u.withdrawal_records %}
 
-
                                             <tr>
-
 
                                                 <td>
 
@@ -1968,9 +2118,7 @@ td img{
                                                     <br>
 
                                                     <small class="text-muted">
-
                                                         {{ w.created_at|date:"H:i" }}
-
                                                     </small>
 
                                                 </td>
@@ -2039,10 +2187,9 @@ td img{
 
                                                         <a
                                                             href="{% url 'withdraw_approve' w.id %}"
-                                                            class="btn btn-success btn-sm">
-
+                                                            class="btn btn-success btn-sm"
+                                                        >
                                                             Approve
-
                                                         </a>
 
                                                         {% else %}
@@ -2057,42 +2204,34 @@ td img{
 
                                                 </td>
 
-
                                             </tr>
 
 
                                         {% empty %}
 
-
                                             <tr>
 
                                                 <td
                                                     colspan="7"
-                                                    class="text-center text-muted">
-
+                                                    class="text-center text-muted"
+                                                >
                                                     No withdrawal records found.
-
                                                 </td>
 
                                             </tr>
 
-
                                         {% endfor %}
-
 
                                         </tbody>
 
-
                                     </table>
-
 
                                 </div>
 
-
                             </div>
 
-
                         </div>
+
 
 
                         <!-- ==================================
@@ -2101,23 +2240,21 @@ td img{
 
                         <div class="mini-card">
 
-
                             <div class="mini-header">
 
                                 <h5>
                                     🏦 Loan History
                                 </h5>
 
-
                                 <button
+                                    type="button"
                                     class="open-btn"
                                     onclick="toggleSection(
                                         'loan{{ u.id }}',
                                         this
-                                    )">
-
+                                    )"
+                                >
                                     Open
-
                                 </button>
 
                             </div>
@@ -2125,14 +2262,12 @@ td img{
 
                             <div
                                 class="mini-body"
-                                id="loan{{ u.id }}">
-
+                                id="loan{{ u.id }}"
+                            >
 
                                 <div class="table-responsive">
 
-
                                     <table class="table table-hover">
-
 
                                         <thead class="table-light">
 
@@ -2152,12 +2287,9 @@ td img{
 
                                         <tbody>
 
-
                                         {% for l in u.loan_records %}
 
-
                                             <tr>
-
 
                                                 <td>
 
@@ -2166,9 +2298,7 @@ td img{
                                                     <br>
 
                                                     <small class="text-muted">
-
                                                         {{ l.created_at|date:"H:i" }}
-
                                                     </small>
 
                                                 </td>
@@ -2232,10 +2362,9 @@ td img{
 
                                                         <a
                                                             href="{% url 'approve_loan' l.id %}"
-                                                            class="btn btn-success btn-sm">
-
+                                                            class="btn btn-success btn-sm"
+                                                        >
                                                             Approve
-
                                                         </a>
 
                                                         {% else %}
@@ -2250,72 +2379,59 @@ td img{
 
                                                 </td>
 
-
                                             </tr>
 
 
                                         {% empty %}
 
-
                                             <tr>
 
                                                 <td
                                                     colspan="6"
-                                                    class="text-center text-muted">
-
+                                                    class="text-center text-muted"
+                                                >
                                                     No loan records found.
-
                                                 </td>
 
                                             </tr>
 
-
                                         {% endfor %}
-
 
                                         </tbody>
 
-
                                     </table>
-
 
                                 </div>
 
-
                             </div>
 
-
                         </div>
+
 
 
                         <!-- CLOSE CLIENT -->
 
                         <div class="mt-4 text-end">
 
-
                             <button
+                                type="button"
                                 class="btn btn-outline-danger"
                                 onclick="toggleSection(
                                     'client{{ u.id }}',
                                     this
-                                )">
-
+                                )"
+                            >
                                 Close Client
-
                             </button>
-
 
                         </div>
 
-
                     </div>
-
 
                 </div>
 
 
                 {% empty %}
-
 
                 <div class="alert alert-info text-center">
 
@@ -2323,20 +2439,17 @@ td img{
 
                 </div>
 
-
                 {% endfor %}
-
 
             </div>
 
-
         </div>
-
 
     </section>
 
 
 </main>
+
 
 
 <!-- =====================================================
@@ -2345,13 +2458,16 @@ td img{
 
 <script>
 
+
 /* =====================================================
    SIDEBAR NAVIGATION
 ===================================================== */
 
 function showDashboardSection(sectionId, button){
 
-    /* Hide all dashboard sections */
+    /*
+     * Hide all main dashboard sections
+     */
 
     const sections =
         document.querySelectorAll(
@@ -2365,7 +2481,9 @@ function showDashboardSection(sectionId, button){
     });
 
 
-    /* Show selected section */
+    /*
+     * Show selected section
+     */
 
     const selected =
         document.getElementById(sectionId);
@@ -2377,11 +2495,14 @@ function showDashboardSection(sectionId, button){
     }
 
 
-    /* Remove active menu state */
+    /*
+     * Remove active state
+     * from sidebar buttons
+     */
 
     const buttons =
         document.querySelectorAll(
-            ".sidebar-btn"
+            ".sidebar-menu .sidebar-btn"
         );
 
     buttons.forEach(function(btn){
@@ -2391,7 +2512,9 @@ function showDashboardSection(sectionId, button){
     });
 
 
-    /* Activate clicked menu */
+    /*
+     * Activate clicked button
+     */
 
     if(button){
 
@@ -2400,7 +2523,9 @@ function showDashboardSection(sectionId, button){
     }
 
 
-    /* Close mobile sidebar */
+    /*
+     * Close mobile sidebar
+     */
 
     if(window.innerWidth <= 992){
 
@@ -2409,14 +2534,20 @@ function showDashboardSection(sectionId, button){
     }
 
 
-    /* Scroll to top */
+    /*
+     * Scroll to top
+     */
 
     window.scrollTo({
+
         top:0,
+
         behavior:"smooth"
+
     });
 
 }
+
 
 
 /* =====================================================
@@ -2443,6 +2574,7 @@ function toggleAdminSidebar(){
 }
 
 
+
 function closeAdminSidebar(){
 
     const sidebar =
@@ -2463,6 +2595,7 @@ function closeAdminSidebar(){
 }
 
 
+
 /* =====================================================
    COLLAPSIBLE SECTIONS
 ===================================================== */
@@ -2474,7 +2607,9 @@ function toggleSection(id, btn){
 
 
     if(!section){
+
         return;
+
     }
 
 
@@ -2513,7 +2648,9 @@ function toggleSection(id, btn){
 
         }
 
-    }else{
+    }
+
+    else{
 
         section.style.display =
             "none";
@@ -2549,6 +2686,7 @@ function toggleSection(id, btn){
 }
 
 
+
 /* =====================================================
    CLIENT SEARCH
 ===================================================== */
@@ -2564,7 +2702,9 @@ document.addEventListener(
 
 
         if(!search){
+
             return;
+
         }
 
 
@@ -2600,7 +2740,9 @@ document.addEventListener(
                                 card.style.display =
                                     "";
 
-                            }else{
+                            }
+
+                            else{
 
                                 card.style.display =
                                     "none";
@@ -2616,7 +2758,26 @@ document.addEventListener(
     }
 );
 
+
+/* =====================================================
+   ESCAPE KEY CLOSES MOBILE SIDEBAR
+===================================================== */
+
+document.addEventListener(
+    "keydown",
+    function(event){
+
+        if(event.key === "Escape"){
+
+            closeAdminSidebar();
+
+        }
+
+    }
+);
+
 </script>
 
 
-{% endblock %}
+</body>
+</html>
