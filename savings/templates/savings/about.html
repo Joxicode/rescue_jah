@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,28 +6,22 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <meta name="theme-color" content="#064e3b">
 
     <title>About Us | RescueJah Ventures</title>
 
-    <!-- Google Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
           rel="stylesheet">
 
-    <!-- Font Awesome -->
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
-    <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
 
     <style>
-
         :root {
             --rj-green: #16a34a;
             --rj-dark: #064e3b;
@@ -35,62 +30,43 @@
             --text: #1f2937;
             --muted: #64748b;
             --white: #ffffff;
-            --background: #f8fafc;
         }
 
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         html {
             scroll-behavior: smooth;
+            overflow-x: hidden;
         }
 
         body {
             margin: 0;
             padding: 0;
-            background: linear-gradient(
-                180deg,
-                #f8fafc 0%,
-                #f1f5f9 100%
-            );
+            background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
             color: var(--text);
             font-family: "Inter", sans-serif;
             overflow-x: hidden;
         }
 
-        a {
-            text-decoration: none;
-        }
+        a { text-decoration: none; }
 
-        /* =====================================================
-           TOP NAVIGATION
-        ===================================================== */
-
+        /* TOP NAVIGATION */
         .top-navigation {
             position: sticky;
             top: 0;
             z-index: 1000;
-
             width: 100%;
-
-            background: rgba(255, 255, 255, 0.96);
+            background: rgba(255,255,255,.96);
             backdrop-filter: blur(15px);
-
-            border-bottom: 1px solid rgba(6, 78, 59, 0.08);
-
-            box-shadow:
-                0 5px 20px rgba(0, 0, 0, 0.05);
+            border-bottom: 1px solid rgba(6,78,59,.08);
+            box-shadow: 0 5px 20px rgba(0,0,0,.05);
         }
 
         .top-navigation-inner {
             max-width: 1200px;
-            margin: 0 auto;
-
+            margin: auto;
             min-height: 76px;
-
             padding: 12px 20px;
-
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -101,43 +77,27 @@
             display: flex;
             align-items: center;
             gap: 12px;
-
             color: var(--rj-dark);
             font-weight: 900;
         }
 
-        .brand:hover {
-            color: var(--rj-green);
-        }
+        .brand:hover { color: var(--rj-green); }
 
         .brand-logo {
             width: 46px;
             height: 46px;
-
             object-fit: contain;
-
             border-radius: 12px;
-
-            box-shadow:
-                0 6px 15px rgba(0, 0, 0, 0.10);
+            box-shadow: 0 6px 15px rgba(0,0,0,.10);
         }
 
-        .brand-text {
-            line-height: 1.1;
-        }
-
-        .brand-name {
-            display: block;
-            font-size: 0.95rem;
-        }
-
+        .brand-text { line-height: 1.1; }
+        .brand-name { display: block; font-size: .95rem; }
         .brand-page {
             display: block;
             margin-top: 3px;
-
-            font-size: 0.72rem;
+            font-size: .72rem;
             font-weight: 600;
-
             color: var(--muted);
         }
 
@@ -146,80 +106,46 @@
             align-items: center;
             justify-content: center;
             gap: 9px;
-
             padding: 11px 18px;
-
             border-radius: 50px;
-
             background: var(--rj-dark);
             color: var(--white);
-
-            font-size: 0.88rem;
+            font-size: .88rem;
             font-weight: 800;
-
-            box-shadow:
-                0 7px 18px rgba(6, 78, 59, 0.18);
-
-            transition: all 0.25s ease;
+            box-shadow: 0 7px 18px rgba(6,78,59,.18);
+            transition: .25s ease;
         }
 
         .dashboard-back-btn:hover {
             color: var(--white);
             background: var(--rj-green);
             transform: translateY(-2px);
-
-            box-shadow:
-                0 10px 24px rgba(22, 163, 74, 0.25);
         }
 
-        /* =====================================================
-           HERO
-        ===================================================== */
-
+        /* HERO */
         .hero {
             position: relative;
             overflow: hidden;
-
             padding: 105px 20px 100px;
-
             text-align: center;
             color: var(--white);
-
             background:
-                radial-gradient(
-                    circle at top left,
-                    rgba(255, 255, 255, 0.10),
-                    transparent 35%
-                ),
-                radial-gradient(
-                    circle at bottom right,
-                    rgba(255, 255, 255, 0.10),
-                    transparent 35%
-                ),
-                linear-gradient(
-                    135deg,
-                    var(--rj-dark),
-                    var(--rj-green)
-                );
+                radial-gradient(circle at top left, rgba(255,255,255,.10), transparent 35%),
+                radial-gradient(circle at bottom right, rgba(255,255,255,.10), transparent 35%),
+                linear-gradient(135deg, var(--rj-dark), var(--rj-green));
         }
 
-        .hero::before,
-        .hero::after {
+        .hero::before, .hero::after {
             content: "";
-
             position: absolute;
-
             border-radius: 50%;
-
-            background: rgba(255, 255, 255, 0.06);
-
+            background: rgba(255,255,255,.06);
             pointer-events: none;
         }
 
         .hero::before {
             width: 420px;
             height: 420px;
-
             top: -150px;
             right: -130px;
         }
@@ -227,7 +153,6 @@
         .hero::after {
             width: 320px;
             height: 320px;
-
             bottom: -140px;
             left: -120px;
         }
@@ -235,649 +160,477 @@
         .hero-content {
             position: relative;
             z-index: 2;
-
             max-width: 950px;
-
             margin: auto;
         }
 
         .hero-logo-wrap {
             display: flex;
             flex-direction: column;
-
             align-items: center;
             justify-content: center;
-
             gap: 15px;
-
             margin-bottom: 20px;
         }
 
         .hero-logo {
             width: 92px;
             height: 92px;
-
             object-fit: contain;
-
             border-radius: 20px;
-
-            background: rgba(255, 255, 255, 0.95);
-
+            background: rgba(255,255,255,.95);
             padding: 7px;
-
-            filter:
-                drop-shadow(
-                    0 15px 30px rgba(0, 0, 0, 0.25)
-                );
+            filter: drop-shadow(0 15px 30px rgba(0,0,0,.25));
         }
 
         .hero h1 {
             margin: 0;
-
-            font-size: clamp(
-                2.4rem,
-                5vw,
-                4.5rem
-            );
-
+            font-size: clamp(2.4rem, 5vw, 4.5rem);
             line-height: 1.1;
-
             font-weight: 900;
-
             letter-spacing: -1.5px;
         }
 
         .hero p {
             max-width: 820px;
-
             margin: 25px auto 0;
-
             font-size: 1.08rem;
             line-height: 1.9;
-
-            color: rgba(255, 255, 255, 0.94);
+            color: rgba(255,255,255,.94);
         }
 
-        /* =====================================================
-           GENERAL SECTIONS
-        ===================================================== */
-
+        /* GENERAL SECTIONS */
         .page-section {
             max-width: 1200px;
-
             margin: auto;
-
             padding: 85px 20px;
         }
 
         .section-title {
             text-align: center;
-
             margin-bottom: 50px;
         }
 
         .section-title h2 {
             margin-bottom: 12px;
-
             color: var(--rj-dark);
-
             font-size: 2.35rem;
             font-weight: 900;
         }
 
         .section-title p {
             max-width: 820px;
-
             margin: auto;
-
             color: var(--muted);
-
             line-height: 1.9;
         }
 
-        /* =====================================================
-           CARDS
-        ===================================================== */
-
-        .card-box {
+        /* CARDS */
+        .card-box, .service-box {
             height: 100%;
-
-            padding: 32px;
-
             background: var(--white);
-
-            border-radius: 24px;
-
-            border: 1px solid rgba(
-                22,
-                163,
-                74,
-                0.08
-            );
-
-            box-shadow:
-                0 12px 30px rgba(0, 0, 0, 0.07);
-
-            transition:
-                transform 0.3s ease,
-                box-shadow 0.3s ease;
+            border: 1px solid rgba(22,163,74,.08);
+            box-shadow: 0 10px 28px rgba(0,0,0,.06);
+            transition: transform .3s ease, box-shadow .3s ease;
         }
 
-        .card-box:hover {
-            transform: translateY(-8px);
+        .card-box {
+            padding: 32px;
+            border-radius: 24px;
+        }
 
-            box-shadow:
-                0 20px 45px rgba(0, 0, 0, 0.11);
+        .service-box {
+            padding: 30px;
+            border-radius: 22px;
+        }
+
+        .card-box:hover, .service-box:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 18px 38px rgba(0,0,0,.10);
+        }
+
+        .icon, .service-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            color: var(--white);
+            background: linear-gradient(135deg, var(--rj-green), #22c55e);
         }
 
         .icon {
             width: 68px;
             height: 68px;
-
-            display: flex;
-            align-items: center;
-            justify-content: center;
-
-            margin-bottom: 20px;
-
             border-radius: 18px;
-
-            color: var(--white);
-
             font-size: 28px;
-
-            background:
-                linear-gradient(
-                    135deg,
-                    var(--rj-green),
-                    #22c55e
-                );
-
-            box-shadow:
-                0 10px 20px rgba(
-                    22,
-                    163,
-                    74,
-                    0.18
-                );
-        }
-
-        .card-box h4 {
-            margin-bottom: 12px;
-
-            color: var(--rj-dark);
-
-            font-size: 1.2rem;
-            font-weight: 800;
-        }
-
-        .card-box p {
-            margin: 0;
-
-            color: var(--muted);
-
-            line-height: 1.8;
-        }
-
-        /* =====================================================
-           SERVICES
-        ===================================================== */
-
-        .service-box {
-            height: 100%;
-
-            padding: 30px;
-
-            background: var(--white);
-
-            border-radius: 22px;
-
-            border: 1px solid rgba(
-                22,
-                163,
-                74,
-                0.08
-            );
-
-            box-shadow:
-                0 10px 25px rgba(0, 0, 0, 0.06);
-
-            transition:
-                transform 0.3s ease,
-                box-shadow 0.3s ease;
-        }
-
-        .service-box:hover {
-            transform: translateY(-8px);
-
-            box-shadow:
-                0 18px 38px rgba(0, 0, 0, 0.10);
         }
 
         .service-icon {
             width: 62px;
             height: 62px;
-
-            display: flex;
-            align-items: center;
-            justify-content: center;
-
-            margin-bottom: 18px;
-
             border-radius: 17px;
-
-            color: var(--white);
-
             font-size: 25px;
-
-            background:
-                linear-gradient(
-                    135deg,
-                    var(--rj-green),
-                    #22c55e
-                );
         }
 
-        .service-box h5 {
+        .card-box h4, .service-box h5 {
             margin-bottom: 12px;
-
             color: var(--rj-dark);
-
             font-weight: 800;
         }
 
-        .service-box p {
+        .card-box h4 { font-size: 1.2rem; }
+
+        .card-box p, .service-box p {
             margin: 0;
-
             color: var(--muted);
-
             line-height: 1.8;
         }
 
-        /* =====================================================
-           WHY CHOOSE US
-        ===================================================== */
-
+        /* BENEFITS */
         .benefit-box {
             height: 100%;
-
             padding: 25px 18px;
-
             background: var(--white);
-
+            border: 1px solid rgba(22,163,74,.08);
             border-radius: 20px;
-
             text-align: center;
-
-            border: 1px solid rgba(
-                22,
-                163,
-                74,
-                0.08
-            );
-
-            box-shadow:
-                0 8px 22px rgba(0, 0, 0, 0.05);
-
-            transition: 0.3s ease;
+            box-shadow: 0 8px 22px rgba(0,0,0,.05);
+            transition: .3s ease;
         }
 
-        .benefit-box:hover {
-            transform: translateY(-6px);
-        }
+        .benefit-box:hover { transform: translateY(-6px); }
 
         .benefit-icon {
             width: 55px;
             height: 55px;
-
             margin: 0 auto 15px;
-
             display: flex;
             align-items: center;
             justify-content: center;
-
             border-radius: 16px;
-
             background: var(--rj-light);
             color: var(--rj-green);
-
             font-size: 22px;
         }
 
         .benefit-box h6 {
             margin: 0;
-
             color: var(--rj-dark);
-
             font-weight: 800;
         }
 
-        /* =====================================================
-           CTA
-        ===================================================== */
+        /* SOCIAL MEDIA SECTION */
+        .connect-section {
+            background: linear-gradient(180deg, #f0fdf4, #f8fafc);
+            border-top: 1px solid rgba(22,163,74,.08);
+            border-bottom: 1px solid rgba(22,163,74,.08);
+        }
 
+        .social-card {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 22px;
+            background: var(--white);
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            box-shadow: 0 8px 22px rgba(0,0,0,.04);
+            color: var(--text);
+            transition: .25s ease;
+        }
+
+        .social-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--rj-green);
+            box-shadow: 0 14px 28px rgba(6,78,59,.10);
+            color: var(--rj-dark);
+        }
+
+        .social-icon {
+            width: 54px;
+            height: 54px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 16px;
+            background: var(--rj-light);
+            color: var(--rj-dark);
+            font-size: 23px;
+        }
+
+        .social-info strong {
+            display: block;
+            color: var(--rj-dark);
+            font-size: 1rem;
+            font-weight: 800;
+        }
+
+        .social-info span {
+            display: block;
+            margin-top: 4px;
+            color: var(--muted);
+            font-size: .82rem;
+        }
+
+        .social-arrow {
+            margin-left: auto;
+            color: var(--rj-green);
+        }
+
+        /* LEGAL SECTION */
+        .legal-card {
+            height: 100%;
+            padding: 28px;
+            background: var(--white);
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            box-shadow: 0 8px 22px rgba(0,0,0,.04);
+            transition: .25s ease;
+        }
+
+        .legal-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(22,163,74,.45);
+            box-shadow: 0 14px 28px rgba(0,0,0,.08);
+        }
+
+        .legal-card-icon {
+            width: 55px;
+            height: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 18px;
+            border-radius: 16px;
+            background: var(--rj-light);
+            color: var(--rj-green);
+            font-size: 22px;
+        }
+
+        .legal-card h5 {
+            color: var(--rj-dark);
+            font-size: 1.08rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .legal-card p {
+            color: var(--muted);
+            font-size: .92rem;
+            line-height: 1.8;
+            margin-bottom: 18px;
+        }
+
+        .legal-card a {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--rj-green);
+            font-weight: 800;
+        }
+
+        .legal-card a:hover { color: var(--rj-dark); }
+
+        /* CTA */
         .cta-wrapper {
             max-width: 1200px;
-
             margin: auto;
-
             padding: 20px;
         }
 
         .cta {
             padding: 75px 25px;
-
             border-radius: 32px;
-
             text-align: center;
-
             color: var(--white);
-
-            background:
-                linear-gradient(
-                    135deg,
-                    var(--rj-dark),
-                    var(--rj-green)
-                );
-
-            box-shadow:
-                0 18px 45px rgba(
-                    0,
-                    0,
-                    0,
-                    0.14
-                );
+            background: linear-gradient(135deg, var(--rj-dark), var(--rj-green));
+            box-shadow: 0 18px 45px rgba(0,0,0,.14);
         }
 
         .cta h2 {
             margin-bottom: 15px;
-
             font-size: 2.3rem;
-
             font-weight: 900;
         }
 
         .cta p {
             max-width: 760px;
-
             margin: auto;
-
             line-height: 1.9;
-
-            color: rgba(255, 255, 255, 0.94);
+            color: rgba(255,255,255,.94);
         }
 
         .cta-buttons {
             display: flex;
-
             align-items: center;
             justify-content: center;
-
             flex-wrap: wrap;
-
             gap: 10px;
-
             margin-top: 25px;
         }
 
         .btn-custom {
             display: inline-flex;
-
             align-items: center;
             justify-content: center;
-
             gap: 8px;
-
             padding: 13px 25px;
-
             border-radius: 50px;
-
             font-weight: 800;
-
-            transition: 0.3s ease;
+            transition: .3s ease;
         }
 
         .btn-home {
             color: var(--rj-green);
-
             background: var(--white);
         }
 
         .btn-home:hover {
             color: var(--rj-dark);
-
             background: var(--rj-light);
-
             transform: translateY(-2px);
         }
 
         .btn-start {
             color: #000;
-
             background: var(--rj-gold);
         }
 
         .btn-start:hover {
             color: #000;
-
             background: #fde047;
-
             transform: translateY(-3px);
         }
 
-        /* =====================================================
-           FOOTER
-        ===================================================== */
-
-        footer {
-            padding: 35px 20px;
-
+        /* ABOUT PAGE FOOTER */
+        .about-footer {
+            padding: 30px 20px;
             text-align: center;
-
             color: var(--muted);
-
-            font-size: 0.9rem;
+            font-size: .9rem;
+            line-height: 1.8;
         }
 
-        footer strong {
-            color: var(--rj-dark);
-        }
+        .about-footer strong { color: var(--rj-dark); }
 
-        /* =====================================================
-           REVEAL ANIMATION
-        ===================================================== */
-
+        /* REVEAL ANIMATION */
         .reveal {
             opacity: 0;
-
             transform: translateY(35px);
-
-            transition:
-                opacity 0.8s ease,
-                transform 0.8s ease;
+            transition: opacity .8s ease, transform .8s ease;
         }
 
         .reveal.active {
             opacity: 1;
-
             transform: translateY(0);
         }
 
-        /* =====================================================
-           MOBILE
-        ===================================================== */
-
+        /* MOBILE */
         @media (max-width: 768px) {
-
             .top-navigation-inner {
                 min-height: 68px;
-
-                padding:
-                    10px 14px;
+                padding: 10px 14px;
             }
 
-            .brand-logo {
-                width: 42px;
-                height: 42px;
-            }
-
-            .brand-name {
-                font-size: 0.82rem;
-            }
-
-            .brand-page {
-                font-size: 0.65rem;
-            }
+            .brand-logo { width: 42px; height: 42px; }
+            .brand-name { font-size: .82rem; }
+            .brand-page { font-size: .65rem; }
 
             .dashboard-back-btn {
                 padding: 10px 13px;
-
-                font-size: 0.78rem;
+                font-size: .78rem;
             }
 
-            .dashboard-back-btn span {
-                display: none;
-            }
+            .dashboard-back-btn span { display: none; }
 
-            .hero {
-                padding:
-                    80px 20px
-                    75px;
-            }
+            .hero { padding: 80px 20px 75px; }
+            .hero-logo { width: 78px; height: 78px; }
+            .hero h1 { font-size: 2.25rem; }
+            .hero p { font-size: .98rem; line-height: 1.8; }
 
-            .hero-logo {
-                width: 78px;
-                height: 78px;
-            }
+            .page-section { padding: 65px 18px; }
+            .section-title { margin-bottom: 35px; }
+            .section-title h2 { font-size: 1.85rem; }
+            .section-title p { font-size: .93rem; }
 
-            .hero h1 {
-                font-size: 2.25rem;
-            }
+            .card-box, .service-box { padding: 25px; }
+            .social-card { padding: 18px; }
+            .social-icon { width: 48px; height: 48px; }
 
-            .hero p {
-                font-size: 0.98rem;
-                line-height: 1.8;
-            }
-
-            .page-section {
-                padding:
-                    65px 18px;
-            }
-
-            .section-title {
-                margin-bottom: 35px;
-            }
-
-            .section-title h2 {
-                font-size: 1.85rem;
-            }
-
-            .section-title p {
-                font-size: 0.93rem;
-            }
-
-            .card-box,
-            .service-box {
-                padding: 25px;
-            }
-
-            .cta {
-                padding:
-                    55px 20px;
-            }
-
-            .cta h2 {
-                font-size: 1.8rem;
-            }
-
-            .cta p {
-                font-size: 0.93rem;
-            }
-
-            .cta-buttons {
-                flex-direction: column;
-            }
+            .cta { padding: 55px 20px; }
+            .cta h2 { font-size: 1.8rem; }
+            .cta p { font-size: .93rem; }
+            .cta-buttons { flex-direction: column; }
 
             .btn-custom {
                 width: 100%;
-
                 max-width: 280px;
             }
         }
 
+        @media (max-width: 480px) {
+            .brand-logo { width: 38px; height: 38px; }
+            .brand-name { font-size: .75rem; }
+            .brand-page { font-size: .6rem; }
+            .legal-card { padding: 23px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+
+            .reveal {
+                opacity: 1;
+                transform: none;
+                transition: none;
+            }
+
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important;
+            }
+        }
     </style>
 </head>
 
 <body>
 
-<!-- =========================================================
-     TOP NAVIGATION
-========================================================= -->
-
+<!-- TOP NAVIGATION -->
 <header class="top-navigation">
-
     <div class="top-navigation-inner">
-
         <a href="{% url 'dashboard' %}"
            class="brand"
            aria-label="Return to RescueJah Ventures dashboard">
 
             <img src="{% static 'images/rescue-jah-logo.jpg' %}"
                  class="brand-logo"
-                 alt="Rescue Jah Venture Logo">
+                 alt="RescueJah Ventures logo">
 
             <div class="brand-text">
-
-                <span class="brand-name">
-                    RescueJah Ventures
-                </span>
-
-                <span class="brand-page">
-                    About Us
-                </span>
-
+                <span class="brand-name">RescueJah Ventures</span>
+                <span class="brand-page">About Us</span>
             </div>
-
         </a>
-
-
-        <!-- BACK TO DASHBOARD -->
 
         <a href="{% url 'dashboard' %}"
            class="dashboard-back-btn"
-           aria-label="Back to User Dashboard">
-
+           aria-label="Back to user dashboard">
             <i class="fa-solid fa-arrow-left"></i>
-
-            <span>
-                Back to Dashboard
-            </span>
-
+            <span>Back to Dashboard</span>
         </a>
-
     </div>
-
 </header>
 
-
-<!-- =========================================================
-     HERO
-========================================================= -->
-
+<!-- HERO -->
 <section class="hero reveal">
-
     <div class="hero-content">
-
         <div class="hero-logo-wrap">
-
             <img src="{% static 'images/rescue-jah-logo.jpg' %}"
                  class="hero-logo"
-                 alt="Rescue Jah Venture Logo">
+                 alt="RescueJah Ventures logo">
 
-            <h1>
-                About RescueJah Ventures
-            </h1>
-
+            <h1>About RescueJah Ventures</h1>
         </div>
 
         <p>
@@ -886,441 +639,401 @@
             manage financial activities, and access convenient support
             through a simple digital experience.
         </p>
-
     </div>
-
 </section>
 
-
-<!-- =========================================================
-     WHO WE ARE
-========================================================= -->
-
+<!-- WHO WE ARE -->
 <section class="page-section reveal">
-
     <div class="section-title">
-
-        <h2>
-            Who We Are
-        </h2>
-
+        <h2>Who We Are</h2>
         <p>
             We are focused on providing a simple digital environment
             where users can manage their savings activities, monitor
             their financial requests, and access support when needed.
         </p>
-
     </div>
 
-
     <div class="row g-4">
-
-        <!-- TRUST -->
-
         <div class="col-md-4">
-
             <div class="card-box">
-
                 <div class="icon">
                     <i class="fa-solid fa-handshake"></i>
                 </div>
-
-                <h4>
-                    Trusted System
-                </h4>
-
+                <h4>Trusted System</h4>
                 <p>
                     We aim to provide a clear and organized platform
                     where users can easily understand and manage their
                     financial activities.
                 </p>
-
             </div>
-
         </div>
 
-
-        <!-- SECURITY -->
-
         <div class="col-md-4">
-
             <div class="card-box">
-
                 <div class="icon">
                     <i class="fa-solid fa-shield-halved"></i>
                 </div>
-
-                <h4>
-                    Secure Experience
-                </h4>
-
+                <h4>Secure Experience</h4>
                 <p>
                     User accounts and financial information are managed
                     through a protected digital environment with
                     account-based access controls.
                 </p>
-
             </div>
-
         </div>
 
-
-        <!-- TECHNOLOGY -->
-
         <div class="col-md-4">
-
             <div class="card-box">
-
                 <div class="icon">
                     <i class="fa-solid fa-chart-line"></i>
                 </div>
-
-                <h4>
-                    Technology Driven
-                </h4>
-
+                <h4>Technology Driven</h4>
                 <p>
                     Our platform uses modern technology to make savings,
                     financial tracking, and support more accessible
                     from a single dashboard.
                 </p>
-
             </div>
-
         </div>
-
     </div>
-
 </section>
 
-
-<!-- =========================================================
-     OUR SERVICES
-========================================================= -->
-
+<!-- OUR SERVICES -->
 <section class="page-section reveal">
-
     <div class="section-title">
-
-        <h2>
-            Our Services
-        </h2>
-
+        <h2>Our Services</h2>
         <p>
             Our platform provides tools designed to make everyday
             financial activities easier to manage.
         </p>
-
     </div>
 
-
     <div class="row g-4">
-
-        <!-- SAVINGS -->
-
         <div class="col-md-6 col-lg-4">
-
             <div class="service-box">
-
                 <div class="service-icon">
                     <i class="fa-solid fa-piggy-bank"></i>
                 </div>
-
-                <h5>
-                    Structured Savings
-                </h5>
-
+                <h5>Structured Savings</h5>
                 <p>
                     Access daily, weekly, and monthly savings options
                     and monitor your savings activities directly from
                     your account dashboard.
                 </p>
-
             </div>
-
         </div>
 
-
-        <!-- LOANS -->
-
         <div class="col-md-6 col-lg-4">
-
             <div class="service-box">
-
                 <div class="service-icon">
                     <i class="fa-solid fa-hand-holding-dollar"></i>
                 </div>
-
-                <h5>
-                    Loan Requests
-                </h5>
-
+                <h5>Loan Requests</h5>
                 <p>
                     Users can submit loan requests through their account
                     and monitor the status of their requests from the
                     dashboard.
                 </p>
-
             </div>
-
         </div>
 
-
-        <!-- TRACKING -->
-
         <div class="col-md-6 col-lg-4">
-
             <div class="service-box">
-
                 <div class="service-icon">
                     <i class="fa-solid fa-chart-simple"></i>
                 </div>
-
-                <h5>
-                    Financial Tracking
-                </h5>
-
+                <h5>Financial Tracking</h5>
                 <p>
                     Keep track of savings, withdrawals, loans, balances,
                     notifications, and other account activities from
                     one convenient location.
                 </p>
-
             </div>
-
         </div>
-
     </div>
-
 </section>
 
-
-<!-- =========================================================
-     WHY CHOOSE US
-========================================================= -->
-
+<!-- WHY CHOOSE US -->
 <section class="page-section reveal">
-
     <div class="section-title">
-
-        <h2>
-            Why Use RescueJah Ventures?
-        </h2>
-
+        <h2>Why Use RescueJah Ventures?</h2>
         <p>
             We focus on making the user experience straightforward,
             accessible, and easy to manage across different devices.
         </p>
-
     </div>
 
-
     <div class="row g-3">
-
-        <!-- FLEXIBLE -->
-
         <div class="col-6 col-md-3">
-
             <div class="benefit-box">
-
                 <div class="benefit-icon">
                     <i class="fa-solid fa-wallet"></i>
                 </div>
-
-                <h6>
-                    Savings Plans
-                </h6>
-
+                <h6>Savings Plans</h6>
             </div>
-
         </div>
 
-
-        <!-- MOBILE -->
-
         <div class="col-6 col-md-3">
-
             <div class="benefit-box">
-
                 <div class="benefit-icon">
                     <i class="fa-solid fa-mobile-screen-button"></i>
                 </div>
-
-                <h6>
-                    Mobile Friendly
-                </h6>
-
+                <h6>Mobile Friendly</h6>
             </div>
-
         </div>
 
-
-        <!-- TRACKING -->
-
         <div class="col-6 col-md-3">
-
             <div class="benefit-box">
-
                 <div class="benefit-icon">
                     <i class="fa-solid fa-chart-pie"></i>
                 </div>
-
-                <h6>
-                    Easy Tracking
-                </h6>
-
+                <h6>Easy Tracking</h6>
             </div>
-
         </div>
 
-
-        <!-- SUPPORT -->
-
         <div class="col-6 col-md-3">
-
             <div class="benefit-box">
-
                 <div class="benefit-icon">
                     <i class="fa-solid fa-headset"></i>
                 </div>
-
-                <h6>
-                    Support Access
-                </h6>
-
+                <h6>Support Access</h6>
             </div>
-
         </div>
-
     </div>
-
 </section>
 
+<!-- CONNECT WITH US -->
+<section class="connect-section reveal">
+    <div class="page-section">
+        <div class="section-title">
+            <h2>Connect With Us</h2>
+            <p>
+                Follow RescueJah Ventures on social media for updates,
+                announcements, and information about our platform.
+                You can also contact us through our available channels.
+            </p>
+        </div>
 
-<!-- =========================================================
-     CTA
-========================================================= -->
+        <div class="row g-3">
+            <div class="col-md-6 col-lg-4">
+                <a class="social-card"
+                   href="https://m.me/61591983714415"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   aria-label="Contact RescueJah on Facebook Messenger">
+                    <span class="social-icon">
+                        <i class="fa-brands fa-facebook-f"></i>
+                    </span>
+                    <span class="social-info">
+                        <strong>Facebook Messenger</strong>
+                        <span>Chat with us</span>
+                    </span>
+                    <i class="fa-solid fa-arrow-up-right-from-square social-arrow"></i>
+                </a>
+            </div>
 
+            <div class="col-md-6 col-lg-4">
+                <a class="social-card"
+                   href="https://wa.me/message/L7HODT3SFPA5J1"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   aria-label="Contact RescueJah on WhatsApp">
+                    <span class="social-icon">
+                        <i class="fa-brands fa-whatsapp"></i>
+                    </span>
+                    <span class="social-info">
+                        <strong>WhatsApp</strong>
+                        <span>Message our team</span>
+                    </span>
+                    <i class="fa-solid fa-arrow-up-right-from-square social-arrow"></i>
+                </a>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <a class="social-card"
+                   href="https://vm.tiktok.com/ZS9rGGBapxmvn-J8nw8/"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   aria-label="Visit RescueJah on TikTok">
+                    <span class="social-icon">
+                        <i class="fa-brands fa-tiktok"></i>
+                    </span>
+                    <span class="social-info">
+                        <strong>TikTok</strong>
+                        <span>Follow our updates</span>
+                    </span>
+                    <i class="fa-solid fa-arrow-up-right-from-square social-arrow"></i>
+                </a>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <a class="social-card"
+                   href="https://x.com/rescuejah?s=11"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   aria-label="Visit RescueJah on X">
+                    <span class="social-icon">
+                        <i class="fa-brands fa-x-twitter"></i>
+                    </span>
+                    <span class="social-info">
+                        <strong>X</strong>
+                        <span>Follow our updates</span>
+                    </span>
+                    <i class="fa-solid fa-arrow-up-right-from-square social-arrow"></i>
+                </a>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <a class="social-card"
+                   href="https://www.linkedin.com/in/rescue-archibong-0009a5339?utm_source=share_via&utm_content=profile&utm_medium=member_android"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   aria-label="Connect with RescueJah on LinkedIn">
+                    <span class="social-icon">
+                        <i class="fa-brands fa-linkedin-in"></i>
+                    </span>
+                    <span class="social-info">
+                        <strong>LinkedIn</strong>
+                        <span>Connect professionally</span>
+                    </span>
+                    <i class="fa-solid fa-arrow-up-right-from-square social-arrow"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- LEGAL & POLICIES -->
+<section class="page-section reveal" id="legal-policies">
+    <div class="section-title">
+        <h2>Legal &amp; Policies</h2>
+        <p>
+            Please review our policies and terms to understand the
+            conditions of using RescueJah Ventures, how information
+            is handled, and the limitations that apply to our services.
+        </p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-4">
+            <div class="legal-card">
+                <div class="legal-card-icon">
+                    <i class="fa-solid fa-file-contract"></i>
+                </div>
+                <h5>Terms of Use</h5>
+                <p>
+                    Read the rules, conditions, and responsibilities
+                    associated with accessing and using our platform.
+                </p>
+                <a href="{% url 'terms' %}">
+                    Read Terms of Use
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="legal-card">
+                <div class="legal-card-icon">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+                <h5>Privacy Policy</h5>
+                <p>
+                    Learn how personal information may be collected,
+                    used, stored, and protected when you use our services.
+                </p>
+                <a href="{% url 'privacy' %}">
+                    Read Privacy Policy
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="legal-card">
+                <div class="legal-card-icon">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                </div>
+                <h5>Disclaimer</h5>
+                <p>
+                    Understand important information about the scope
+                    of our services, responsibilities, and limitations.
+                </p>
+                <a href="{% url 'disclaimer' %}">
+                    Read Disclaimer
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CALL TO ACTION -->
 <section class="cta-wrapper reveal">
-
     <div class="cta">
-
-        <h2>
-            Manage Your Financial Journey
-        </h2>
-
+        <h2>Manage Your Financial Journey</h2>
         <p>
             Return to your account dashboard to manage your savings,
             view your account activity, submit requests, and access
             available support.
         </p>
 
-
         <div class="cta-buttons">
-
-            <!-- DASHBOARD -->
-
-            <a href="{% url 'dashboard' %}"
-               class="btn-custom btn-home">
-
+            <a href="{% url 'dashboard' %}" class="btn-custom btn-home">
                 <i class="fa-solid fa-gauge-high"></i>
-
                 Back to Dashboard
-
             </a>
 
-
-            <!-- SIGN UP -->
-
-            <a href="{% url 'signup' %}"
-               class="btn-custom btn-start">
-
+            <a href="{% url 'signup' %}" class="btn-custom btn-start">
                 <i class="fa-solid fa-user-plus"></i>
-
                 Get Started
-
             </a>
 
-
-            <!-- CONTACT -->
-
-            <a href="tel:+2347076479800"
-               class="btn-custom btn-home">
-
+            <a href="tel:+2347076479800" class="btn-custom btn-home">
                 <i class="fa-solid fa-phone"></i>
-
                 Contact Us
-
             </a>
-
         </div>
-
     </div>
-
 </section>
 
-
-<!-- =========================================================
-     FOOTER
-========================================================= -->
-
-<footer>
-
-    <strong>
-        RescueJah Ventures
-    </strong>
-
+<!-- ABOUT PAGE COPYRIGHT -->
+<footer class="about-footer">
+    <strong>RescueJah Ventures</strong>
     <br>
-
-    <span>
-        Financial tools designed for a simpler digital experience.
-    </span>
-
+    Financial tools designed for a simpler digital experience.
     <br>
-
-    <span>
-        © 2026 RescueJah Ventures. All rights reserved.
-    </span>
-
+    © {% now "Y" %} RescueJah Ventures. All rights reserved.
 </footer>
 
-
-<!-- =========================================================
-     REVEAL ANIMATION
-========================================================= -->
-
+<!-- REVEAL ANIMATION -->
 <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const elements = document.querySelectorAll(".reveal");
 
-    const observer = new IntersectionObserver(
-        function(entries) {
-
-            entries.forEach(function(entry) {
-
-                if (entry.isIntersecting) {
-
-                    entry.target.classList.add("active");
-
-                    observer.unobserve(entry.target);
-
-                }
-
+        if (!("IntersectionObserver" in window)) {
+            elements.forEach(function (element) {
+                element.classList.add("active");
             });
-
-        },
-        {
-            threshold: 0.12
+            return;
         }
-    );
 
+        const observer = new IntersectionObserver(
+            function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("active");
+                        observer.unobserve(entry.target);
+                    }
+                });
+            },
+            { threshold: 0.12 }
+        );
 
-    document
-        .querySelectorAll(".reveal")
-        .forEach(function(element) {
-
+        elements.forEach(function (element) {
             observer.observe(element);
-
         });
-
+    });
 </script>
 
 </body>
