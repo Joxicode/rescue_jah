@@ -6,943 +6,593 @@
 {% block content %}
 
 <style>
-:root {
-    --primary-dark: #064e3b;
-    --gold: #facc15;
-    --gold-dark: #eab308;
+/* ==========================================
+   RESCUE JAH HOMEPAGE
+   Scoped styles to protect base.html
+   ========================================== */
+
+.home-page {
+    --rj-primary: #064e3b;
+    --rj-green: #16a34a;
+    --rj-gold: #facc15;
+    --rj-gold-dark: #eab308;
+
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    position: relative;
+    isolation: isolate;
 }
 
-* {
-    margin: 0;
-    padding: 0;
+.home-page *,
+.home-page *::before,
+.home-page *::after {
     box-sizing: border-box;
 }
 
-body {
-    margin: 0;
-}
-
-.home-page {
-    width: 100%;
-    overflow: hidden;
-}
-
-
-/* =====================================================
-   RESCUE JAH SPLASH SCREEN
-   ===================================================== */
+/* ==========================================
+   SPLASH SCREEN
+   ========================================== */
 
 #rescueSplash {
     position: fixed;
-    top: 0;
-    left: 0;
-
-    width: 100%;
-    height: 100vh;
-    height: 100dvh;
-
+    inset: 0;
+    z-index: 99999;
     display: flex;
     align-items: center;
     justify-content: center;
-
     background: linear-gradient(
         135deg,
-        #022c22 0%,
-        #064e3b 50%,
-        #16a34a 100%
+        #022c22,
+        #064e3b 55%,
+        #16a34a
     );
-
-    z-index: 999999;
-
     opacity: 1;
     visibility: visible;
-
-    transition:
-        opacity 0.8s ease,
-        visibility 0.8s ease;
+    transition: opacity .5s ease, visibility .5s ease;
 }
 
-
-/* Hide splash */
 #rescueSplash.hide {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
 }
 
-
-/* =====================================================
-   ANIMATED CIRCULAR SPLASH LOGO
-   ===================================================== */
-
 .splash-logo {
-    width: 190px;
-    height: 190px;
-
-    object-fit: cover;
     display: block;
-
-    border-radius: 50%;
-
-    border: 4px solid rgba(250, 204, 21, 0.9);
-
-    box-shadow:
-        0 0 0 8px rgba(250, 204, 21, 0.08),
-        0 0 35px rgba(250, 204, 21, 0.25);
-
-    animation: professionalLogo 1.5s ease-out forwards;
+    width: 125px;
+    height: 125px;
+    max-width: 40vw;
+    max-height: 40vw;
+    object-fit: contain;
+    border-radius: 18px;
+    border: 3px solid rgba(250, 204, 21, .85);
+    box-shadow: 0 0 30px rgba(250, 204, 21, .2);
+    animation: rjLogoIntro 1s ease both;
 }
 
-@keyframes professionalLogo {
-
-    0% {
+@keyframes rjLogoIntro {
+    from {
         opacity: 0;
-        transform: scale(0.75);
-        box-shadow:
-            0 0 0 0 rgba(250, 204, 21, 0);
+        transform: scale(.88);
     }
-
-    60% {
-        opacity: 1;
-        transform: scale(1.05);
-    }
-
-    100% {
+    to {
         opacity: 1;
         transform: scale(1);
-        box-shadow:
-            0 0 0 8px rgba(250, 204, 21, 0.08),
-            0 0 35px rgba(250, 204, 21, 0.25);
     }
-        }
+}
 
-
-/* Soft glowing effect */
-@keyframes splashGlow {
-
-    from {
-        box-shadow:
-            0 0 0 8px rgba(250, 204, 21, 0.10),
-            0 0 25px rgba(250, 204, 21, 0.30);
-    }
-
-    to {
-        box-shadow:
-            0 0 0 12px rgba(250, 204, 21, 0.18),
-            0 0 50px rgba(250, 204, 21, 0.65);
-    }
-                          }
-
-/* =====================================================
+/* ==========================================
    HERO SECTION
-   ===================================================== */
+   ========================================== */
 
-.hero-section {
-
-    min-height: 100vh;
-
+.home-page .hero-section {
     position: relative;
-
+    width: 100%;
+    min-height: 0;
     overflow: hidden;
-
     background:
         radial-gradient(
-            circle at top left,
-            rgba(250, 204, 21, 0.15),
+            circle at 5% 5%,
+            rgba(250, 204, 21, .12),
             transparent 35%
-        ),
-        radial-gradient(
-            circle at bottom right,
-            rgba(34, 197, 94, 0.18),
-            transparent 40%
         ),
         linear-gradient(
             135deg,
-            #064e3b 0%,
-            #16a34a 55%,
-            #22c55e 100%
+            #064e3b,
+            #087c46 65%,
+            #16a34a
         );
 }
 
+/* Decorative background logo */
 
-/* =====================================================
-   BACKGROUND LOGO
-   ===================================================== */
-
-.logo-bg {
-
+.home-page .logo-bg {
     position: absolute;
-
     inset: 0;
-
+    z-index: 0;
     display: flex;
-
-    justify-content: center;
-
     align-items: center;
-
-    z-index: 1;
-
+    justify-content: center;
     pointer-events: none;
+    overflow: hidden;
 }
 
-.logo-bg img {
-
-    width: min(750px, 80vw);
-
-    max-width: 90%;
-
-    opacity: 0.06;
-
-    animation: spin 55s linear infinite;
+.home-page .logo-bg img {
+    width: min(500px, 65vw);
+    max-width: 80%;
+    height: auto;
+    opacity: .045;
+    object-fit: contain;
 }
 
-
-@keyframes spin {
-
-    from {
-        transform: rotate(0deg);
-    }
-
-    to {
-        transform: rotate(360deg);
-    }
-}
-
-
-/* =====================================================
+/* ==========================================
    CAROUSEL
-   ===================================================== */
+   ========================================== */
 
-.hero-carousel {
-
+.home-page .hero-carousel {
     position: relative;
-
-    z-index: 5;
+    z-index: 1;
+    width: 100%;
 }
 
-
-.hero-carousel,
-.hero-carousel .carousel-inner,
-.hero-carousel .carousel-item {
-
-    min-height: 100vh;
+.home-page .carousel-inner {
+    width: 100%;
 }
 
+.home-page .carousel-item {
+    min-height: 0;
+}
 
-/* =====================================================
+/* ==========================================
    SLIDE CONTENT
-   ===================================================== */
+   ========================================== */
 
-.hero-wrapper {
-
-    min-height: 100vh;
+.home-page .hero-wrapper {
+    width: 100%;
+    max-width: 1180px;
+    min-height: 0;
+    margin: 0 auto;
+    padding: clamp(30px, 5vw, 58px) 24px 78px;
 
     display: flex;
-
     flex-direction: column;
-
     align-items: center;
-
     justify-content: center;
-
-    padding: 80px 6% 90px;
-
     text-align: center;
 }
 
-
-/* =====================================================
-   TITLE
-   ===================================================== */
-
-.hero-title {
-
-    color: white;
-
-    font-size: clamp(
-        2.5rem,
-        5vw,
-        5rem
-    );
-
-    font-weight: 900;
-
-    line-height: 1.05;
-
-    margin-bottom: 40px;
-}
-
-
-/* =====================================================
-   IMAGE
-   ===================================================== */
-
-.hero-image {
-
-    width: 100%;
-
-    max-width: 1100px;
-
-    display: flex;
-
-    justify-content: center;
-}
-
-
-.hero-image img {
-
-    display: block;
-
-    width: 100%;
-
-    height: 520px;
-
-    object-fit: cover;
-
-    border-radius: 25px;
-
-    border: 3px solid rgba(
-        250,
-        204,
-        21,
-        0.35
-    );
-
-    box-shadow:
-        0 20px 60px rgba(
-            0,
-            0,
-            0,
-            0.35
-        );
-
-    animation: floatImg 6s ease-in-out infinite;
-}
-
-
-@keyframes floatImg {
-
-    0%,
-    100% {
-        transform: translateY(0);
-    }
-
-    50% {
-        transform: translateY(-10px);
-    }
-}
-
-
-/* =====================================================
-   BUTTONS
-   ===================================================== */
-
-.hero-buttons {
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: center;
-
-    gap: 16px;
-
-    flex-wrap: wrap;
-
-    margin-top: 35px;
-}
-
-
-.btn-register,
-.btn-login {
-
-    display: inline-flex;
-
-    align-items: center;
-
-    justify-content: center;
-
-    gap: 10px;
-
-    padding: 15px 34px;
-
-    border-radius: 50px;
-
+.home-page .hero-title {
+    max-width: 900px;
+    margin: 0 auto 24px;
+    color: #fff;
+    font-size: clamp(1.8rem, 4.2vw, 3.6rem);
     font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -.7px;
+    text-wrap: balance;
+}
 
+/* ==========================================
+   HERO IMAGES
+   ========================================== */
+
+.home-page .hero-image {
+    width: 100%;
+    max-width: 940px;
+    margin: 0 auto;
+    overflow: hidden;
+    border: 1px solid rgba(250, 204, 21, .45);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, .08);
+    box-shadow: 0 14px 35px rgba(0, 0, 0, .22);
+}
+
+.home-page .hero-image img {
+    display: block;
+    width: 100%;
+    height: clamp(220px, 37vw, 420px);
+    object-fit: cover;
+    object-position: center;
+}
+
+/* ==========================================
+   ACTION BUTTONS
+   ========================================== */
+
+.home-page .hero-buttons {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.home-page .btn-register,
+.home-page .btn-login {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 46px;
+    padding: 12px 25px;
+    border-radius: 8px;
+    font-size: .95rem;
+    font-weight: 700;
     text-decoration: none;
-
-    transition: 0.3s;
+    transition: background .2s ease, color .2s ease,
+                transform .2s ease;
 }
 
-
-/* Register */
-.btn-register {
-
-    background: var(--gold);
-
-    color: var(--primary-dark);
+.home-page .btn-register {
+    background: var(--rj-gold);
+    color: var(--rj-primary);
+    border: 1px solid var(--rj-gold);
 }
 
-
-.btn-register:hover {
-
-    background: var(--gold-dark);
-
-    color: var(--primary-dark);
-
-    transform: translateY(-3px);
+.home-page .btn-register:hover {
+    background: var(--rj-gold-dark);
+    color: var(--rj-primary);
+    transform: translateY(-2px);
 }
 
-
-/* Login */
-.btn-login {
-
-    border: 2px solid white;
-
-    color: white;
-
-    background: rgba(
-        255,
-        255,
-        255,
-        0.08
-    );
+.home-page .btn-login {
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, .8);
+    background: rgba(255, 255, 255, .08);
 }
 
-
-.btn-login:hover {
-
-    background: white;
-
-    color: var(--primary-dark);
-
-    transform: translateY(-3px);
+.home-page .btn-login:hover {
+    background: #fff;
+    color: var(--rj-primary);
+    transform: translateY(-2px);
 }
 
+/* ==========================================
+   MODERN SQUARE CAROUSEL INDICATORS
+   ========================================== */
 
-/* =====================================================
-   CAROUSEL INDICATORS
-   ===================================================== */
-
-.carousel-indicators {
-
+.home-page .carousel-indicators {
     position: absolute;
-
-    bottom: 25px;
-
-    left: 50%;
-
-    transform: translateX(-50%);
+    right: 0;
+    bottom: 18px;
+    left: 0;
+    z-index: 5;
 
     display: flex;
-
-    gap: 12px;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
 
     margin: 0;
-
-    z-index: 20;
+    padding: 8px 0;
 }
 
-
-.carousel-indicators button {
-
-    width: 14px;
-
-    height: 14px;
-
+.home-page .carousel-indicators [data-bs-target] {
+    flex: 0 0 auto;
+    width: 9px;
+    height: 9px;
+    margin: 0;
     padding: 0;
 
     border: 0;
-
-    border-radius: 50%;
-
-    background: rgba(
-        255,
-        255,
-        255,
-        0.4
-    );
+    border-radius: 3px;
+    background: rgba(255, 255, 255, .55);
 
     opacity: 1;
+    text-indent: 0;
+    transition: width .25s ease, background .25s ease;
 }
 
-
-.carousel-indicators button.active {
-
-    background: var(--gold);
-
-    transform: scale(1.4);
+.home-page .carousel-indicators .active {
+    width: 25px;
+    height: 9px;
+    border-radius: 3px;
+    background: var(--rj-gold);
 }
 
-
-/* =====================================================
-   TABLET / MOBILE
-   ===================================================== */
+/* ==========================================
+   TABLET
+   ========================================== */
 
 @media (max-width: 768px) {
-
-    .splash-logo {
-        width: 150px;
-        height: 150px;
-        border-width: 4px;
+    .home-page .hero-wrapper {
+        padding: 32px 18px 68px;
     }
 
-    .hero-wrapper {
-        padding: 70px 5% 80px;
+    .home-page .hero-title {
+        margin-bottom: 20px;
+        font-size: clamp(1.8rem, 5.5vw, 2.5rem);
     }
 
-    .hero-title {
-        font-size: 2.3rem;
-        margin-bottom: 25px;
+    .home-page .hero-image {
+        border-radius: 12px;
     }
 
-    .hero-image img {
-        height: 350px;
-        border-radius: 18px;
+    .home-page .hero-image img {
+        height: clamp(210px, 48vw, 310px);
     }
 
-    .hero-buttons {
-        margin-top: 25px;
+    .home-page .hero-buttons {
+        margin-top: 20px;
     }
 
-    .btn-register,
-    .btn-login {
-        padding: 13px 25px;
+    .home-page .btn-register,
+    .home-page .btn-login {
+        padding: 11px 21px;
     }
 }
 
+/* ==========================================
+   SMALL MOBILE
+   ========================================== */
 
 @media (max-width: 480px) {
-
     .splash-logo {
-        width: 125px;
-        height: 125px;
-        border-width: 3px;
+        width: 105px;
+        height: 105px;
     }
 
-    .hero-title {
-        font-size: 2rem;
+    .home-page .hero-wrapper {
+        padding: 28px 14px 66px;
     }
 
-    .hero-image img {
-        height: 280px;
+    .home-page .hero-title {
+        font-size: clamp(1.55rem, 7vw, 2rem);
+        line-height: 1.2;
+        letter-spacing: -.3px;
+        margin-bottom: 18px;
     }
 
-    .hero-buttons {
+    .home-page .hero-image img {
+        height: 230px;
+    }
+
+    .home-page .hero-buttons {
         flex-direction: column;
-        width: 100%;
+        gap: 10px;
     }
 
-    .btn-register,
-    .btn-login {
+    .home-page .btn-register,
+    .home-page .btn-login {
         width: 100%;
-        max-width: 280px;
+        max-width: 260px;
+        min-height: 44px;
+    }
+
+    .home-page .carousel-indicators {
+        bottom: 12px;
     }
 }
 
+/* Respect reduced-motion preferences */
+
+@media (prefers-reduced-motion: reduce) {
+    .splash-logo,
+    .home-page *,
+    #rescueSplash {
+        animation: none !important;
+        transition: none !important;
+    }
+}
 </style>
 
 
-<!-- =====================================================
-     RESCUE JAH SPLASH SCREEN
-     ===================================================== -->
+<!-- SPLASH SCREEN -->
 
-<div id="rescueSplash">
-
+<div id="rescueSplash" aria-label="Rescue Jah Ventures">
     <img
         src="{% static 'images/rescue-jah-logo.jpg' %}"
         class="splash-logo"
         alt="Rescue Jah Ventures Logo"
     >
-
 </div>
 
 
-<!-- =====================================================
-     MAIN HOME PAGE
-     ===================================================== -->
+<!-- HOMEPAGE -->
 
 <div class="home-page">
-
     <section class="hero-section">
 
-
-        <!-- Background Logo -->
-
-        <div class="logo-bg">
-
+        <div class="logo-bg" aria-hidden="true">
             <img
                 src="{% static 'images/rescue-jah-logo.jpg' %}"
                 alt=""
             >
-
         </div>
-
-
-        <!-- =================================================
-             CAROUSEL
-             ================================================= -->
 
         <div
             id="heroCarousel"
             class="carousel slide hero-carousel"
             data-bs-ride="carousel"
             data-bs-interval="5000"
+            data-bs-pause="false"
         >
-
 
             <div class="carousel-inner">
 
-
-                <!-- ===============================
-                     SLIDE 1
-                     =============================== -->
+                <!-- SLIDE 1 -->
 
                 <div class="carousel-item active">
-
                     <div class="hero-wrapper">
 
-
-                        <div class="hero-title">
+                        <h1 class="hero-title">
                             Smart Savings For Everyone
-                        </div>
-
+                        </h1>
 
                         <div class="hero-image">
-
                             <img
                                 src="{% static 'images/savings1.jpg' %}"
-                                alt="Smart Savings"
+                                alt="Smart savings with Rescue Jah Ventures"
+                                fetchpriority="high"
                             >
-
                         </div>
 
-
                         <div class="hero-buttons">
-
-
-                            <a
-                                href="{% url 'signup' %}"
-                                class="btn-register"
-                            >
-
-                                <i class="fas fa-user-plus"></i>
-
+                            <a href="{% url 'signup' %}"
+                               class="btn-register">
+                                <i class="fas fa-user-plus"
+                                   aria-hidden="true"></i>
                                 Register
-
                             </a>
 
-
-                            <a
-                                href="{% url 'login' %}"
-                                class="btn-login"
-                            >
-
-                                <i class="fas fa-right-to-bracket"></i>
-
+                            <a href="{% url 'login' %}"
+                               class="btn-login">
+                                <i class="fas fa-right-to-bracket"
+                                   aria-hidden="true"></i>
                                 Login
-
                             </a>
-
-
                         </div>
 
                     </div>
-
                 </div>
 
-
-                <!-- ===============================
-                     SLIDE 2
-                     =============================== -->
+                <!-- SLIDE 2 -->
 
                 <div class="carousel-item">
-
                     <div class="hero-wrapper">
 
-
-                        <div class="hero-title">
-                            Fast & Reliable Loan Support
-                        </div>
-
+                        <h2 class="hero-title">
+                            Fast &amp; Reliable Loan Support
+                        </h2>
 
                         <div class="hero-image">
-
                             <img
                                 src="{% static 'images/savings2.jpg' %}"
-                                alt="Loan Support"
+                                alt="Loan support from Rescue Jah Ventures"
+                                loading="lazy"
                             >
-
                         </div>
 
-
                         <div class="hero-buttons">
-
-
-                            <a
-                                href="{% url 'signup' %}"
-                                class="btn-register"
-                            >
-
-                                <i class="fas fa-user-plus"></i>
-
+                            <a href="{% url 'signup' %}"
+                               class="btn-register">
+                                <i class="fas fa-user-plus"
+                                   aria-hidden="true"></i>
                                 Register
-
                             </a>
 
-
-                            <a
-                                href="{% url 'login' %}"
-                                class="btn-login"
-                            >
-
-                                <i class="fas fa-right-to-bracket"></i>
-
+                            <a href="{% url 'login' %}"
+                               class="btn-login">
+                                <i class="fas fa-right-to-bracket"
+                                   aria-hidden="true"></i>
                                 Login
-
                             </a>
-
-
                         </div>
 
                     </div>
-
                 </div>
 
-
-                <!-- ===============================
-                     SLIDE 3
-                     =============================== -->
+                <!-- SLIDE 3 -->
 
                 <div class="carousel-item">
-
                     <div class="hero-wrapper">
 
-
-                        <div class="hero-title">
+                        <h2 class="hero-title">
                             Grow Your Financial Future
-                        </div>
-
+                        </h2>
 
                         <div class="hero-image">
-
                             <img
                                 src="{% static 'images/savings3.jpg' %}"
-                                alt="Financial Growth"
+                                alt="Build your financial future"
+                                loading="lazy"
                             >
-
                         </div>
 
-
                         <div class="hero-buttons">
-
-
-                            <a
-                                href="{% url 'signup' %}"
-                                class="btn-register"
-                            >
-
-                                <i class="fas fa-user-plus"></i>
-
+                            <a href="{% url 'signup' %}"
+                               class="btn-register">
+                                <i class="fas fa-user-plus"
+                                   aria-hidden="true"></i>
                                 Register
-
                             </a>
 
-
-                            <a
-                                href="{% url 'login' %}"
-                                class="btn-login"
-                            >
-
-                                <i class="fas fa-right-to-bracket"></i>
-
+                            <a href="{% url 'login' %}"
+                               class="btn-login">
+                                <i class="fas fa-right-to-bracket"
+                                   aria-hidden="true"></i>
                                 Login
-
                             </a>
-
-
                         </div>
 
                     </div>
-
                 </div>
-
 
             </div>
 
-
-            <!-- =================================================
-                 CAROUSEL INDICATORS
-                 ================================================= -->
+            <!-- SQUARE INDICATORS -->
 
             <div class="carousel-indicators">
-
-
                 <button
                     type="button"
                     data-bs-target="#heroCarousel"
                     data-bs-slide-to="0"
                     class="active"
                     aria-current="true"
-                    aria-label="Slide 1"
-                ></button>
-
+                    aria-label="Slide 1">
+                </button>
 
                 <button
                     type="button"
                     data-bs-target="#heroCarousel"
                     data-bs-slide-to="1"
-                    aria-label="Slide 2"
-                ></button>
-
+                    aria-label="Slide 2">
+                </button>
 
                 <button
                     type="button"
                     data-bs-target="#heroCarousel"
                     data-bs-slide-to="2"
-                    aria-label="Slide 3"
-                ></button>
-
-
+                    aria-label="Slide 3">
+                </button>
             </div>
 
-
         </div>
-
     </section>
-
 </div>
 
 
-<!-- =====================================================
-     JAVASCRIPT
-     ===================================================== -->
-
 <script>
+document.addEventListener("DOMContentLoaded", function () {
+    const splash = document.getElementById("rescueSplash");
 
-document.addEventListener(
-    "DOMContentLoaded",
-    function () {
-
-
-        const splash =
-            document.getElementById(
-                "rescueSplash"
-            );
-
-
-        /*
-        ====================================================
-        SPLASH SCREEN BEHAVIOR
-
-        First visit:
-        → Show splash
-
-        Refresh:
-        → Do NOT show splash
-
-        Close browser/tab:
-        → Session ends
-
-        Come back later:
-        → Splash appears again
-        ====================================================
-        */
-
-
-        if (
-            sessionStorage.getItem(
-                "rescueJahSplashShown"
-            )
-        ) {
-
-            /*
-            User has already seen
-            the splash during this
-            browser session.
-            */
-
+    try {
+        if (sessionStorage.getItem("rescueJahSplashShown")) {
             if (splash) {
-
-                splash.style.display =
-                    "none";
-
+                splash.style.display = "none";
             }
-
         } else {
+            sessionStorage.setItem("rescueJahSplashShown", "true");
 
-
-            /*
-            First visit during
-            this browser session.
-            */
-
-            sessionStorage.setItem(
-                "rescueJahSplashShown",
-                "true"
-            );
-
-
-            /*
-            Keep splash visible
-            for 2 seconds.
-            */
-
-            setTimeout(
-                function () {
-
-                    if (splash) {
-
-                        splash.classList.add(
-                            "hide"
-                        );
-
-                    }
-
-                },
-                5000
-            );
-
+            window.setTimeout(function () {
+                if (splash) {
+                    splash.classList.add("hide");
+                }
+            }, 1800);
         }
-
-
-        /*
-        ====================================================
-        BOOTSTRAP CAROUSEL
-        ====================================================
-        */
-
-        const carouselElement =
-            document.getElementById(
-                "heroCarousel"
-            );
-
-
-        if (
-            carouselElement &&
-            typeof bootstrap !== "undefined"
-        ) {
-
-            bootstrap.Carousel
-                .getOrCreateInstance(
-                    carouselElement,
-                    {
-                        interval: 5000,
-                        wrap: true,
-                        touch: true,
-                        pause: false
-                    }
-                );
-
-        }
-
+    } catch (error) {
+        // Continue normally if session storage is unavailable.
+        window.setTimeout(function () {
+            if (splash) {
+                splash.classList.add("hide");
+            }
+        }, 1800);
     }
 
-);
+    const carouselElement = document.getElementById("heroCarousel");
 
+    if (carouselElement && window.bootstrap?.Carousel) {
+        bootstrap.Carousel.getOrCreateInstance(carouselElement, {
+            interval: 5000,
+            wrap: true,
+            touch: true,
+            pause: false
+        });
+    }
+});
 </script>
-
 
 {% endblock %}
