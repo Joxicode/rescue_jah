@@ -1,39 +1,17 @@
 from django.urls import path
 from django.views.generic import TemplateView
 from . import views
+from . import account_recovery
+from . import pwa
 from django.contrib.auth import views as auth_views
 urlpatterns = [
-    path(
-        "password-reset/",
-        auth_views.PasswordResetView.as_view(
-            template_name="savings/password_reset.html"
-        ),
-        name="password_reset"
-    ),
+    path("forgot-password/", account_recovery.forgot_password, name="forgot_password"),
+    path("reset-password/", account_recovery.reset_with_code, name="reset_with_code"),
+    path("receipt/<int:pk>/replace/", views.replace_receipt, name="replace_receipt"),
 
-    path(
-        "password-reset/done/",
-        auth_views.PasswordResetDoneView.as_view(
-            template_name="savings/password_reset_done.html"
-        ),
-        name="password_reset_done"
-    ),
-
-    path(
-        "reset/<uidb64>/<token>/",
-        auth_views.PasswordResetConfirmView.as_view(
-            template_name="savings/password_reset_confirm.html"
-        ),
-        name="password_reset_confirm"
-    ),
-
-    path(
-        "reset/done/",
-        auth_views.PasswordResetCompleteView.as_view(
-            template_name="savings/password_reset_complete.html"
-        ),
-        name="password_reset_complete"
-    ),
+    path("manifest.webmanifest", pwa.manifest, name="manifest"),
+    path("sw.js", pwa.service_worker, name="service_worker"),
+    path("offline/", pwa.offline, name="offline"),
 
     # =====================================================
     # 🌍 PUBLIC PAGES
