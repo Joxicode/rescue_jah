@@ -1,0 +1,47 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#123456">
+    <title>You're Offline | Rescue Jah</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #172033;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            text-align: center;
+        }
+        .container {
+            background: white;
+            padding: 35px;
+            border-radius: 16px;
+            max-width: 400px;
+            margin: 20px;
+            box-shadow: 0 5px 25px rgba(0,0,0,.08);
+        }
+        button {
+            background: #123456;
+            color: white;
+            border: none;
+            padding: 13px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>You're Offline</h1>
+        <p>Your internet connection appears to be unavailable.</p>
+        <p>Please reconnect to continue using Rescue Jah.</p>
+        <button onclick="location.reload()">Try Again</button>
+    </div>
+</body>
+</html>
