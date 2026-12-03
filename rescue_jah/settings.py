@@ -19,6 +19,14 @@ SECRET_KEY = os.getenv(
 # ⚠️ CHANGE THIS IN PRODUCTION
 DEBUG = os.getenv("DEBUG", "False") == "True"
 
+# Refuse to start in production with the public default key.
+# Add a long random SECRET_KEY in Render > Environment before deploying.
+if not DEBUG and SECRET_KEY == "django-insecure-local-dev-key":
+    from django.core.exceptions import ImproperlyConfigured
+    raise ImproperlyConfigured(
+        "SECRET_KEY is not set. Add a long random SECRET_KEY in Render > Environment."
+    )
+
 ALLOWED_HOSTS = [
     "127.0.0.1",
     "localhost",
@@ -51,18 +59,15 @@ cloudinary.config(
     api_secret=os.getenv("CLOUDINARY_API_SECRET"),
     secure=True
 )
-print("=" * 60)
-print("CLOUD NAME :", os.getenv("CLOUDINARY_CLOUD_NAME"))
-print("API KEY    :", os.getenv("CLOUDINARY_API_KEY"))
-print("API SECRET :", "***FOUND***" if os.getenv("CLOUDINARY_API_SECRET") else "MISSING")
-print("=" * 60)
+
 # 👇 IMPORTANT: modern Django 4+ way
 STORAGES = {
     "default": {
         "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
     },
     "staticfiles": {
-        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+        # Compressed files load faster on phones
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
     },
 }
 
@@ -131,6 +136,21 @@ DATABASES = {
     }
 }
 
+# ---- Supabase-friendly connection settings ----
+_db_host = os.getenv("DB_HOST", "") or ""
+_db_port = os.getenv("DB_PORT", "") or ""
+
+if _db_port == "6543":
+    # Supabase "transaction" pooler: no persistent connections, no server-side cursors
+    DATABASES["default"]["CONN_MAX_AGE"] = 0
+    DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
+else:
+    # Direct / "session" pooler: reuse connections (faster, handles more users)
+    DATABASES["default"]["CONN_MAX_AGE"] = 60
+
+if "supabase" in _db_host:
+    DATABASES["default"]["OPTIONS"] = {"sslmode": "require"}
+
 
 # =====================================================
 # 🔐 PASSWORD VALIDATION
@@ -158,9 +178,6 @@ USE_TZ = False
 STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
-STATICFILES_STORAGE = (
-    "whitenoise.storage.CompressedManifestStaticFilesStorage"
-)
 
 
 
@@ -190,13 +207,6 @@ PAYMENT_GATEWAY = {
 
 
 # =====================================================
-# 📧 EMAIL (DEV MODE)
-# =====================================================
-EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
-DEFAULT_FROM_EMAIL = "noreply@rescuejah.com"
-
-
-# =====================================================
 # 🍪 SECURITY (SESSION / CSRF)
 # =====================================================
 SESSION_COOKIE_SECURE = True   # set True in production (HTTPS)
@@ -211,24 +221,32 @@ CSRF_TRUSTED_ORIGINS = [
     "https://rescue-jah.onrender.com",
 ]
 
+# Allow this Render service's own address (Render sets RENDER_EXTERNAL_URL
+# automatically) plus any extra origins listed in EXTRA_CSRF_ORIGINS.
+_render_url = os.getenv("RENDER_EXTERNAL_URL", "").strip()
+if _render_url:
+    CSRF_TRUSTED_ORIGINS.append(_render_url)
+CSRF_TRUSTED_ORIGINS += [
+    o.strip() for o in os.getenv("EXTRA_CSRF_ORIGINS", "").split(",") if o.strip()
+]
+
 SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"
 
-SESSION_EXPIRE_AT_BROWSER_CLOSE = False
-
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-SECURE_SSL_REDIRECT = False 
-# =====================================================
-# 📧 EMAIL SETTINGS (GMAIL)
-# =====================================================
+
+# Force HTTPS and tell browsers to always use it (production only)
+SECURE_SSL_REDIRECT = not DEBUG
+SECURE_HSTS_SECONDS = 0 if DEBUG else 2592000   # 30 days
+SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "same-origin"
+
+
 # =====================================================
 # 📧 EMAIL (RESEND)
-# =============================================noreply@resend.dHTT
-
+# =====================================================
 EMAIL_BACKEND = "savings.email_backend.ResendEmailBackend"
-
-
-
 
 RESEND_API_KEY = os.getenv("RESEND_API_KEY", "").strip()
 DEFAULT_FROM_EMAIL = "Rescue Jah Venture <noreply@rescuejah.com>"
@@ -240,8 +258,8 @@ SERVER_EMAIL = DEFAULT_FROM_EMAIL
 # AUTO LOGOUT SECURITY SETTINGS
 # ===============================
 
-# 10 minutes inactivity
-SESSION_COOKIE_AGE = 600
+# 30 minutes inactivity
+SESSION_COOKIE_AGE = 1800
 
 
 # Refresh timeout on every action
