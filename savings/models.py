@@ -211,6 +211,36 @@ class Transaction(models.Model):
         blank=True
     )
 
+    # ================= RECEIPT SCREENING =================
+
+    bank_reference = models.CharField(
+        max_length=100,
+        null=True,
+        blank=True
+    )
+
+    receipt_hash = models.CharField(
+        max_length=64,
+        blank=True,
+        default="",
+        db_index=True
+    )
+
+    receipt_phash = models.CharField(
+        max_length=16,
+        blank=True,
+        default=""
+    )
+
+    receipt_flagged = models.BooleanField(
+        default=False
+    )
+
+    receipt_flag_reasons = models.TextField(
+        blank=True,
+        default=""
+    )
+
     status = models.CharField(
         max_length=20,
         choices=STATUS_CHOICES,
@@ -553,3 +583,33 @@ class Notification(models.Model):
     def __str__(self):
         return self.title
 
+
+# =====================================================
+# 🔑 PASSWORD RESET CODES (PHONE OTP)
+# =====================================================
+
+class PasswordOTP(models.Model):
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="password_otps"
+    )
+
+    code_hash = models.CharField(
+        max_length=128
+    )
+
+    created_at = models.DateTimeField(
+        default=timezone.now
+    )
+
+    expires_at = models.DateTimeField()
+
+    attempts = models.PositiveSmallIntegerField(
+        default=0
+    )
+
+    used = models.BooleanField(
+        default=False
+    )
