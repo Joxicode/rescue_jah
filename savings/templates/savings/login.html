@@ -236,6 +236,14 @@ button{
         <a href="{% url 'signup' %}" class="start-btn">Get Started</a>
     </div>
 
+    {% for m in messages %}
+    <div style="padding:10px 12px;border-radius:12px;font-size:14px;margin-bottom:14px;
+         background:{% if m.tags == 'error' or m.tags == 'warning' %}#fef2f2{% else %}#dcfce7{% endif %};
+         color:{% if m.tags == 'error' or m.tags == 'warning' %}#b91c1c{% else %}#064e3b{% endif %};">
+        {{ m }}
+    </div>
+    {% endfor %}
+
     <form method="POST">
         {% csrf_token %}
 
@@ -260,7 +268,7 @@ button{
         <button type="submit">Login</button>
 
         <div style="text-align:right; margin-top:12px;">
-    <a href="{% url 'password_reset' %}"
+    <a href="{% url 'forgot_password' %}"
        style="color:#16a34a;font-weight:600;text-decoration:none;">
         Forgot Password?
     </a>
