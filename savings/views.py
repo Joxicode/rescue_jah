@@ -63,6 +63,9 @@ from django.utils import timezone
 from django.db.models import Sum, Q
 from django.http import HttpResponse, JsonResponse
 
+from django.core.cache import cache
+from .receipt_check import analyze_receipt, ReceiptError
+
 from .forms import (
     ClientSignupForm,
     AdminSignupForm,
@@ -428,6 +431,23 @@ def login_view(request):
     )
 
     if request.method == "POST":
+
+        # Brute-force protection: 5 wrong passwords locks that username for 15 minutes
+        _forwarded = request.META.get("HTTP_X_FORWARDED_FOR", "")
+        _ip = _forwarded.split(",")[0].strip() or request.META.get("REMOTE_ADDR", "")
+        _key = "loginfail:" + request.POST.get("username", "").strip().lower() + ":" + _ip
+
+        if cache.get(_key, 0) >= 5:
+            messages.error(
+                request,
+                "Too many failed attempts. Please try again in 15 minutes."
+            )
+            return render(request, "savings/login.html", {"form": form})
+
+        if form.is_valid():
+            cache.delete(_key)
+        else:
+            cache.set(_key, cache.get(_key, 0) + 1, 900)
 
         if form.is_valid():
 
@@ -1329,6 +1349,21 @@ def start_saving(request, card_id):
         # CREATE SAVINGS TRANSACTION
         # ==========================================
 
+        bank_reference = request.POST.get("bank_reference", "").strip()
+
+        try:
+            check = analyze_receipt(screenshot, bank_reference)
+        except ReceiptError as e:
+            messages.error(request, str(e))
+            return redirect("start_saving", card_id=card.id)
+
+        if check["hard"]:
+            messages.error(
+                request,
+                " ".join(check["hard"]) + " Upload your own real receipt."
+            )
+            return redirect("start_saving", card_id=card.id)
+
         transaction = Transaction.objects.create(
 
             user=request.user,
@@ -1344,6 +1379,12 @@ def start_saving(request, card_id):
             commission=commission,
 
             screenshot=screenshot,
+
+            bank_reference=bank_reference or None,
+            receipt_hash=check["sha"],
+            receipt_phash=check["phash"],
+            receipt_flagged=bool(check["soft"]),
+            receipt_flag_reasons="\n".join(check["soft"]),
 
             status="pending",
 
@@ -4156,64 +4197,22 @@ def request_deposit(request):
 
 
     # ===============================
-    # FILE VALIDATION
+    # RECEIPT SCREENING
     # ===============================
 
-    allowed = [
-        ".jpg",
-        ".jpeg",
-        ".png",
-        ".webp"
-    ]
-
-
-    ext = os.path.splitext(
-        screenshot.name
-    )[1].lower()
-
-
-    if ext not in allowed:
-
-        messages.error(
-            request,
-            "Only image receipts are allowed."
-        )
-
-        return redirect("dashboard")
-
-
-
-    if screenshot.size > 5 * 1024 * 1024:
-
-        messages.error(
-            request,
-            "Receipt cannot exceed 5MB."
-        )
-
-        return redirect("dashboard")
-
-
+    bank_reference = request.POST.get("bank_reference", "").strip()
 
     try:
+        check = analyze_receipt(screenshot, bank_reference)
+    except ReceiptError as e:
+        messages.error(request, str(e))
+        return redirect("dashboard")
 
-        image = Image.open(
-            screenshot
-        )
-
-        image.verify()
-
-
-        screenshot.seek(0)
-
-
-    except Exception:
-
-
+    if check["hard"]:
         messages.error(
             request,
-            "Invalid receipt image."
+            " ".join(check["hard"]) + " Upload your own real receipt."
         )
-
         return redirect("dashboard")
 
 
@@ -4264,6 +4263,12 @@ def request_deposit(request):
             months=months,
 
             screenshot=screenshot,
+
+            bank_reference=bank_reference or None,
+            receipt_hash=check["sha"],
+            receipt_phash=check["phash"],
+            receipt_flagged=bool(check["soft"]),
+            receipt_flag_reasons="\n".join(check["soft"]),
 
             status="pending",
 
@@ -4829,3 +4834,43 @@ def search_support(request):
         })
 
     return JsonResponse(results, safe=False)
+
+
+# =====================================================
+# 🧾 REPLACE A FLAGGED RECEIPT
+# =====================================================
+
+@login_required
+def replace_receipt(request, pk):
+    tx = get_object_or_404(
+        Transaction, pk=pk, user=request.user, status="pending"
+    )
+    f = request.FILES.get("screenshot")
+
+    if request.method == "POST" and f:
+        ref = request.POST.get("bank_reference", "").strip()
+
+        try:
+            check = analyze_receipt(f, ref, exclude_id=tx.pk)
+        except ReceiptError as e:
+            messages.error(request, str(e))
+            return redirect("dashboard")
+
+        if check["hard"]:
+            messages.error(request, " ".join(check["hard"]))
+            return redirect("dashboard")
+
+        tx.screenshot = f
+        tx.bank_reference = ref or tx.bank_reference
+        tx.receipt_hash = check["sha"]
+        tx.receipt_phash = check["phash"]
+        tx.receipt_flagged = bool(check["soft"])
+        tx.receipt_flag_reasons = "\n".join(check["soft"])
+        tx.save()
+
+        messages.success(
+            request,
+            "Receipt replaced. Waiting for verification."
+        )
+
+    return redirect("dashboard")
