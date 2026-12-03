@@ -1,0 +1,176 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enter Code | Rescue Jah Venture</title>
+
+<style>
+:root{
+    --rj-green:#16a34a;
+    --rj-dark:#064e3b;
+    --rj-light:#dcfce7;
+    --text:#1f2937;
+    --muted:#64748b;
+    --border:#d1d5db;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI,sans-serif;}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+    background:linear-gradient(135deg,#022c22,#16a34a);
+    position:relative;
+    overflow:hidden;
+}
+
+.shape{
+    position:absolute;
+    border-radius:50%;
+    background:rgba(255,255,255,.06);
+    animation:float 6s ease-in-out infinite;
+}
+.shape1{width:180px;height:180px;top:-50px;left:-50px;}
+.shape2{width:120px;height:120px;bottom:40px;right:40px;}
+.shape3{width:70px;height:70px;top:50%;right:10%;}
+
+@keyframes float{
+    0%,100%{transform:translateY(0);}
+    50%{transform:translateY(-15px);}
+}
+
+.card{
+    width:100%;
+    max-width:420px;
+    background:rgba(255,255,255,0.95);
+    border-radius:28px;
+    padding:32px;
+    z-index:2;
+    position:relative;
+    box-shadow:0 20px 45px rgba(0,0,0,.2);
+}
+
+.logo-wrap{text-align:center;margin-bottom:10px;}
+.logo-wrap img{width:80px;border-radius:16px;}
+
+h2{text-align:center;color:var(--rj-dark);margin-bottom:8px;}
+
+.subtitle{
+    text-align:center;
+    color:var(--muted);
+    margin-bottom:20px;
+    font-size:14px;
+}
+
+.msg{
+    padding:10px 12px;
+    border-radius:12px;
+    font-size:14px;
+    margin-bottom:15px;
+}
+.msg.error{background:#fef2f2;color:#b91c1c;border:1px solid #fca5a5;}
+.msg.info,.msg.success{background:var(--rj-light);color:var(--rj-dark);border:1px solid #86efac;}
+
+input{
+    width:100%;
+    padding:14px;
+    border-radius:14px;
+    border:1px solid var(--border);
+    margin-bottom:15px;
+    font-size:16px;
+}
+
+input:focus{
+    outline:none;
+    border-color:var(--rj-green);
+    box-shadow:0 0 0 3px rgba(22,163,74,.15);
+}
+
+input.code{
+    text-align:center;
+    font-size:22px;
+    letter-spacing:8px;
+    font-weight:700;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:14px;
+    background:linear-gradient(135deg,var(--rj-dark),var(--rj-green));
+    color:#fff;
+    font-weight:700;
+    font-size:16px;
+    cursor:pointer;
+}
+
+.top-links{display:flex;gap:10px;margin-bottom:15px;}
+.top-links a{
+    flex:1;
+    text-align:center;
+    padding:10px;
+    border-radius:10px;
+    text-decoration:none;
+    font-weight:700;
+    font-size:13px;
+}
+.home{background:#fff;border:1px solid var(--rj-green);color:var(--rj-green);}
+.login{background:linear-gradient(135deg,var(--rj-dark),var(--rj-green));color:#fff;}
+
+.new-code{
+    display:block;
+    text-align:center;
+    margin-top:16px;
+    color:var(--rj-dark);
+    font-size:14px;
+    font-weight:600;
+}
+</style>
+</head>
+
+<body>
+
+<div class="shape shape1"></div>
+<div class="shape shape2"></div>
+<div class="shape shape3"></div>
+
+<div class="card">
+
+<div class="logo-wrap">
+    <img src="{% static 'images/rescue-jah-logo.jpg' %}" alt="Rescue Jah">
+</div>
+
+<h2>Enter Your Code</h2>
+<p class="subtitle">Type the 6-digit code we sent to your phone, then choose a new password</p>
+
+<div class="top-links">
+    <a class="home" href="/">Home</a>
+    <a class="login" href="{% url 'login' %}">Login</a>
+</div>
+
+{% for m in messages %}
+<div class="msg {{ m.tags }}">{{ m }}</div>
+{% endfor %}
+
+<form method="POST">
+    {% csrf_token %}
+    <input type="text" name="username" placeholder="Username" required autocomplete="username">
+    <input class="code" type="text" name="code" placeholder="000000" required
+           inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code">
+    <input type="password" name="password1" placeholder="New password" required autocomplete="new-password">
+    <input type="password" name="password2" placeholder="Repeat new password" required autocomplete="new-password">
+    <button type="submit">Change Password</button>
+</form>
+
+<a class="new-code" href="{% url 'forgot_password' %}">Need a new code?</a>
+
+</div>
+
+</body>
+</html>
