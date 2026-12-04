@@ -638,6 +638,15 @@ body{
         </button>
 
 
+<button class="menu-btn" onclick="showSection('resets', this)">
+    <span class="menu-icon">🔑</span>
+    Password Resets
+    {% if reset_requests %}
+    <span style="margin-left:auto;background:#ef4444;padding:3px 7px;border-radius:20px;font-size:10px;">{{ reset_requests|length }}</span>
+    {% endif %}
+</button>
+
+
         <!-- NOTIFICATIONS -->
 
         <button
@@ -1313,7 +1322,36 @@ body{
     </section>
 
 
-    <!-- =================================================
+    <!--
+
+<section class="page-section" id="resets">
+    <div class="section-title">
+        <h2>🔑 Password Reset Codes</h2>
+        <p>Call or WhatsApp the client, then give them the code.</p>
+    </div>
+    {% for r in reset_requests %}
+    <div class="admin-card">
+        <div class="admin-top">
+            <div class="admin-avatar">🔑</div>
+            <div>
+                <h3 style="letter-spacing:6px;font-size:28px;margin:0;">{{ r.code|default:"-" }}</h3>
+                {% if r.expired %}
+                <span class="pending-badge">Expired</span>
+                {% else %}
+                <span class="approved-badge">Active</span>
+                {% endif %}
+            </div>
+        </div>
+        <div class="admin-info">
+            <p>{{ r.message }}</p>
+            <p><strong>Requested:</strong> {{ r.created_at|date:"M d, Y g:i A" }}</p>
+        </div>
+    </div>
+    {% empty %}
+    <div class="panel empty-box">No password reset requests.</div>
+    {% endfor %}
+</section>
+ =================================================
          NOTIFICATIONS
     ================================================== -->
 
