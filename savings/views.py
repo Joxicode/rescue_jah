@@ -3508,7 +3508,6 @@ def owner_pay_admin(request, user_id):
 # OWNER SEND NOTIFICATION
 # =====================================================
 
-
 @login_required
 @user_passes_test(is_owner)
 def owner_send_notification(request):
@@ -3516,45 +3515,45 @@ def owner_send_notification(request):
     if request.method == "POST":
 
         text = request.POST.get("message", "").strip()
+        target = request.POST.get("recipient", "")
 
-
-        if text:
-
-
-            recipients = User.objects.filter(
-                role__in=[
-                    "admin",
-                    "client"
-                ],
-                is_active=True
+        if target == "admin":
+            roles = ["admin"]
+        elif target == "client":
+            roles = ["client"]
+        elif target == "all":
+            roles = ["admin", "client"]
+        else:
+            messages.error(
+                request,
+                "Please choose who should receive the notification."
             )
+            return redirect("owner_dashboard")
 
+        if not text:
+            messages.error(request, "Please write a message.")
+            return redirect("owner_dashboard")
 
-            Notification.objects.bulk_create(
-
-                [
-
-                    Notification(
-
-                        user=user,
-
-                        title="📢 Owner Notice",
-
-                        message=text
-
-                    )
-
-                    for user in recipients
-
-                ]
-
-            )
-
-
-        return redirect(
-            "owner_dashboard"
+        recipients = User.objects.filter(
+            role__in=roles,
+            is_active=True
         )
 
+        Notification.objects.bulk_create([
+            Notification(
+                user=person,
+                title="📢 Owner Notice",
+                message=text
+            )
+            for person in recipients
+        ])
+
+        messages.success(
+            request,
+            f"Notification sent to {recipients.count()} user(s)."
+        )
+
+        return redirect("owner_dashboard")
 
     return render(
         request,
