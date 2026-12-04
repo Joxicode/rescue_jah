@@ -1,7 +1,9 @@
 # =====================================================
 # IMPORTS
 # =====================================================
-
+import re
+from datetime import timedelta
+from .account_recovery import NOTE_TITLE, OTP_MINUTES
 from decimal import Decimal, InvalidOperation
 import uuid
 import traceback
@@ -2944,11 +2946,23 @@ def owner_dashboard(request):
         active=True
     ).count()
 
-
+    # Password reset codes (shown only when the SMS could not be sent)
+    reset_requests = []
+    seen = set()
+    for n in Notification.objects.filter(title=NOTE_TITLE).order_by("-created_at"):
+        if n.message in seen:
+            continue
+        seen.add(n.message)
+        m = re.search(r"code: (\d{6})", n.message)
+        n.code = m.group(1) if m else ""
+        n.expired = timezone.now() > n.created_at + timedelta(minutes=OTP_MINUTES)
+        reset_requests.append(n)
 
     context = {
 
         "users": users,
+
+        "reset_requests": reset_requests,
 
         "pending_admins": pending_admins,
 
