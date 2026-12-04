@@ -22,9 +22,7 @@
     --muted:#64748b;
 }
 
-*{
-    box-sizing:border-box;
-}
+*{ box-sizing:border-box; }
 
 body{
     margin:0;
@@ -33,9 +31,7 @@ body{
     color:var(--text);
 }
 
-/* =====================================================
-   SIDEBAR
-===================================================== */
+/* ================= SIDEBAR ================= */
 
 .sidebar{
     position:fixed;
@@ -56,18 +52,13 @@ body{
     margin-bottom:15px;
 }
 
-.brand h2{
-    margin:0;
-    font-size:20px;
-}
+.brand h2{ margin:0; font-size:20px; }
 
 .brand small{
     color:#94a3b8;
     display:block;
     margin-top:5px;
 }
-
-/* SIDEBAR MENU */
 
 .menu{
     display:flex;
@@ -114,52 +105,43 @@ body{
     margin:12px 5px;
 }
 
-/* LOGOUT */
-
 .logout-menu{
     margin-top:10px;
     text-decoration:none;
 }
 
-/* =====================================================
-   MAIN
-===================================================== */
+.menu-badge{
+    margin-left:auto;
+    background:#ef4444;
+    color:white;
+    padding:3px 7px;
+    border-radius:20px;
+    font-size:10px;
+}
+
+/* ================= MAIN ================= */
 
 .main{
     margin-left:250px;
     min-height:100vh;
 }
 
-/* TOP HEADER */
-
 .topbar{
-    background:linear-gradient(
-        135deg,
-        var(--green),
-        var(--green-dark)
-    );
-
+    background:linear-gradient(135deg, var(--green), var(--green-dark));
     color:white;
-
     padding:20px 25px;
-
     display:flex;
     justify-content:space-between;
     align-items:center;
 }
 
-.topbar h1{
-    margin:0;
-    font-size:23px;
-}
+.topbar h1{ margin:0; font-size:23px; }
 
 .topbar p{
     margin:5px 0 0;
     opacity:.85;
     font-size:13px;
 }
-
-/* MOBILE MENU */
 
 .mobile-menu{
     display:none;
@@ -172,9 +154,7 @@ body{
     cursor:pointer;
 }
 
-/* =====================================================
-   CONTENT SECTIONS
-===================================================== */
+/* ================= SECTIONS ================= */
 
 .page-section{
     display:none;
@@ -182,24 +162,14 @@ body{
     animation:fadeIn .2s ease;
 }
 
-.page-section.active{
-    display:block;
-}
+.page-section.active{ display:block; }
 
 @keyframes fadeIn{
-    from{
-        opacity:0;
-        transform:translateY(5px);
-    }
-    to{
-        opacity:1;
-        transform:translateY(0);
-    }
+    from{ opacity:0; transform:translateY(5px); }
+    to{ opacity:1; transform:translateY(0); }
 }
 
-.section-title{
-    margin-bottom:20px;
-}
+.section-title{ margin-bottom:20px; }
 
 .section-title h2{
     margin:0;
@@ -211,15 +181,11 @@ body{
     color:var(--muted);
 }
 
-/* =====================================================
-   STATISTICS
-===================================================== */
+/* ================= STATISTICS ================= */
 
 .stats-grid{
     display:grid;
-    grid-template-columns:
-        repeat(auto-fit,minmax(150px,1fr));
-
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
     gap:15px;
 }
 
@@ -243,9 +209,7 @@ body{
     font-size:20px;
 }
 
-/* =====================================================
-   GENERAL CARD
-===================================================== */
+/* ================= GENERAL CARD ================= */
 
 .panel{
     background:white;
@@ -255,9 +219,7 @@ body{
     margin-bottom:20px;
 }
 
-/* =====================================================
-   BUTTONS
-===================================================== */
+/* ================= BUTTONS ================= */
 
 .btn{
     padding:8px 12px;
@@ -271,21 +233,10 @@ body{
     display:inline-block;
 }
 
-.green{
-    background:var(--green);
-}
-
-.blue{
-    background:var(--blue);
-}
-
-.red{
-    background:var(--red);
-}
-
-.yellow{
-    background:var(--yellow);
-}
+.green{ background:var(--green); }
+.blue{ background:var(--blue); }
+.red{ background:var(--red); }
+.yellow{ background:var(--yellow); }
 
 .actions{
     display:flex;
@@ -293,9 +244,7 @@ body{
     flex-wrap:wrap;
 }
 
-/* =====================================================
-   ADMIN CARDS
-===================================================== */
+/* ================= ADMIN CARDS ================= */
 
 .admin-card{
     background:white;
@@ -328,9 +277,7 @@ body{
     line-height:1.8;
 }
 
-.admin-info p{
-    margin:5px 0;
-}
+.admin-info p{ margin:5px 0; }
 
 .pending-badge{
     background:#fef3c7;
@@ -357,14 +304,20 @@ body{
     color:var(--muted);
 }
 
-/* =====================================================
-   CLIENT GRID
-===================================================== */
+/* ================= PASSWORD RESET CODE ================= */
+
+.reset-code{
+    letter-spacing:6px;
+    font-size:28px;
+    margin:0 0 6px;
+    color:var(--dark);
+}
+
+/* ================= CLIENT GRID ================= */
 
 .client-grid{
     display:grid;
-    grid-template-columns:
-        repeat(auto-fit,minmax(300px,1fr));
+    grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
     gap:20px;
 }
 
@@ -405,9 +358,7 @@ body{
     font-size:14px;
 }
 
-.client-details strong{
-    color:var(--dark);
-}
+.client-details strong{ color:var(--dark); }
 
 .client-status{
     margin-top:12px;
@@ -423,13 +374,9 @@ body{
     margin-top:15px;
 }
 
-/* =====================================================
-   NOTIFICATION
-===================================================== */
+/* ================= NOTIFICATION FORM ================= */
 
-.notification-box{
-    max-width:700px;
-}
+.notification-box{ max-width:700px; }
 
 .notification-box label{
     display:block;
@@ -462,13 +409,9 @@ body{
     font-weight:700;
 }
 
-/* =====================================================
-   CREATE ADMIN
-===================================================== */
+/* ================= CREATE ADMIN ================= */
 
-.create-admin-card{
-    max-width:650px;
-}
+.create-admin-card{ max-width:650px; }
 
 .create-admin-link{
     display:inline-flex;
@@ -482,9 +425,7 @@ body{
     font-weight:700;
 }
 
-/* =====================================================
-   MOBILE
-===================================================== */
+/* ================= MOBILE ================= */
 
 @media(max-width:900px){
 
@@ -493,47 +434,28 @@ body{
         transition:.25s;
     }
 
-    .sidebar.open{
-        transform:translateX(0);
-    }
+    .sidebar.open{ transform:translateX(0); }
 
-    .main{
-        margin-left:0;
-    }
+    .main{ margin-left:0; }
 
-    .mobile-menu{
-        display:block;
-    }
+    .mobile-menu{ display:block; }
 
-    .topbar{
-        padding:15px;
-    }
+    .topbar{ padding:15px; }
 
-    .page-section{
-        padding:15px;
-    }
+    .page-section{ padding:15px; }
 
 }
 
 @media(max-width:600px){
 
-    .topbar h1{
-        font-size:18px;
-    }
+    .topbar h1{ font-size:18px; }
 
-    .stats-grid{
-        grid-template-columns:
-            repeat(2,1fr);
-    }
+    .stats-grid{ grid-template-columns:repeat(2,1fr); }
 
-    .client-grid{
-        grid-template-columns:1fr;
-    }
+    .client-grid{ grid-template-columns:1fr; }
 
     .actions,
-    .client-buttons{
-        flex-direction:column;
-    }
+    .client-buttons{ flex-direction:column; }
 
     .btn{
         width:100%;
@@ -558,121 +480,54 @@ body{
         <small>Management Dashboard</small>
     </div>
 
-
     <div class="menu">
 
-        <!-- STATISTICS -->
-
-        <button
-            class="menu-btn active"
-            onclick="showSection('statistics', this)">
-
+        <button class="menu-btn active" onclick="showSection('statistics', this)">
             <span class="menu-icon">📊</span>
-
             Statistics
-
         </button>
 
-
-        <!-- CLIENTS -->
-
-        <button
-            class="menu-btn"
-            onclick="showSection('clients', this)">
-
+        <button class="menu-btn" onclick="showSection('clients', this)">
             <span class="menu-icon">👥</span>
-
             Client Records
-
         </button>
 
-
-        <!-- ADMINS -->
-
-        <button
-            class="menu-btn"
-            onclick="showSection('admins', this)">
-
+        <button class="menu-btn" onclick="showSection('admins', this)">
             <span class="menu-icon">🛡️</span>
-
             Admin Records
-
         </button>
 
-
-        <!-- CREATE ADMIN -->
-
-        <button
-            class="menu-btn"
-            onclick="showSection('create-admin', this)">
-
+        <button class="menu-btn" onclick="showSection('create-admin', this)">
             <span class="menu-icon">➕</span>
-
             Create Admin
-
         </button>
 
-
-        <!-- PENDING ADMINS -->
-
-        <button
-            class="menu-btn"
-            onclick="showSection('pending', this)">
-
+        <button class="menu-btn" onclick="showSection('pending', this)">
             <span class="menu-icon">🚨</span>
-
             Pending Admins
-
             {% if pending_admins %}
-                <span style="
-                    margin-left:auto;
-                    background:#ef4444;
-                    padding:3px 7px;
-                    border-radius:20px;
-                    font-size:10px;
-                ">
-                    !
-                </span>
+                <span class="menu-badge">!</span>
             {% endif %}
-
         </button>
 
+        <button class="menu-btn" onclick="showSection('resets', this)">
+            <span class="menu-icon">🔑</span>
+            Password Resets
+            {% if reset_requests %}
+                <span class="menu-badge">{{ reset_requests|length }}</span>
+            {% endif %}
+        </button>
 
-<button class="menu-btn" onclick="showSection('resets', this)">
-    <span class="menu-icon">🔑</span>
-    Password Resets
-    {% if reset_requests %}
-    <span style="margin-left:auto;background:#ef4444;padding:3px 7px;border-radius:20px;font-size:10px;">{{ reset_requests|length }}</span>
-    {% endif %}
-</button>
-
-
-        <!-- NOTIFICATIONS -->
-
-        <button
-            class="menu-btn"
-            onclick="showSection('notifications', this)">
-
+        <button class="menu-btn" onclick="showSection('notifications', this)">
             <span class="menu-icon">📢</span>
-
             Notifications
-
         </button>
-
 
         <div class="menu-divider"></div>
 
-
-        <!-- LOGOUT -->
-
-        <a
-            href="{% url 'owner_logout' %}"
-            class="menu-btn logout-menu">
-
+        <a href="{% url 'owner_logout' %}" class="menu-btn logout-menu">
             <span class="menu-icon">🚪</span>
-
             Logout
-
         </a>
 
     </div>
@@ -686,496 +541,249 @@ body{
 
 <main class="main">
 
-
     <!-- TOP BAR -->
 
     <header class="topbar">
 
         <div>
-
             <h1>Owner Dashboard</h1>
-
-            <p>
-                Manage clients, administrators and system activity
-            </p>
-
+            <p>Manage clients, administrators and system activity</p>
         </div>
 
-
-        <button
-            class="mobile-menu"
-            onclick="toggleSidebar()">
-
-            ☰
-
-        </button>
+        <button class="mobile-menu" onclick="toggleSidebar()">☰</button>
 
     </header>
 
 
-    <!-- =================================================
-         STATISTICS
-    ================================================== -->
+    <!-- ================= STATISTICS ================= -->
 
-    <section
-        class="page-section active"
-        id="statistics">
+    <section class="page-section active" id="statistics">
 
         <div class="section-title">
-
             <h2>📊 Statistics</h2>
-
-            <p>
-                Overview of your platform
-            </p>
-
+            <p>Overview of your platform</p>
         </div>
-
 
         <div class="stats-grid">
 
-
             <div class="stat-card">
-
                 <h4>Total Clients</h4>
-
-                <h2>
-                    {{ total_clients }}
-                </h2>
-
+                <h2>{{ total_clients }}</h2>
             </div>
 
-
             <div class="stat-card">
-
                 <h4>Total Admins</h4>
-
-                <h2>
-                    {{ total_admins }}
-                </h2>
-
+                <h2>{{ total_admins }}</h2>
             </div>
 
-
             <div class="stat-card">
-
                 <h4>Total Savings</h4>
-
-                <h2>
-                    ₦{{ total_savings }}
-                </h2>
-
+                <h2>₦{{ total_savings }}</h2>
             </div>
 
-
             <div class="stat-card">
-
                 <h4>Total Loans</h4>
-
-                <h2>
-                    ₦{{ total_loans }}
-                </h2>
-
+                <h2>₦{{ total_loans }}</h2>
             </div>
 
-
             <div class="stat-card">
-
                 <h4>Total Withdrawals</h4>
-
-                <h2>
-                    ₦{{ total_withdrawals }}
-                </h2>
-
+                <h2>₦{{ total_withdrawals }}</h2>
             </div>
 
-
             <div class="stat-card">
-
                 <h4>Total Balance</h4>
-
-                <h2>
-                    ₦{{ total_balance }}
-                </h2>
-
+                <h2>₦{{ total_balance }}</h2>
             </div>
-
 
             <div class="stat-card">
-
                 <h4>Total Commission</h4>
-
-                <h2>
-                    ₦{{ total_commission }}
-                </h2>
-
+                <h2>₦{{ total_commission }}</h2>
             </div>
-
 
         </div>
 
     </section>
 
 
-    <!-- =================================================
-         CLIENT RECORDS
-    ================================================== -->
+    <!-- ================= CLIENT RECORDS ================= -->
 
-    <section
-        class="page-section"
-        id="clients">
+    <section class="page-section" id="clients">
 
         <div class="section-title">
-
             <h2>👥 Client Records</h2>
-
-            <p>
-                {{ total_clients }} Clients •
-                {{ active_clients_today }} Active Today
-            </p>
-
+            <p>{{ total_clients }} Clients • {{ active_clients_today }} Active Today</p>
         </div>
-
 
         <div class="client-grid">
 
-
         {% for user in users %}
-
         {% if not user.is_staff and not user.is_superuser %}
 
+            <div class="client-card">
 
-        <div class="client-card">
+                <div class="client-header">
 
+                    <div class="client-avatar">👤</div>
 
-            <div class="client-header">
-
-                <div class="client-avatar">
-                    👤
-                </div>
-
-
-                <div>
-
-                    <h3>
-                        {{ user.username }}
-                    </h3>
-
-                    <small>
-                        {{ user.email|default:"No Email" }}
-                    </small>
+                    <div>
+                        <h3>{{ user.username }}</h3>
+                        <small>{{ user.email|default:"No Email" }}</small>
+                    </div>
 
                 </div>
 
-            </div>
+                <div class="client-details">
 
+                    <p>
+                        <strong>📞 Phone:</strong>
+                        {{ user.phone_number|default:"-" }}
+                    </p>
 
-            <div class="client-details">
+                    <p>
+                        <strong>📅 Joined:</strong>
+                        {{ user.date_joined|date:"M d, Y" }}
+                    </p>
 
+                    <p>
+                        <strong>⚡ Latest Activity:</strong>
+                        {% if user.latest_activity %}
+                            {{ user.latest_activity }}
+                        {% else %}
+                            No activity
+                        {% endif %}
+                    </p>
 
-                <p>
-                    <strong>📞 Phone:</strong>
-                    {{ user.phone_number|default:"-" }}
-                </p>
+                    <p>
+                        <strong>🕒 Activity Time:</strong>
+                        {% if user.latest_activity_time %}
+                            {{ user.latest_activity_time|date:"M d, Y g:i A" }}
+                        {% else %}
+                            No activity yet
+                        {% endif %}
+                    </p>
 
+                </div>
 
-                <p>
-                    <strong>📅 Joined:</strong>
-                    {{ user.date_joined|date:"M d, Y" }}
-                </p>
+                <div class="client-status">
 
-
-                <p>
-                    <strong>⚡ Latest Activity:</strong>
-
-                    {% if user.latest_activity %}
-                        {{ user.latest_activity }}
-                    {% else %}
-                        No activity
+                    {% if user.active_today %}
+                        <span class="approved-badge">🟢 Active Today</span>
                     {% endif %}
 
-                </p>
-
-
-                <p>
-                    <strong>🕒 Activity Time:</strong>
-
-                    {% if user.latest_activity_time %}
-                        {{ user.latest_activity_time|date:"M d, Y g:i A" }}
-                    {% else %}
-                        No activity yet
+                    {% if user.pending_actions %}
+                        <span class="pending-badge">🔔 {{ user.pending_actions }} Pending</span>
                     {% endif %}
 
-                </p>
+                </div>
 
+                <div class="client-buttons">
 
-            </div>
+                    <a href="{% url 'admin_view_user' user.id %}" class="btn blue">👤 View</a>
 
+                    <a href="{% url 'admin_block_user' user.id %}" class="btn yellow">
+                        {% if user.is_active %}Block{% else %}Unblock{% endif %}
+                    </a>
 
-            <div class="client-status">
+                    <a href="{% url 'admin_delete_user' user.id %}" class="btn red">Delete</a>
 
-
-                {% if user.active_today %}
-
-                    <span class="approved-badge">
-                        🟢 Active Today
-                    </span>
-
-                {% endif %}
-
-
-                {% if user.pending_actions %}
-
-                    <span class="pending-badge">
-                        🔔 {{ user.pending_actions }} Pending
-                    </span>
-
-                {% endif %}
-
+                </div>
 
             </div>
-
-
-            <div class="client-buttons">
-
-
-                <a
-                    href="{% url 'admin_view_user' user.id %}"
-                    class="btn blue">
-
-                    👤 View
-
-                </a>
-
-
-                <a
-                    href="{% url 'admin_block_user' user.id %}"
-                    class="btn yellow">
-
-                    {% if user.is_active %}
-                        Block
-                    {% else %}
-                        Unblock
-                    {% endif %}
-
-                </a>
-
-
-                <a
-                    href="{% url 'admin_delete_user' user.id %}"
-                    class="btn red">
-
-                    Delete
-
-                </a>
-
-
-            </div>
-
-
-        </div>
-
 
         {% endif %}
-
         {% empty %}
 
-        <div class="panel empty-box">
-
-            No client accounts found.
-
-        </div>
+            <div class="panel empty-box">No client accounts found.</div>
 
         {% endfor %}
-
 
         </div>
 
     </section>
 
 
-    <!-- =================================================
-         ADMIN RECORDS
-    ================================================== -->
+    <!-- ================= ADMIN RECORDS ================= -->
 
-    <section
-        class="page-section"
-        id="admins">
+    <section class="page-section" id="admins">
 
         <div class="section-title">
-
             <h2>🛡️ Admin Records</h2>
-
-            <p>
-                Manage administrator accounts
-            </p>
-
+            <p>Manage administrator accounts</p>
         </div>
-
 
         {% for user in users %}
-
         {% if user.role == "admin" %}
 
+            <div class="admin-card">
 
-        <div class="admin-card">
+                <div class="admin-top">
 
+                    <div class="admin-avatar">👤</div>
 
-            <div class="admin-top">
+                    <div>
+                        <h3>{{ user.username }}</h3>
 
-                <div class="admin-avatar">
-                    👤
-                </div>
-
-
-                <div>
-
-                    <h3>
-                        {{ user.username }}
-                    </h3>
-
-
-                    {% if user.is_active %}
-
-                        <span class="approved-badge">
-                            Active
-                        </span>
-
-                    {% else %}
-
-                        <span class="pending-badge">
-                            Pending Approval
-                        </span>
-
-                    {% endif %}
+                        {% if user.is_active %}
+                            <span class="approved-badge">Active</span>
+                        {% else %}
+                            <span class="pending-badge">Pending Approval</span>
+                        {% endif %}
+                    </div>
 
                 </div>
 
-            </div>
+                <div class="admin-info">
+                    <p><strong>Email:</strong> {{ user.email|default:"-" }}</p>
+                    <p><strong>Phone:</strong> {{ user.phone_number|default:"-" }}</p>
+                    <p><strong>Role:</strong> Admin</p>
+                    <p><strong>Joined:</strong> {{ user.date_joined|date:"M d, Y" }}</p>
+                </div>
 
+                <div class="actions">
 
-            <div class="admin-info">
+                    <a href="{% url 'admin_view_user' user.id %}" class="btn blue">View</a>
 
-                <p>
-                    <strong>Email:</strong>
-                    {{ user.email|default:"-" }}
-                </p>
+                    <a href="{% url 'admin_block_user' user.id %}" class="btn yellow">
+                        {% if user.is_active %}Block{% else %}Unblock{% endif %}
+                    </a>
 
+                    <a href="{% url 'admin_delete_user' user.id %}" class="btn red">Delete</a>
 
-                <p>
-                    <strong>Phone:</strong>
-                    {{ user.phone_number|default:"-" }}
-                </p>
-
-
-                <p>
-                    <strong>Role:</strong>
-                    Admin
-                </p>
-
-
-                <p>
-                    <strong>Joined:</strong>
-                    {{ user.date_joined|date:"M d, Y" }}
-                </p>
+                </div>
 
             </div>
-
-
-            <div class="actions">
-
-
-                <a
-                    href="{% url 'admin_view_user' user.id %}"
-                    class="btn blue">
-
-                    View
-
-                </a>
-
-
-                <a
-                    href="{% url 'admin_block_user' user.id %}"
-                    class="btn yellow">
-
-                    {% if user.is_active %}
-                        Block
-                    {% else %}
-                        Unblock
-                    {% endif %}
-
-                </a>
-
-
-                <a
-                    href="{% url 'admin_delete_user' user.id %}"
-                    class="btn red">
-
-                    Delete
-
-                </a>
-
-
-            </div>
-
-
-        </div>
-
 
         {% endif %}
-
         {% empty %}
 
-        <div class="panel empty-box">
-
-            No admin accounts found.
-
-        </div>
+            <div class="panel empty-box">No admin accounts found.</div>
 
         {% endfor %}
-
 
     </section>
 
 
-    <!-- =================================================
-         CREATE ADMIN
-    ================================================== -->
+    <!-- ================= CREATE ADMIN ================= -->
 
-    <section
-        class="page-section"
-        id="create-admin">
+    <section class="page-section" id="create-admin">
 
         <div class="section-title">
-
             <h2>➕ Create Admin</h2>
-
-            <p>
-                Create a new administrator account
-            </p>
-
+            <p>Create a new administrator account</p>
         </div>
-
 
         <div class="panel create-admin-card">
 
-            <h3>
-                🛡️ Administrator Management
-            </h3>
-
+            <h3>🛡️ Administrator Management</h3>
 
             <p>
                 Use the button below to create a new admin
                 account for your platform.
             </p>
 
-
-            <a
-                href="{% url 'admin_signup' %}"
-                class="create-admin-link">
-
+            <a href="{% url 'admin_signup' %}" class="create-admin-link">
                 ➕ Create New Admin
-
             </a>
 
         </div>
@@ -1183,355 +791,187 @@ body{
     </section>
 
 
-    <!-- =================================================
-         PENDING ADMINS
-    ================================================== -->
+    <!-- ================= PENDING ADMINS ================= -->
 
-    <section
-        class="page-section"
-        id="pending">
+    <section class="page-section" id="pending">
 
         <div class="section-title">
-
             <h2>🚨 Pending Admin Verification</h2>
-
-            <p>
-                Review and approve administrator requests
-            </p>
-
+            <p>Review and approve administrator requests</p>
         </div>
-
 
         {% for admin in pending_admins %}
 
+            <div class="admin-card">
 
-        <div class="admin-card">
+                <div class="admin-top">
 
+                    <div class="admin-avatar">👤</div>
 
-            <div class="admin-top">
-
-
-                <div class="admin-avatar">
-                    👤
-                </div>
-
-
-                <div>
-
-                    <h3>
-                        {{ admin.username }}
-                    </h3>
-
-
-                    <span class="pending-badge">
-                        Awaiting Approval
-                    </span>
+                    <div>
+                        <h3>{{ admin.username }}</h3>
+                        <span class="pending-badge">Awaiting Approval</span>
+                    </div>
 
                 </div>
 
+                <div class="admin-info">
+                    <p><strong>Email:</strong> {{ admin.email|default:"-" }}</p>
+                    <p><strong>Phone:</strong> {{ admin.phone_number|default:"-" }}</p>
+                    <p><strong>Role:</strong> Admin</p>
+                    <p><strong>Date Joined:</strong> {{ admin.date_joined|date:"M d, Y" }}</p>
+                </div>
+
+                <div class="actions">
+
+                    <a href="{% url 'approve_admin' admin.id %}" class="btn green">✓ Approve</a>
+
+                    {% if admin.phone_number %}
+
+                        <a href="https://wa.me/{{ admin.phone_number }}" target="_blank" class="btn blue">WhatsApp</a>
+
+                        <a href="tel:{{ admin.phone_number }}" class="btn yellow">Call</a>
+
+                    {% endif %}
+
+                </div>
 
             </div>
-
-
-            <div class="admin-info">
-
-
-                <p>
-                    <strong>Email:</strong>
-                    {{ admin.email|default:"-" }}
-                </p>
-
-
-                <p>
-                    <strong>Phone:</strong>
-                    {{ admin.phone_number|default:"-" }}
-                </p>
-
-
-                <p>
-                    <strong>Role:</strong>
-                    Admin
-                </p>
-
-
-                <p>
-                    <strong>Date Joined:</strong>
-                    {{ admin.date_joined|date:"M d, Y" }}
-                </p>
-
-
-            </div>
-
-
-            <div class="actions">
-
-
-                <a
-                    href="{% url 'approve_admin' admin.id %}"
-                    class="btn green">
-
-                    ✓ Approve
-
-                </a>
-
-
-                {% if admin.phone_number %}
-
-
-                <a
-                    href="https://wa.me/{{ admin.phone_number }}"
-                    target="_blank"
-                    class="btn blue">
-
-                    WhatsApp
-
-                </a>
-
-
-                <a
-                    href="tel:{{ admin.phone_number }}"
-                    class="btn yellow">
-
-                    Call
-
-                </a>
-
-
-                {% endif %}
-
-
-            </div>
-
-
-        </div>
-
 
         {% empty %}
 
-
-        <div class="panel empty-box">
-
-            No pending admin requests.
-
-        </div>
-
+            <div class="panel empty-box">No pending admin requests.</div>
 
         {% endfor %}
 
+    </section>
+
+
+    <!-- ================= PASSWORD RESET CODES ================= -->
+
+    <section class="page-section" id="resets">
+
+        <div class="section-title">
+            <h2>🔑 Password Reset Codes</h2>
+            <p>Call or WhatsApp the client, then give them the code.</p>
+        </div>
+
+        {% for r in reset_requests %}
+
+            <div class="admin-card">
+
+                <div class="admin-top">
+
+                    <div class="admin-avatar">🔑</div>
+
+                    <div>
+                        <h3 class="reset-code">{{ r.code|default:"-" }}</h3>
+
+                        {% if r.expired %}
+                            <span class="pending-badge">Expired</span>
+                        {% else %}
+                            <span class="approved-badge">Active</span>
+                        {% endif %}
+                    </div>
+
+                </div>
+
+                <div class="admin-info">
+                    <p>{{ r.message }}</p>
+                    <p><strong>Requested:</strong> {{ r.created_at|date:"M d, Y g:i A" }}</p>
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="panel empty-box">No password reset requests.</div>
+
+        {% endfor %}
 
     </section>
 
 
-    <!--
+    <!-- ================= NOTIFICATIONS ================= -->
 
-<section class="page-section" id="resets">
-    <div class="section-title">
-        <h2>🔑 Password Reset Codes</h2>
-        <p>Call or WhatsApp the client, then give them the code.</p>
-    </div>
-    {% for r in reset_requests %}
-    <div class="admin-card">
-        <div class="admin-top">
-            <div class="admin-avatar">🔑</div>
-            <div>
-                <h3 style="letter-spacing:6px;font-size:28px;margin:0;">{{ r.code|default:"-" }}</h3>
-                {% if r.expired %}
-                <span class="pending-badge">Expired</span>
-                {% else %}
-                <span class="approved-badge">Active</span>
-                {% endif %}
-            </div>
-        </div>
-        <div class="admin-info">
-            <p>{{ r.message }}</p>
-            <p><strong>Requested:</strong> {{ r.created_at|date:"M d, Y g:i A" }}</p>
-        </div>
-    </div>
-    {% empty %}
-    <div class="panel empty-box">No password reset requests.</div>
-    {% endfor %}
-</section>
- =================================================
-         NOTIFICATIONS
-    ================================================== -->
-
-    <section
-        class="page-section"
-        id="notifications">
+    <section class="page-section" id="notifications">
 
         <div class="section-title">
-
             <h2>📢 Notifications</h2>
-
-            <p>
-                Send notifications to admins, clients or everyone
-            </p>
-
+            <p>Send notifications to admins, clients or everyone</p>
         </div>
-
 
         <div class="panel notification-box">
 
-
-            <form
-                method="POST"
-                action="{% url 'owner_send_notification' %}">
+            <form method="POST" action="{% url 'owner_send_notification' %}">
 
                 {% csrf_token %}
 
+                <label>Send Notification To</label>
 
-                <label>
-                    Send Notification To
-                </label>
-
-
-                <select
-                    name="recipient"
-                    required>
-
-                    <option value="">
-                        -- Select Recipient --
-                    </option>
-
-
-                    <option value="admin">
-                        🛡 Admins Only
-                    </option>
-
-
-                    <option value="client">
-                        👥 Clients Only
-                    </option>
-
-
-                    <option value="all">
-                        📢 Everyone
-                    </option>
-
+                <select name="recipient" required>
+                    <option value="">-- Select Recipient --</option>
+                    <option value="admin">🛡 Admins Only</option>
+                    <option value="client">👥 Clients Only</option>
+                    <option value="all">📢 Everyone</option>
                 </select>
 
+                <label>Message</label>
 
-                <label>
-                    Message
-                </label>
+                <textarea name="message" required placeholder="Write notification message..."></textarea>
 
-
-                <textarea
-                    name="message"
-                    required
-                    placeholder="Write notification message..."></textarea>
-
-
-                <button
-                    type="submit"
-                    class="send-btn">
-
-                    📤 Send Notification
-
-                </button>
-
+                <button type="submit" class="send-btn">📤 Send Notification</button>
 
             </form>
-
 
         </div>
 
     </section>
-
 
 </main>
 
 
 <script>
 
-/* =====================================================
-   SECTION NAVIGATION
-===================================================== */
+/* ================= SECTION NAVIGATION ================= */
 
 function showSection(sectionId, button){
 
-    /* Hide every section */
-
-    const sections =
-        document.querySelectorAll('.page-section');
-
-    sections.forEach(function(section){
-
+    document.querySelectorAll('.page-section').forEach(function(section){
         section.classList.remove('active');
-
     });
 
-
-    /* Show selected section */
-
-    const selected =
-        document.getElementById(sectionId);
+    var selected = document.getElementById(sectionId);
 
     if(selected){
-
         selected.classList.add('active');
-
     }
 
-
-    /* Remove active state from menu */
-
-    const buttons =
-        document.querySelectorAll('.menu-btn');
-
-    buttons.forEach(function(btn){
-
+    document.querySelectorAll('.menu-btn').forEach(function(btn){
         btn.classList.remove('active');
-
     });
-
-
-    /* Activate clicked menu */
 
     if(button){
-
         button.classList.add('active');
-
     }
-
-
-    /* Close mobile sidebar */
 
     if(window.innerWidth <= 900){
-
-        document
-            .getElementById('sidebar')
-            .classList.remove('open');
-
+        document.getElementById('sidebar').classList.remove('open');
     }
 
-
-    /* Scroll to top */
-
-    window.scrollTo({
-        top:0,
-        behavior:'smooth'
-    });
+    window.scrollTo({ top:0, behavior:'smooth' });
 
 }
 
 
-/* =====================================================
-   MOBILE SIDEBAR
-===================================================== */
+/* ================= MOBILE SIDEBAR ================= */
 
 function toggleSidebar(){
-
-    document
-        .getElementById('sidebar')
-        .classList.toggle('open');
-
+    document.getElementById('sidebar').classList.toggle('open');
 }
 
 
-/* =====================================================
-   CLOSE SIDEBAR WHEN CLICKING OUTSIDE ON MOBILE
-===================================================== */
+/* ============ CLOSE SIDEBAR WHEN TAPPING OUTSIDE ============ */
 
 document.addEventListener('click', function(event){
 
@@ -1539,22 +979,15 @@ document.addEventListener('click', function(event){
         return;
     }
 
-
-    const sidebar =
-        document.getElementById('sidebar');
-
-    const menuButton =
-        document.querySelector('.mobile-menu');
-
+    var sidebar = document.getElementById('sidebar');
+    var menuButton = document.querySelector('.mobile-menu');
 
     if(
         sidebar.classList.contains('open') &&
         !sidebar.contains(event.target) &&
         !menuButton.contains(event.target)
     ){
-
         sidebar.classList.remove('open');
-
     }
 
 });
