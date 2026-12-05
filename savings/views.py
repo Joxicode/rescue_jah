@@ -18,7 +18,7 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.forms import AuthenticationForm
 from django.core.cache import cache
 from django.db import transaction
-from django.db.models import Q, Sum
+from django.db.models import Case, IntegerField, Q, Sum, Value, When
 from django.http import FileResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -119,6 +119,65 @@ def to_amount(value):
         return Decimal(value)
     except (InvalidOperation, TypeError):
         return None
+
+
+def action_first(queryset, urgent_statuses, flagged_first=False):
+    """
+    Rows that need action come first (newest first inside each group),
+    then everything else. Used for the owner / admin queues.
+    """
+    order = [
+        Case(
+            When(status__in=urgent_statuses, then=Value(0)),
+            default=Value(1),
+            output_field=IntegerField(),
+        )
+    ]
+
+    if flagged_first:
+        order.append("-receipt_flagged")
+
+    order.append("-created_at")
+
+    return queryset.order_by(*order)
+
+
+def refund_withdrawal(withdrawal):
+    """
+    A withdrawal takes the money from the client's wallet the moment it is
+    requested. If it is rejected or deleted before being paid, the money must
+    go back, and the matching withdrawal record must be voided so the client's
+    savings balance is correct again.
+
+    Returns True when money was returned. Never refunds a paid withdrawal and
+    never refunds twice.
+    """
+    if withdrawal.status not in ("pending", "approved"):
+        return False
+
+    user = withdrawal.user
+    user.wallet_balance = (user.wallet_balance or Decimal("0.00")) + withdrawal.amount
+    user.save()
+
+    record = (
+        Transaction.objects
+        .filter(
+            user=user,
+            txn_type="withdraw",
+            amount=withdrawal.amount,
+            plan_type=withdrawal.withdrawal_type,
+            status="approved",
+            reference__startswith="WD-",
+        )
+        .order_by("-created_at")
+        .first()
+    )
+
+    if record:
+        record.status = "rejected"
+        record.save(update_fields=["status"])
+
+    return True
 
 
 def attach_activity(user, savings_list, withdrawal_list, loan_list, today):
@@ -507,7 +566,7 @@ def dashboard(request):
 
     total_withdrawals = total_of(approved_withdrawals)
 
-    approved_loans = loan_transactions.filter(status="approved")
+    approved_loans = loan_transactions.filter(status__in=["approved", "disbursed"])
 
     total_loans = total_of(approved_loans)
 
@@ -901,7 +960,7 @@ def admin_dashboard(request):
         withdrawals.filter(status__in=["approved", "paid"])
     )
 
-    total_loans = total_of(loans.filter(status="approved"))
+    total_loans = total_of(loans.filter(status__in=["approved", "disbursed"]))
 
     total_commission = total_of(savings.filter(status="approved"), "commission")
 
@@ -909,24 +968,20 @@ def admin_dashboard(request):
         total_savings + total_loans - total_withdrawals - total_commission
     )
 
-    # ---------- pending counters ----------
+    # ---------- queues for the dashboard tabs (action needed first) ----------
+
+    savings_queue = action_first(savings, ["pending"], flagged_first=True)[:150]
+    withdrawal_queue = action_first(withdrawals, ["pending", "approved"])[:150]
+    loan_queue = action_first(loans, ["pending", "approved"])[:150]
 
     pending_savings_count = savings.filter(status__iexact="pending").count()
-
+    flagged_savings_count = savings.filter(
+        status__iexact="pending", receipt_flagged=True
+    ).count()
     pending_withdrawals_count = withdrawals.filter(status__iexact="pending").count()
-
+    approved_withdrawals_count = withdrawals.filter(status__iexact="approved").count()
     pending_loans_count = loans.filter(status__iexact="pending").count()
-
-    # ---------- pending payments for the Savings Payments tab ----------
-    # Flagged receipts first, then newest first.
-
-    pending_savings = (
-        savings
-        .filter(status__iexact="pending")
-        .order_by("-receipt_flagged", "-created_at")
-    )
-
-    flagged_savings_count = pending_savings.filter(receipt_flagged=True).count()
+    approved_loans_count = loans.filter(status__iexact="approved").count()
 
     # ---------- today's activity ----------
 
@@ -954,8 +1009,12 @@ def admin_dashboard(request):
             "withdrawals": withdrawals,
             "loans": loans,
 
-            "pending_savings": pending_savings,
+            "savings_queue": savings_queue,
+            "withdrawal_queue": withdrawal_queue,
+            "loan_queue": loan_queue,
             "flagged_savings_count": flagged_savings_count,
+            "approved_withdrawals_count": approved_withdrawals_count,
+            "approved_loans_count": approved_loans_count,
 
             "notifications": notifications,
             "unread_notifications": unread_notifications,
@@ -1161,7 +1220,7 @@ def owner_dashboard(request):
     total_admins = User.objects.filter(role="admin").count()
 
     total_savings = total_of(savings.filter(status="approved"))
-    total_loans = total_of(loans.filter(status="approved"))
+    total_loans = total_of(loans.filter(status__in=["approved", "disbursed"]))
 
     total_withdrawals = total_of(
         withdrawals.filter(status__in=["approved", "paid"])
@@ -1186,6 +1245,21 @@ def owner_dashboard(request):
 
     total_savings_plans = SavingsCard.objects.filter(active=True).count()
 
+    # ---------- queues for the dashboard tabs (action needed first) ----------
+
+    savings_queue = action_first(savings, ["pending"], flagged_first=True)[:150]
+    withdrawal_queue = action_first(withdrawals, ["pending", "approved"])[:150]
+    loan_queue = action_first(loans, ["pending", "approved"])[:150]
+
+    pending_savings_count = savings.filter(status__iexact="pending").count()
+    flagged_savings_count = savings.filter(
+        status__iexact="pending", receipt_flagged=True
+    ).count()
+    pending_withdrawals_count = withdrawals.filter(status__iexact="pending").count()
+    approved_withdrawals_count = withdrawals.filter(status__iexact="approved").count()
+    pending_loans_count = loans.filter(status__iexact="pending").count()
+    approved_loans_count = loans.filter(status__iexact="approved").count()
+
     # ---------- password reset codes (shown only when the SMS could not be sent) ----------
 
     reset_requests = []
@@ -1208,6 +1282,16 @@ def owner_dashboard(request):
     context = {
         "users": users,
         "reset_requests": reset_requests,
+
+        "savings_queue": savings_queue,
+        "withdrawal_queue": withdrawal_queue,
+        "loan_queue": loan_queue,
+        "pending_savings_count": pending_savings_count,
+        "flagged_savings_count": flagged_savings_count,
+        "pending_withdrawals_count": pending_withdrawals_count,
+        "approved_withdrawals_count": approved_withdrawals_count,
+        "pending_loans_count": pending_loans_count,
+        "approved_loans_count": approved_loans_count,
         "pending_admins": pending_admins,
 
         "transactions": transactions,
@@ -1525,14 +1609,15 @@ def withdraw_view(request):
     return redirect("dashboard")
 
 
-@staff_member_required
+@login_required
+@user_passes_test(is_admin_or_owner)
 def disburse_loan(request, id):
 
     loan = get_object_or_404(LoanRequest, id=id)
 
     if loan.status != "approved":
-        messages.error(request, "Approve loan first.")
-        return redirect("admin_dashboard")
+        messages.error(request, "Only an approved loan can be disbursed.")
+        return back_to_dashboard(request)
 
     user = loan.user
 
@@ -1551,7 +1636,15 @@ def disburse_loan(request, id):
     loan.status = "disbursed"
     loan.save()
 
-    return redirect("admin_dashboard")
+    Notification.objects.create(
+        user=user,
+        title="🏦 Loan Disbursed",
+        message=f"Your loan of ₦{loan.amount:,.2f} has been paid into your wallet.",
+    )
+
+    messages.success(request, f"Loan of ₦{loan.amount:,.2f} disbursed to {user.username}.")
+
+    return back_to_dashboard(request)
 
 
 @login_required
@@ -1590,7 +1683,13 @@ def withdraw_approve(request, id):
 
     withdrawal = get_object_or_404(WithdrawalRequest, id=id)
 
+    if withdrawal.status != "pending":
+        messages.error(request, "Only a pending withdrawal can be approved.")
+        return back_to_dashboard(request)
+
     withdrawal.status = "approved"
+    withdrawal.approved_by = request.user
+    withdrawal.approved_at = timezone.now()
     withdrawal.save()
 
     messages.success(request, "Withdrawal approved successfully.")
@@ -1604,10 +1703,33 @@ def withdraw_reject(request, id):
 
     withdrawal = get_object_or_404(WithdrawalRequest, id=id)
 
+    if withdrawal.status == "paid":
+        messages.error(request, "A withdrawal that was already paid cannot be rejected.")
+        return back_to_dashboard(request)
+
+    if withdrawal.status == "rejected":
+        messages.info(request, "This withdrawal was already rejected.")
+        return back_to_dashboard(request)
+
+    refunded = refund_withdrawal(withdrawal)
+
     withdrawal.status = "rejected"
     withdrawal.save()
 
-    messages.success(request, "Withdrawal rejected.")
+    Notification.objects.create(
+        user=withdrawal.user,
+        title="❌ Withdrawal Rejected",
+        message=(
+            f"Your withdrawal request of ₦{withdrawal.amount:,.2f} was rejected."
+            + (" The money has been returned to your wallet." if refunded else "")
+        ),
+    )
+
+    messages.success(
+        request,
+        "Withdrawal rejected and the money returned to the client's wallet."
+        if refunded else "Withdrawal rejected.",
+    )
 
     return back_to_dashboard(request)
 
@@ -1616,9 +1738,20 @@ def withdraw_reject(request, id):
 @user_passes_test(is_admin_or_owner)
 def withdraw_delete(request, id):
 
-    WithdrawalRequest.objects.filter(id=id).delete()
+    withdrawal = WithdrawalRequest.objects.filter(id=id).first()
 
-    messages.success(request, "Withdrawal deleted.")
+    if withdrawal:
+
+        # deleting an unpaid withdrawal must not keep the client's money
+        refunded = refund_withdrawal(withdrawal)
+
+        withdrawal.delete()
+
+        messages.success(
+            request,
+            "Withdrawal deleted and the money returned to the client's wallet."
+            if refunded else "Withdrawal deleted.",
+        )
 
     return back_to_dashboard(request)
 
@@ -1664,7 +1797,13 @@ def approve_loan(request, id):
 
     loan = get_object_or_404(LoanRequest, id=id)
 
+    if loan.status != "pending":
+        messages.error(request, "Only a pending loan can be approved.")
+        return back_to_dashboard(request)
+
     loan.status = "approved"
+    loan.approved_by = request.user
+    loan.approved_at = timezone.now()
     loan.save()
 
     Notification.objects.create(
@@ -1684,6 +1823,14 @@ def reject_loan(request, id):
 
     loan = get_object_or_404(LoanRequest, id=id)
 
+    if loan.status == "disbursed":
+        messages.error(request, "This loan was already paid out and cannot be rejected.")
+        return back_to_dashboard(request)
+
+    if loan.status == "rejected":
+        messages.info(request, "This loan was already rejected.")
+        return back_to_dashboard(request)
+
     loan.status = "rejected"
     loan.save()
 
@@ -1702,7 +1849,21 @@ def reject_loan(request, id):
 @user_passes_test(is_admin_or_owner)
 def delete_loan(request, id):
 
-    LoanRequest.objects.filter(id=id).delete()
+    loan = LoanRequest.objects.filter(id=id).first()
+
+    if loan is None:
+        return back_to_dashboard(request)
+
+    # An approved or paid-out loan is part of the client's balance,
+    # so only a rejected record may be deleted.
+    if loan.status != "rejected":
+        messages.error(
+            request,
+            "Only a rejected loan can be deleted. Reject it first if it was a mistake.",
+        )
+        return back_to_dashboard(request)
+
+    loan.delete()
 
     messages.success(request, "Loan deleted.")
 
@@ -1900,7 +2061,7 @@ def generate_monthly_report(request):
         status__in=["approved", "paid"],
     )
 
-    loans = LoanRequest.objects.filter(**period, status="approved")
+    loans = LoanRequest.objects.filter(**period, status__in=["approved", "disbursed"])
 
     # ---------- totals ----------
 
