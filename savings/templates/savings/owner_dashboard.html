@@ -445,6 +445,135 @@ body{
 
 .sav-actions{ margin-top:14px; }
 
+/* ================= APPROVAL QUEUES ================= */
+
+.q-card{
+    background:#fff;
+    border-radius:16px;
+    padding:18px;
+    margin-bottom:15px;
+    box-shadow:0 5px 15px rgba(0,0,0,.07);
+    border:1px solid #e5e7eb;
+}
+
+.q-card.q-flag{
+    border:2px solid #f59e0b;
+    background:#fffbeb;
+}
+
+.q-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.q-head h3{ margin:0 0 3px; font-size:18px; }
+
+.q-head small{ color:#64748b; }
+
+.q-body{
+    display:flex;
+    gap:16px;
+    margin-top:14px;
+    flex-wrap:wrap;
+}
+
+.q-info{
+    flex:1;
+    min-width:200px;
+    line-height:1.9;
+    font-size:14px;
+}
+
+.q-amount{
+    font-size:1.4rem;
+    font-weight:800;
+    color:#065f46;
+}
+
+.q-receipt{ width:130px; }
+
+.q-receipt img{
+    width:130px;
+    height:170px;
+    object-fit:cover;
+    border-radius:12px;
+    border:2px solid #e2e8f0;
+}
+
+.q-none{
+    width:130px;
+    height:170px;
+    border:2px dashed #cbd5e1;
+    border-radius:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    color:#64748b;
+    font-size:12px;
+    padding:8px;
+}
+
+.q-flagbox{
+    background:#fef3c7;
+    border-left:4px solid #f59e0b;
+    border-radius:10px;
+    padding:10px 12px;
+    margin-top:14px;
+    font-size:13px;
+    color:#92400e;
+}
+
+.q-flagbox div{ white-space:pre-line; }
+
+.q-actions{
+    display:flex;
+    gap:7px;
+    flex-wrap:wrap;
+    align-items:center;
+    margin-top:14px;
+}
+
+.q-note{
+    font-size:13px;
+    color:#64748b;
+}
+
+.q-copy{
+    border:1px dashed #94a3b8;
+    background:#f8fafc;
+    color:#334155;
+    border-radius:8px;
+    padding:1px 8px;
+    font-size:12px;
+    cursor:pointer;
+    margin-left:6px;
+}
+
+@media(max-width:600px){
+
+    .q-actions{ flex-direction:column; align-items:stretch; }
+
+    .q-actions .btn{
+        width:100%;
+        text-align:center;
+    }
+
+}
+
+.paid-badge{
+    display:inline-block;
+    background:#dbeafe;
+    color:#1e40af;
+    padding:5px 12px;
+    border-radius:20px;
+    font-size:11px;
+    font-weight:700;
+}
+
 /* ================= CLIENT GRID ================= */
 
 .client-grid{
@@ -633,24 +762,26 @@ body{
             <span class="menu-badge" id="savingsBadge" style="display:none;">0</span>
         </button>
 
+        <button class="menu-btn" onclick="showSection('withdrawals', this)">
+            <span class="menu-icon">💸</span>
+            Withdrawals
+            {% if pending_withdrawals_count or approved_withdrawals_count %}
+                <span class="menu-badge">{{ pending_withdrawals_count|add:approved_withdrawals_count }}</span>
+            {% endif %}
+        </button>
+
+        <button class="menu-btn" onclick="showSection('loans', this)">
+            <span class="menu-icon">🏦</span>
+            Loans
+            {% if pending_loans_count or approved_loans_count %}
+                <span class="menu-badge">{{ pending_loans_count|add:approved_loans_count }}</span>
+            {% endif %}
+        </button>
+
         <button class="menu-btn" onclick="showSection('clients', this)">
             <span class="menu-icon">👥</span>
             Client Records
         </button>
-
-<!-- WITHDRAWAL MANAGEMENT -->
-<button class="menu-btn" onclick="showSection('withdrawals', this)">
-    <span class="menu-icon">💸</span>
-    Withdrawal Management
-</button>
-
-<!-- LOAN MANAGEMENT -->
-<button class="menu-btn" onclick="showSection('loans', this)">
-    <span class="menu-icon">🏦</span>
-    Loan Management
-</button>
-
-
 
         <button class="menu-btn" onclick="showSection('admins', this)">
             <span class="menu-icon">🛡️</span>
@@ -916,149 +1047,195 @@ body{
     </section>
 
 
-<!-- WITHDRAWAL MANAGEMENT -->
-<section class="page-section" id="withdrawals">
+    <!-- ================= WITHDRAWALS ================= -->
 
-    <div class="panel">
-        <h2>💸 Withdrawal Management</h2>
-        <p>Review and manage withdrawal requests from all clients.</p>
-
-        {% if withdrawals %}
-            {% for w in withdrawals %}
-                <div class="sav-card">
-
-                    <div class="section-top">
-                        <h3>Withdrawal Request #{{ w.id }}</h3>
-
-                        {% if w.status == 'paid' %}
-                            <span class="approved-badge">Paid</span>
-                        {% elif w.status == 'approved' %}
-                            <span class="approved-badge">Approved</span>
-                        {% elif w.status == 'rejected' %}
-                            <span class="rejected-badge">Rejected</span>
-                        {% else %}
-                            <span class="pending-badge">Pending</span>
-                        {% endif %}
+    <section class="page-section" id="withdrawals">
+    
+        <div class="section-title">
+            <h2>💸 Withdrawals</h2>
+            <p>Approve, send the money, then mark it as paid. Rejecting returns the money to the client's wallet.</p>
+        </div>
+    
+            <div class="chips" data-group="withdraw">
+                <button type="button" class="chip active" onclick="filterQueue('withdraw', 'pending', this)">Pending</button>
+                <button type="button" class="chip" onclick="filterQueue('withdraw', 'approved', this)">Approved (to pay)</button>
+                <button type="button" class="chip" onclick="filterQueue('withdraw', 'paid', this)">Paid</button>
+                <button type="button" class="chip" onclick="filterQueue('withdraw', 'rejected', this)">Rejected</button>
+                <button type="button" class="chip" onclick="filterQueue('withdraw', 'all', this)">All</button>
+            </div>
+    
+            {% for w in withdrawal_queue %}
+    
+            <div class="q-card" data-group="withdraw" data-status="{{ w.status }}">
+    
+                <div class="q-head">
+    
+                    <div>
+                        <h3>{{ w.user.username }}</h3>
+                        <small>{{ w.created_at|date:"M d, Y g:i A" }}</small>
                     </div>
-
-                    <p><strong>Client:</strong> {{ w.user }}</p>
-                    <p><strong>Phone:</strong>
-                        {{ w.phone_number|default:w.user.phone_number }}
-                    </p>
-                    <p><strong>Bank:</strong> {{ w.bank_name }}</p>
-                    <p><strong>Account Number:</strong> {{ w.account_number }}</p>
-                    <p><strong>Amount:</strong> ₦{{ w.amount|floatformat:2 }}</p>
-                    <p><strong>Date:</strong> {{ w.created_at|date:"M d, Y H:i" }}</p>
-
-                    <div class="actions">
-
-                        {% if w.status == 'pending' %}
-                            <a href="{% url 'withdraw_approve' w.id %}"
-                               class="btn green">
-                                Approve
-                            </a>
-
-                            <a href="{% url 'withdraw_reject' w.id %}"
-                               class="btn red"
-                               onclick="return confirm('Reject this withdrawal?')">
-                                Reject
-                            </a>
-
-                        {% elif w.status == 'approved' %}
-                            <a href="{% url 'withdraw_mark_paid' w.id %}"
-                               class="btn blue"
-                               onclick="return confirm('Confirm that this withdrawal has been paid?')">
-                                Mark as Paid
-                            </a>
-
-                        {% elif w.status == 'rejected' %}
-                            <a href="{% url 'withdraw_delete' w.id %}"
-                               class="btn red"
-                               onclick="return confirm('Delete this rejected withdrawal record?')">
-                                Delete Record
-                            </a>
-                        {% endif %}
-
+    
+                    <div>
+                        {% if w.status == "paid" %}<span class="paid-badge">Paid</span>{% elif w.status == "approved" %}<span class="approved-badge">Approved</span>{% elif w.status == "pending" %}<span class="pending-badge">Pending</span>{% elif w.status == "rejected" %}<span class="rejected-badge">Rejected</span>{% else %}<span class="pending-badge">{{ w.status|title }}</span>{% endif %}
                     </div>
+    
                 </div>
-            {% endfor %}
-
-        {% else %}
-            <p>No withdrawal records available.</p>
-        {% endif %}
-    </div>
-
-</section>
-
-
-<!-- LOAN MANAGEMENT -->
-<section class="page-section" id="loans">
-
-    <div class="panel">
-        <h2>🏦 Loan Management</h2>
-        <p>Review and manage loan applications from all clients.</p>
-
-        {% if loans %}
-            {% for l in loans %}
-                <div class="sav-card">
-
-                    <div class="section-top">
-                        <h3>Loan Application #{{ l.id }}</h3>
-
-                        {% if l.status == 'approved' %}
-                            <span class="approved-badge">Approved</span>
-                        {% elif l.status == 'rejected' %}
-                            <span class="rejected-badge">Rejected</span>
-                        {% else %}
-                            <span class="pending-badge">Pending</span>
-                        {% endif %}
+    
+                <div class="q-body">
+    
+                    <div class="q-info">
+    
+                        <div class="q-amount">₦{{ w.amount|floatformat:2 }}</div>
+    
+                        <div><strong>From savings:</strong> {{ w.withdrawal_type|title }}</div>
+    
+                        <div><strong>Bank:</strong> {{ w.bank_name|default:"-" }}</div>
+    
+                        <div>
+                            <strong>Account:</strong> {{ w.account_number|default:"-" }}
+                            {% if w.account_number %}<button type="button" class="q-copy" onclick="copyText('{{ w.account_number }}', this)">Copy</button>{% endif %}
+                        </div>
+    
+                        <div>
+                            <strong>Phone:</strong>
+                            {% firstof w.phone_number w.user.phone_number "-" %}
+                        </div>
+    
                     </div>
-
-                    <p><strong>Client:</strong> {{ l.user }}</p>
-                    <p><strong>Amount:</strong> ₦{{ l.amount|floatformat:2 }}</p>
-                    <p><strong>Reason:</strong> {{ l.reason }}</p>
-                    <p><strong>Duration:</strong> {{ l.duration }}</p>
-                    <p><strong>Date:</strong> {{ l.created_at|date:"M d, Y H:i" }}</p>
-
-                    <div class="actions">
-
-                        {% if l.status == 'pending' %}
-                            <a href="{% url 'approve_loan' l.id %}"
-                               class="btn green">
-                                Approve
-                            </a>
-
-                            <a href="{% url 'reject_loan' l.id %}"
-                               class="btn red"
-                               onclick="return confirm('Reject this loan application?')">
-                                Reject
-                            </a>
-
-                        {% elif l.status == 'approved' %}
-                            <span class="approved-badge">
-                                Awaiting Disbursement
-                            </span>
-
-                        {% elif l.status == 'rejected' %}
-                            <a href="{% url 'delete_loan' l.id %}"
-                               class="btn red"
-                               onclick="return confirm('Delete this rejected loan record?')">
-                                Delete Record
-                            </a>
-                        {% endif %}
-
-                    </div>
+    
                 </div>
+    
+                <div class="q-actions">
+    
+                    {% if w.status == "pending" %}
+    
+                        <a href="{% url 'withdraw_approve' w.id %}" class="btn green">✓ Approve</a>
+    
+                        <a href="{% url 'withdraw_reject' w.id %}" class="btn red" onclick="return confirm('Reject this withdrawal and return the money to the client wallet?');">✕ Reject</a>
+    
+                    {% elif w.status == "approved" %}
+    
+                        <a href="{% url 'withdraw_mark_paid' w.id %}" class="btn green" onclick="return confirm('Confirm you already sent this money to the account shown?');">💸 Mark as Paid</a>
+                        <a href="{% url 'withdraw_reject' w.id %}" class="btn red" onclick="return confirm('Reject this withdrawal and return the money to the client wallet?');">✕ Reject</a>
+    
+                    {% elif w.status == "rejected" %}
+    
+                        <a href="{% url 'withdraw_delete' w.id %}" class="btn red" onclick="return confirm('Delete this rejected record permanently?');">🗑 Delete</a>
+    
+                    {% endif %}
+    
+                    {% if w.phone_number or w.user.phone_number %}
+                        <a href="tel:{% firstof w.phone_number w.user.phone_number %}" class="btn yellow">📞 Call Client</a>
+                    {% endif %}
+    
+                </div>
+    
+            </div>
+    
+            {% empty %}
+    
+            <div class="panel empty-box">No withdrawal requests yet.</div>
+    
             {% endfor %}
-
-        {% else %}
-            <p>No loan applications available.</p>
-        {% endif %}
-    </div>
-
-</section>
+    
+            <div class="panel empty-box" id="withdrawEmpty" style="display:none;">Nothing to show for this filter.</div>
+    
+        </section>
 
 
+    <!-- ================= LOANS ================= -->
+
+    <section class="page-section" id="loans">
+    
+        <div class="section-title">
+            <h2>🏦 Loans</h2>
+            <p>Approve a loan, then disburse it to pay it into the client's wallet.</p>
+        </div>
+    
+            <div class="chips" data-group="loan">
+                <button type="button" class="chip active" onclick="filterQueue('loan', 'pending', this)">Pending</button>
+                <button type="button" class="chip" onclick="filterQueue('loan', 'approved', this)">Approved (to disburse)</button>
+                <button type="button" class="chip" onclick="filterQueue('loan', 'disbursed', this)">Disbursed</button>
+                <button type="button" class="chip" onclick="filterQueue('loan', 'rejected', this)">Rejected</button>
+                <button type="button" class="chip" onclick="filterQueue('loan', 'all', this)">All</button>
+            </div>
+    
+            {% for l in loan_queue %}
+    
+            <div class="q-card" data-group="loan" data-status="{{ l.status }}">
+    
+                <div class="q-head">
+    
+                    <div>
+                        <h3>{{ l.user.username }}</h3>
+                        <small>{{ l.created_at|date:"M d, Y g:i A" }}</small>
+                    </div>
+    
+                    <div>
+                        {% if l.status == "disbursed" %}<span class="paid-badge">Disbursed</span>{% elif l.status == "approved" %}<span class="approved-badge">Approved</span>{% elif l.status == "pending" %}<span class="pending-badge">Pending</span>{% elif l.status == "rejected" %}<span class="rejected-badge">Rejected</span>{% else %}<span class="pending-badge">{{ l.status|title }}</span>{% endif %}
+                    </div>
+    
+                </div>
+    
+                <div class="q-body">
+    
+                    <div class="q-info">
+    
+                        <div class="q-amount">₦{{ l.amount|floatformat:2 }}</div>
+    
+                        <div><strong>Reason:</strong> {{ l.reason|default:"No reason given" }}</div>
+    
+                        <div>
+                            <strong>Duration:</strong>
+                            {% if l.duration %}{{ l.duration }} days{% else %}-{% endif %}
+                        </div>
+    
+                        <div>
+                            <strong>Phone:</strong>
+                            {{ l.user.phone_number|default:"-" }}
+                        </div>
+    
+                    </div>
+    
+                </div>
+    
+                <div class="q-actions">
+    
+                    {% if l.status == "pending" %}
+    
+                        <a href="{% url 'approve_loan' l.id %}" class="btn green">✓ Approve</a>
+    
+                        <a href="{% url 'reject_loan' l.id %}" class="btn red" onclick="return confirm('Reject this loan request?');">✕ Reject</a>
+    
+                    {% elif l.status == "approved" %}
+    
+                        <a href="{% url 'disburse_loan' l.id %}" class="btn green" onclick="return confirm('Pay this loan into the client wallet now?');">💸 Disburse</a>
+    
+                        <a href="{% url 'reject_loan' l.id %}" class="btn red" onclick="return confirm('Reject this approved loan?');">✕ Reject</a>
+    
+                    {% elif l.status == "rejected" %}
+    
+                        <a href="{% url 'delete_loan' l.id %}" class="btn red" onclick="return confirm('Delete this rejected record permanently?');">🗑 Delete</a>
+    
+                    {% endif %}
+    
+                    {% if l.user.phone_number %}
+                        <a href="tel:{{ l.user.phone_number }}" class="btn yellow">📞 Call Client</a>
+                    {% endif %}
+    
+                </div>
+    
+            </div>
+    
+            {% empty %}
+    
+            <div class="panel empty-box">No loan requests yet.</div>
+    
+            {% endfor %}
+    
+            <div class="panel empty-box" id="loanEmpty" style="display:none;">Nothing to show for this filter.</div>
+    
+        </section>
 
 
     <!-- ================= CLIENT RECORDS ================= -->
@@ -1458,7 +1635,7 @@ document.addEventListener('click', function(event){
 
 function filterSavings(mode, button){
 
-    document.querySelectorAll('.chip').forEach(function(chip){
+    (button ? button.parentNode : document).querySelectorAll('.chip').forEach(function(chip){
         chip.classList.remove('active');
     });
 
@@ -1512,6 +1689,102 @@ document.addEventListener('DOMContentLoaded', function(){
     }
 
     filterSavings('pending', document.querySelector('.chip'));
+
+});
+
+
+/* ================= APPROVAL QUEUE FILTERS ================= */
+
+function filterQueue(group, mode, button){
+
+    if(button){
+
+        button.parentNode.querySelectorAll('.chip').forEach(function(chip){
+            chip.classList.remove('active');
+        });
+
+        button.classList.add('active');
+    }
+
+    var visible = 0;
+    var total = 0;
+
+    document.querySelectorAll('.q-card[data-group="' + group + '"]').forEach(function(card){
+
+        total++;
+
+        var status = card.getAttribute('data-status');
+        var flagged = card.getAttribute('data-flagged') === '1';
+        var show;
+
+        if(mode === 'all'){
+            show = true;
+        }else if(mode === 'flagged'){
+            show = flagged && status === 'pending';
+        }else{
+            show = (status === mode);
+        }
+
+        card.style.display = show ? '' : 'none';
+
+        if(show){
+            visible++;
+        }
+
+    });
+
+    var empty = document.getElementById(group + 'Empty');
+
+    if(empty){
+        empty.style.display = (visible === 0 && total > 0) ? '' : 'none';
+    }
+
+}
+
+
+/* ================= COPY TO CLIPBOARD ================= */
+
+function copyText(text, el){
+
+    function done(){
+        if(el){
+            var old = el.textContent;
+            el.textContent = 'Copied';
+            setTimeout(function(){ el.textContent = old; }, 1200);
+        }
+    }
+
+    if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done);
+        return;
+    }
+
+    var box = document.createElement('textarea');
+    box.value = text;
+    document.body.appendChild(box);
+    box.select();
+
+    try{ document.execCommand('copy'); }catch(e){}
+
+    document.body.removeChild(box);
+    done();
+
+}
+
+
+/* ============ START EACH QUEUE ON ITS FIRST FILTER ============ */
+
+document.addEventListener('DOMContentLoaded', function(){
+
+    document.querySelectorAll('.chips[data-group]').forEach(function(box){
+
+        var first = box.querySelector('.chip');
+
+        if(first){
+            first.click();
+        }
+
+    });
 
 });
 
