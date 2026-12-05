@@ -17,8 +17,11 @@ WHAT IT CAN AND CANNOT DO
     - near-identical image to one already submitted
     - image edited in photo software (metadata)
     - image too small / cropped
+    - image does not look like a receipt (too few lines of text, e.g. a
+      screenshot of a video, a chat, a photo or a cropped corner)
     - image file created too long ago (when the metadata says so)
-    - bank reference too short, or obviously made up (1111111111, 123456789...)
+    - bank reference shorter than 12 characters, or obviously made up
+      (1111111111, 123456789...)  [change with RECEIPT_MIN_REFERENCE_LENGTH]
     - bank reference almost identical to one already used
     - 30-digit bank session ID whose built-in date/time is impossible,
       in the future, or too old
@@ -94,6 +97,55 @@ def clean_reference(ref):
     return re.sub(r"[\s\-_]", "", ref or "").upper()
 
 
+def text_line_count(img):
+    """
+    Counts separate lines of text-like detail in the image, top to bottom.
+
+    A bank receipt (amount, recipient, bank, date, reference ...) has many
+    short lines of text. A screenshot of a video, a chat, a photo or a
+    cropped corner has far fewer. This reads no words, it only measures
+    the layout, so it is a rough guide and never a proof.
+    """
+    gray = img.convert("L")
+    gray.thumbnail((300, 800))
+
+    width, height = gray.size
+    data = gray.tobytes()
+
+    text_rows = []
+
+    for y in range(height):
+        row = data[y * width:(y + 1) * width]
+        jumps = sum(1 for x in range(width - 1) if abs(row[x] - row[x + 1]) > 40)
+        text_rows.append(6 <= jumps <= width * 0.45)
+
+    lines = 0
+    run = 0
+
+    for is_text in text_rows + [False]:
+        if is_text:
+            run += 1
+        else:
+            if run >= 2:
+                lines += 1
+            run = 0
+
+    return lines
+
+
+def receipt_layout_flags(img):
+    """Flags an image that does not have the layout of a receipt."""
+    minimum = int(getattr(settings, "RECEIPT_MIN_TEXT_LINES", 9))
+
+    if text_line_count(img) < minimum:
+        return [
+            "The image does not look like a bank receipt "
+            "(too few lines of text). Upload the full receipt screenshot."
+        ]
+
+    return []
+
+
 # =====================================================
 # BANK REFERENCE CHECKS (pure functions)
 # =====================================================
@@ -165,8 +217,13 @@ def reference_flags(ref, now=None):
     flags = []
     cleaned = clean_reference(ref)
 
-    if len(cleaned) < 8:
-        flags.append("The bank reference looks too short to be real.")
+    minimum = int(getattr(settings, "RECEIPT_MIN_REFERENCE_LENGTH", 12))
+
+    if len(cleaned) < minimum:
+        flags.append(
+            "The bank reference is shorter than a normal bank reference "
+            "(most are 20 characters or more). Copy the full reference."
+        )
     elif looks_made_up(cleaned):
         flags.append("The bank reference looks made up.")
     else:
@@ -282,6 +339,9 @@ def analyze_receipt(upload, bank_reference="", exclude_id=None):
 
     if width < MIN_WIDTH or height < MIN_HEIGHT:
         soft.append("Image is too small or cropped to read.")
+
+    # 5b. Does the layout look like a receipt at all?
+    soft.extend(receipt_layout_flags(img))
 
     # 6. Image file created too long ago
     soft.extend(image_age_flags(img))
