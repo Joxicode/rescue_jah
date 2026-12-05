@@ -154,6 +154,23 @@ body{
     cursor:pointer;
 }
 
+/* ================= FLASH MESSAGES ================= */
+
+.flash-wrap{ padding:15px 25px 0; }
+
+.flash{
+    padding:12px 16px;
+    border-radius:10px;
+    margin-bottom:10px;
+    font-weight:600;
+    font-size:14px;
+}
+
+.flash-success{ background:#dcfce7; color:#166534; }
+.flash-error{ background:#fee2e2; color:#991b1b; }
+.flash-warning{ background:#fef3c7; color:#92400e; }
+.flash-info{ background:#dbeafe; color:#1e40af; }
+
 /* ================= SECTIONS ================= */
 
 .page-section{
@@ -244,6 +261,38 @@ body{
     flex-wrap:wrap;
 }
 
+/* ================= BADGES ================= */
+
+.pending-badge{
+    background:#fef3c7;
+    color:#92400e;
+    padding:5px 10px;
+    border-radius:20px;
+    font-size:11px;
+    font-weight:bold;
+    display:inline-block;
+}
+
+.approved-badge{
+    display:inline-block;
+    background:#dcfce7;
+    color:#166534;
+    padding:5px 12px;
+    border-radius:20px;
+    font-size:11px;
+    font-weight:700;
+}
+
+.rejected-badge{
+    display:inline-block;
+    background:#fee2e2;
+    color:#991b1b;
+    padding:5px 12px;
+    border-radius:20px;
+    font-size:11px;
+    font-weight:700;
+}
+
 /* ================= ADMIN CARDS ================= */
 
 .admin-card{
@@ -279,25 +328,6 @@ body{
 
 .admin-info p{ margin:5px 0; }
 
-.pending-badge{
-    background:#fef3c7;
-    color:#92400e;
-    padding:5px 10px;
-    border-radius:20px;
-    font-size:11px;
-    font-weight:bold;
-}
-
-.approved-badge{
-    display:inline-block;
-    background:#dcfce7;
-    color:#166534;
-    padding:5px 12px;
-    border-radius:20px;
-    font-size:11px;
-    font-weight:700;
-}
-
 .empty-box{
     padding:30px;
     text-align:center;
@@ -312,6 +342,108 @@ body{
     margin:0 0 6px;
     color:var(--dark);
 }
+
+/* ================= SAVINGS APPROVALS ================= */
+
+.chips{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-bottom:18px;
+}
+
+.chip{
+    border:1px solid var(--border);
+    background:white;
+    color:var(--text);
+    padding:8px 14px;
+    border-radius:50px;
+    font-size:13px;
+    font-weight:700;
+    cursor:pointer;
+}
+
+.chip.active{
+    background:var(--green);
+    border-color:var(--green);
+    color:white;
+}
+
+.sav-card{
+    background:white;
+    border-radius:16px;
+    padding:18px;
+    margin-bottom:15px;
+    box-shadow:0 5px 15px rgba(0,0,0,.07);
+    border:1px solid var(--border);
+}
+
+.sav-card.sav-flagged{
+    border:2px solid var(--yellow);
+    background:#fffbeb;
+}
+
+.sav-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.sav-head h3{ margin:0 0 3px; }
+
+.sav-head small{ color:var(--muted); }
+
+.sav-body{
+    display:flex;
+    gap:16px;
+    margin-top:14px;
+    flex-wrap:wrap;
+}
+
+.sav-info{
+    flex:1;
+    min-width:200px;
+    line-height:1.9;
+    font-size:14px;
+}
+
+.sav-receipt{ width:130px; }
+
+.sav-receipt img{
+    width:130px;
+    height:170px;
+    object-fit:cover;
+    border-radius:12px;
+    border:2px solid #e2e8f0;
+}
+
+.no-receipt{
+    width:130px;
+    height:170px;
+    border:2px dashed #cbd5e1;
+    border-radius:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    color:var(--muted);
+    font-size:12px;
+    padding:8px;
+}
+
+.flag-box{
+    background:#fef3c7;
+    border-left:4px solid var(--yellow);
+    border-radius:10px;
+    padding:10px 12px;
+    margin-top:14px;
+    font-size:13px;
+    color:#92400e;
+}
+
+.sav-actions{ margin-top:14px; }
 
 /* ================= CLIENT GRID ================= */
 
@@ -444,6 +576,8 @@ body{
 
     .page-section{ padding:15px; }
 
+    .flash-wrap{ padding:12px 15px 0; }
+
 }
 
 @media(max-width:600px){
@@ -461,6 +595,12 @@ body{
         width:100%;
         text-align:center;
     }
+
+    .sav-receipt,
+    .sav-receipt img,
+    .no-receipt{ width:100%; }
+
+    .sav-receipt img{ height:220px; }
 
 }
 </style>
@@ -485,6 +625,12 @@ body{
         <button class="menu-btn active" onclick="showSection('statistics', this)">
             <span class="menu-icon">📊</span>
             Statistics
+        </button>
+
+        <button class="menu-btn" onclick="showSection('savings', this)">
+            <span class="menu-icon">💰</span>
+            Savings Approvals
+            <span class="menu-badge" id="savingsBadge" style="display:none;">0</span>
         </button>
 
         <button class="menu-btn" onclick="showSection('clients', this)">
@@ -555,6 +701,17 @@ body{
     </header>
 
 
+    <!-- FLASH MESSAGES -->
+
+    {% if messages %}
+    <div class="flash-wrap">
+        {% for message in messages %}
+        <div class="flash flash-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+
     <!-- ================= STATISTICS ================= -->
 
     <section class="page-section active" id="statistics">
@@ -601,6 +758,145 @@ body{
                 <h2>₦{{ total_commission }}</h2>
             </div>
 
+        </div>
+
+    </section>
+
+
+    <!-- ================= SAVINGS APPROVALS ================= -->
+
+    <section class="page-section" id="savings">
+
+        <div class="section-title">
+            <h2>💰 Savings Approvals</h2>
+            <p>Check the money in your bank before approving. Flagged receipts need extra care.</p>
+        </div>
+
+        <div class="chips">
+            <button type="button" class="chip active" onclick="filterSavings('pending', this)">Needs Review</button>
+            <button type="button" class="chip" onclick="filterSavings('flagged', this)">⚠️ Flagged</button>
+            <button type="button" class="chip" onclick="filterSavings('all', this)">All</button>
+        </div>
+
+        {% for s in savings %}
+
+        <div class="sav-card {% if s.receipt_flagged and s.status == 'pending' %}sav-flagged{% endif %}"
+             data-status="{{ s.status }}"
+             data-flagged="{% if s.receipt_flagged %}1{% else %}0{% endif %}">
+
+            <div class="sav-head">
+
+                <div>
+                    <h3>{{ s.user.username }}</h3>
+                    <small>
+                        {{ s.user.phone_number|default:"No phone" }}
+                        • {{ s.created_at|date:"M d, Y g:i A" }}
+                    </small>
+                </div>
+
+                <div>
+                    {% if s.status == "approved" %}
+                        <span class="approved-badge">Approved</span>
+                    {% elif s.status == "rejected" %}
+                        <span class="rejected-badge">Rejected</span>
+                    {% else %}
+                        <span class="pending-badge">Pending</span>
+                    {% endif %}
+
+                    {% if s.receipt_flagged %}
+                        <span class="pending-badge">⚠️ Flagged</span>
+                    {% endif %}
+                </div>
+
+            </div>
+
+            <div class="sav-body">
+
+                <div class="sav-info">
+
+                    <div><strong>Amount:</strong> ₦{{ s.amount|floatformat:2 }}</div>
+
+                    <div>
+                        <strong>Plan:</strong>
+                        {% if s.plan_type %}{{ s.plan_type|title }}{% else %}Saving{% endif %}
+                        •
+                        {% if s.plan_type == "weekly" %}
+                            {{ s.weeks|default:1 }} week(s)
+                        {% elif s.plan_type == "monthly" %}
+                            {{ s.months|default:1 }} month(s)
+                        {% else %}
+                            {{ s.days|default:1 }} day(s)
+                        {% endif %}
+                    </div>
+
+                    <div><strong>Commission:</strong> ₦{{ s.commission|floatformat:2 }}</div>
+
+                    <div>
+                        <strong>Bank reference:</strong>
+                        {{ s.bank_reference|default:"Not provided" }}
+                    </div>
+
+                </div>
+
+                <div class="sav-receipt">
+                    {% if s.screenshot %}
+                        <a href="{{ s.screenshot.url }}" target="_blank">
+                            <img src="{{ s.screenshot.url }}" alt="Receipt">
+                        </a>
+                    {% else %}
+                        <div class="no-receipt">No receipt uploaded</div>
+                    {% endif %}
+                </div>
+
+            </div>
+
+            {% if s.receipt_flagged %}
+            <div class="flag-box">
+                <strong>⚠️ Receipt not verified as real</strong>
+                <div style="white-space:pre-line;">{{ s.receipt_flag_reasons }}</div>
+                <small>Approve only if you can see this payment in your bank alerts.</small>
+            </div>
+            {% endif %}
+
+            <div class="actions sav-actions">
+
+                {% if s.status == "pending" %}
+
+                    <a href="{% url 'approve_saving' s.id %}" class="btn green"
+                       {% if s.receipt_flagged %}onclick="return confirm('This receipt is flagged. Approve only if you saw the money in your bank. Continue?');"{% endif %}>
+                        ✓ Approve
+                    </a>
+
+                    <a href="{% url 'reject_saving' s.id %}" class="btn red"
+                       onclick="return confirm('Reject this savings payment?');">
+                        ✕ Reject
+                    </a>
+
+                {% elif s.status == "rejected" %}
+
+                    <a href="{% url 'delete_saving' s.id %}" class="btn red"
+                       onclick="return confirm('Delete this rejected record permanently?');">
+                        🗑 Delete
+                    </a>
+
+                {% endif %}
+
+                {% if s.user.phone_number %}
+                    <a href="tel:{{ s.user.phone_number }}" class="btn yellow">📞 Call Client</a>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="panel empty-box">No savings payments yet.</div>
+
+        {% endfor %}
+
+        <div class="panel empty-box" id="savingsEmpty" style="display:none;">
+            Nothing to show for this filter.
         </div>
 
     </section>
@@ -685,7 +981,10 @@ body{
                         {% if user.is_active %}Block{% else %}Unblock{% endif %}
                     </a>
 
-                    <a href="{% url 'admin_delete_user' user.id %}" class="btn red">Delete</a>
+                    <a href="{% url 'admin_delete_user' user.id %}" class="btn red"
+                       onclick="return confirm('Delete this client permanently?');">
+                        Delete
+                    </a>
 
                 </div>
 
@@ -748,7 +1047,10 @@ body{
                         {% if user.is_active %}Block{% else %}Unblock{% endif %}
                     </a>
 
-                    <a href="{% url 'admin_delete_user' user.id %}" class="btn red">Delete</a>
+                    <a href="{% url 'admin_delete_user' user.id %}" class="btn red"
+                       onclick="return confirm('Delete this admin permanently?');">
+                        Delete
+                    </a>
 
                 </div>
 
@@ -989,6 +1291,68 @@ document.addEventListener('click', function(event){
     ){
         sidebar.classList.remove('open');
     }
+
+});
+
+
+/* ================= SAVINGS FILTER ================= */
+
+function filterSavings(mode, button){
+
+    document.querySelectorAll('.chip').forEach(function(chip){
+        chip.classList.remove('active');
+    });
+
+    if(button){
+        button.classList.add('active');
+    }
+
+    var visible = 0;
+
+    document.querySelectorAll('.sav-card').forEach(function(card){
+
+        var status = card.getAttribute('data-status');
+        var flagged = card.getAttribute('data-flagged') === '1';
+        var show = false;
+
+        if(mode === 'all'){
+            show = true;
+        }else if(mode === 'pending'){
+            show = (status === 'pending');
+        }else if(mode === 'flagged'){
+            show = flagged;
+        }
+
+        card.style.display = show ? '' : 'none';
+
+        if(show){
+            visible++;
+        }
+
+    });
+
+    var empty = document.getElementById('savingsEmpty');
+
+    if(empty){
+        empty.style.display = (visible === 0 && document.querySelector('.sav-card')) ? '' : 'none';
+    }
+
+}
+
+
+/* ================= SAVINGS BADGE + DEFAULT FILTER ================= */
+
+document.addEventListener('DOMContentLoaded', function(){
+
+    var pending = document.querySelectorAll('.sav-card[data-status="pending"]').length;
+    var badge = document.getElementById('savingsBadge');
+
+    if(badge && pending > 0){
+        badge.textContent = pending;
+        badge.style.display = '';
+    }
+
+    filterSavings('pending', document.querySelector('.chip'));
 
 });
 
