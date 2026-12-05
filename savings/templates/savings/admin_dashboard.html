@@ -1,891 +1,590 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Admin Dashboard</title>
-
-    <!-- Bootstrap CSS -->
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet"
-    >
-
-    <style>
-
-        /* =====================================================
-           VARIABLES
-        ===================================================== */
-
-        :root{
-            --green:#16a34a;
-            --green-dark:#065f46;
-            --blue:#2563eb;
-            --orange:#ea580c;
-            --red:#dc2626;
-            --purple:#7c3aed;
-
-            --bg:#f4f7fb;
-            --white:#ffffff;
-            --border:#e5e7eb;
-            --text:#334155;
-            --muted:#64748b;
-
-            --sidebar:#0f172a;
-            --sidebar-hover:#1e293b;
-        }
-
-
-        /* =====================================================
-           GLOBAL
-        ===================================================== */
-
-        *{
-            box-sizing:border-box;
-        }
-
-        html{
-            scroll-behavior:smooth;
-        }
-
-        body{
-            margin:0;
-            padding:0;
-            background:var(--bg);
-            font-family:"Segoe UI",Arial,sans-serif;
-            color:var(--text);
-        }
-
-        img{
-            max-width:100%;
-        }
-
-        button,
-        a,
-        input{
-            font-family:inherit;
-        }
-
-        .table-responsive{
-            overflow-x:auto;
-        }
-
-        .table{
-            width:100%;
-            min-width:900px;
-            margin:0;
-            vertical-align:middle;
-        }
-
-        .table th{
-            white-space:nowrap;
-            font-size:13px;
-            color:#64748b;
-            font-weight:700;
-            padding:15px;
-        }
-
-        .table td{
-            padding:15px;
-            vertical-align:middle;
-        }
-
-        .badge{
-            font-weight:600;
-        }
-
-
-        /* =====================================================
-           SIDEBAR
-        ===================================================== */
-
-        .admin-sidebar{
-            position:fixed;
-            left:0;
-            top:0;
-            bottom:0;
-
-            width:250px;
-
-            background:var(--sidebar);
-            color:white;
-
-            padding:20px 14px;
-
-            z-index:10000;
-
-            overflow-y:auto;
-
-            transition:.25s ease;
-        }
-
-
-        /* BRAND */
-
-        .sidebar-brand{
-            padding:8px 12px 25px;
-            margin-bottom:15px;
-
-            border-bottom:1px solid rgba(255,255,255,.1);
-        }
-
-        .sidebar-brand h2{
-            margin:0;
-            font-size:20px;
-            font-weight:800;
-        }
-
-        .sidebar-brand small{
-            display:block;
-            color:#94a3b8;
-            margin-top:5px;
-        }
-
-
-        /* MENU */
-
-        .sidebar-menu{
-            display:flex;
-            flex-direction:column;
-            gap:5px;
-        }
-
-        .sidebar-btn{
-            width:100%;
-
-            border:none;
-            background:transparent;
-
-            color:#cbd5e1;
-
-            padding:13px 14px;
-
-            border-radius:10px;
-
-            text-align:left;
-            cursor:pointer;
-
-            font-size:14px;
-            font-weight:600;
-
-            display:flex;
-            align-items:center;
-            gap:12px;
-
-            text-decoration:none;
-
-            transition:.2s;
-        }
-
-        .sidebar-btn:hover{
-            background:var(--sidebar-hover);
-            color:white;
-        }
-
-        .sidebar-btn.active{
-            background:var(--green);
-            color:white;
-        }
-
-        .sidebar-icon{
-            width:24px;
-            text-align:center;
-            font-size:17px;
-        }
-
-        .sidebar-divider{
-            height:1px;
-            background:rgba(255,255,255,.1);
-            margin:12px 5px;
-        }
-
-
-        /* =====================================================
-           MAIN CONTENT
-        ===================================================== */
-
-        .admin-main{
-            margin-left:250px;
-            min-height:100vh;
-        }
-
-
-        /* =====================================================
-           TOP HEADER
-        ===================================================== */
-
-        .admin-topbar{
-            background:linear-gradient(
-                135deg,
-                var(--green-dark),
-                var(--green)
-            );
-
-            color:white;
-
-            padding:20px 25px;
-
-            display:flex;
-            justify-content:space-between;
-            align-items:center;
-
-            position:sticky;
-            top:0;
-
-            z-index:1000;
-        }
-
-        .admin-topbar h1{
-            margin:0;
-            font-size:23px;
-            font-weight:800;
-        }
-
-        .admin-topbar p{
-            margin:5px 0 0;
-            opacity:.9;
-            font-size:13px;
-        }
-
-
-        /* MOBILE MENU BUTTON */
-
-        .mobile-menu-btn{
-            display:none;
-
-            border:none;
-
-            background:white;
-            color:#0f172a;
-
-            font-size:22px;
-
-            padding:8px 12px;
-
-            border-radius:8px;
-
-            cursor:pointer;
-        }
-
-
-        /* =====================================================
-           PAGE SECTIONS
-        ===================================================== */
-
-        .dashboard-section{
-            display:none;
-
-            padding:25px;
-
-            animation:fadeIn .2s ease;
-        }
-
-        .dashboard-section.active{
-            display:block;
-        }
-
-        @keyframes fadeIn{
-
-            from{
-                opacity:0;
-                transform:translateY(5px);
-            }
-
-            to{
-                opacity:1;
-                transform:translateY(0);
-            }
-
-        }
-
-
-        /* =====================================================
-           SECTION TITLE
-        ===================================================== */
-
-        .section-title{
-            margin-bottom:20px;
-        }
-
-        .section-title h2{
-            margin:0;
-
-            color:#0f172a;
-
-            font-size:24px;
-            font-weight:800;
-        }
-
-        .section-title p{
-            margin:6px 0 0;
-            color:var(--muted);
-        }
-
-
-        /* =====================================================
-           STATISTICS
-        ===================================================== */
-
-        .stats-grid{
-            display:grid;
-
-            grid-template-columns:
-                repeat(auto-fit,minmax(220px,1fr));
-
-            gap:20px;
-        }
-
-        .stat-card{
-            position:relative;
-
-            overflow:hidden;
-
-            color:#fff;
-
-            border-radius:20px;
-
-            padding:25px;
-
-            box-shadow:
-                0 8px 25px rgba(0,0,0,.08);
-        }
-
-        .stat-card small{
-            font-size:13px;
-            opacity:.9;
-        }
-
-        .stat-card h3{
-            font-size:28px;
-            font-weight:800;
-
-            margin:8px 0 0;
-        }
-
-        .stat-icon{
-            position:absolute;
-
-            right:20px;
-            bottom:10px;
-
-            opacity:.12;
-
-            font-size:52px;
-        }
-
-        .stat-green{
-            background:
-                linear-gradient(
-                    135deg,
-                    #16a34a,
-                    #22c55e
-                );
-        }
-
-        .stat-blue{
-            background:
-                linear-gradient(
-                    135deg,
-                    #2563eb,
-                    #3b82f6
-                );
-        }
-
-        .stat-orange{
-            background:
-                linear-gradient(
-                    135deg,
-                    #ea580c,
-                    #fb923c
-                );
-        }
-
-        .stat-red{
-            background:
-                linear-gradient(
-                    135deg,
-                    #dc2626,
-                    #ef4444
-                );
-        }
-
-        .stat-purple{
-            background:
-                linear-gradient(
-                    135deg,
-                    #7c3aed,
-                    #8b5cf6
-                );
-        }
-
-
-        /* =====================================================
-           GENERAL CARDS
-        ===================================================== */
-
-        .notification-card,
-        .report-card,
-        .section-card,
-        .client-card,
-        .mini-card{
-
-            border-radius:20px;
-
-            overflow:hidden;
-
-            margin-bottom:25px;
-
-            box-shadow:
-                0 8px 25px rgba(0,0,0,.05);
-        }
-
-
-        /* =====================================================
-           NOTIFICATIONS
-        ===================================================== */
-
-        .notification-card{
-            background:white;
-        }
-
-        .notification-header{
-
-            background:
-                linear-gradient(
-                    135deg,
-                    #1d4ed8,
-                    #2563eb
-                );
-
-            color:white;
-
-            padding:18px 22px;
-
-            display:flex;
-
-            justify-content:space-between;
-
-            align-items:center;
-
-            flex-wrap:wrap;
-
-            gap:15px;
-        }
-
-        .notification-body{
-
-            display:none;
-
-            max-height:500px;
-
-            overflow-y:auto;
-
-            padding:20px;
-        }
-
-        .notification-item{
-
-            background:#f8fafc;
-
-            border-left:4px solid var(--blue);
-
-            border-radius:15px;
-
-            padding:18px;
-
-            margin-bottom:15px;
-        }
-
-
-        /* =====================================================
-           FINANCIAL REPORTS
-        ===================================================== */
-
-        .report-card{
-
-            background:
-                linear-gradient(
-                    135deg,
-                    #0f766e,
-                    #16a34a
-                );
-
-            color:white;
-
-            padding:30px;
-        }
-
-        .report-card h3{
-            margin-top:0;
-            font-weight:800;
-        }
-
-        .report-card p{
-            line-height:1.7;
-        }
-
-        .report-buttons{
-
-            display:flex;
-
-            gap:10px;
-
-            flex-wrap:wrap;
-
-            justify-content:flex-end;
-        }
-
-        .report-btn{
-
-            display:inline-block;
-
-            background:white;
-
-            color:#065f46;
-
-            padding:10px 15px;
-
-            border-radius:10px;
-
-            text-decoration:none;
-
-            font-weight:700;
-
-            font-size:13px;
-
-            transition:.2s;
-        }
-
-        .report-btn:hover{
-
-            background:#dcfce7;
-
-            color:#065f46;
-
-            transform:translateY(-1px);
-        }
-
-
-        /* =====================================================
-           CLIENT RECORDS
-        ===================================================== */
-
-        .section-card{
-            background:white;
-        }
-
-        .section-top{
-
-            background:
-                linear-gradient(
-                    135deg,
-                    var(--green-dark),
-                    var(--green)
-                );
-
-            color:white;
-
-            padding:18px 22px;
-
-            display:flex;
-
-            justify-content:space-between;
-
-            align-items:center;
-
-            flex-wrap:wrap;
-
-            gap:15px;
-        }
-
-        .section-body{
-
-            display:none;
-
-            padding:20px;
-        }
-
-
-        /* SEARCH */
-
-        .search-box{
-
-            width:320px;
-
-            max-width:100%;
-        }
-
-        .search-box input{
-
-            width:100%;
-
-            border:none;
-
-            outline:none;
-
-            background:white;
-
-            border-radius:40px;
-
-            padding:11px 18px;
-        }
-
-
-        /* =====================================================
-           CLIENT CARD
-        ===================================================== */
-
-        .client-card{
-
-            background:white;
-
-            border:1px solid var(--border);
-        }
-
-        .client-header{
-
-            background:#f8fafc;
-
-            padding:20px;
-
-            display:flex;
-
-            justify-content:space-between;
-
-            align-items:center;
-
-            flex-wrap:wrap;
-
-            gap:15px;
-        }
-
-        .client-body{
-
-            display:none;
-
-            padding:20px;
-        }
-
-
-        /* =====================================================
-           MINI CARDS
-        ===================================================== */
-
-        .mini-card{
-
-            background:white;
-
-            border:1px solid var(--border);
-        }
-
-        .mini-header{
-
-            background:#eef6ff;
-
-            padding:15px 20px;
-
-            display:flex;
-
-            justify-content:space-between;
-
-            align-items:center;
-
-            flex-wrap:wrap;
-        }
-
-        .mini-body{
-
-            display:none;
-
-            padding:20px;
-        }
-
-
-        /* =====================================================
-           BUTTONS
-        ===================================================== */
-
-        .open-btn{
-
-            background:white;
-
-            color:var(--green);
-
-            border:none;
-
-            padding:8px 18px;
-
-            border-radius:8px;
-
-            font-weight:700;
-
-            cursor:pointer;
-        }
-
-        .action-btns{
-
-            display:flex;
-
-            align-items:center;
-
-            gap:8px;
-
-            flex-wrap:wrap;
-
-            min-width:230px;
-        }
-
-        .action-btns .btn{
-
-            flex:0 0 auto;
-
-            white-space:nowrap;
-
-            padding:6px 12px;
-
-            font-size:12px;
-
-            border-radius:8px;
-        }
-
-
-        /* =====================================================
-           IMAGES
-        ===================================================== */
-
-        td img{
-
-            width:55px;
-            height:55px;
-
-            object-fit:cover;
-
-            border-radius:8px;
-
-            border:2px solid #e2e8f0;
-        }
-
-
-        /* =====================================================
-           SIDEBAR OVERLAY
-        ===================================================== */
-
-        .sidebar-overlay{
-
-            display:none;
-
-            position:fixed;
-
-            inset:0;
-
-            background:rgba(0,0,0,.45);
-
-            z-index:9999;
-        }
-
-
-        /* =====================================================
-           MOBILE
-        ===================================================== */
-
-        @media(max-width:992px){
-
-            .admin-sidebar{
-
-                transform:translateX(-100%);
-            }
-
-            .admin-sidebar.open{
-
-                transform:translateX(0);
-            }
-
-            .admin-main{
-
-                margin-left:0;
-            }
-
-            .mobile-menu-btn{
-
-                display:block;
-            }
-
-            .admin-topbar{
-
-                padding:15px;
-            }
-
-            .dashboard-section{
-
-                padding:15px;
-            }
-
-            .report-buttons{
-
-                justify-content:flex-start;
-            }
-
-            .search-box{
-
-                width:100%;
-            }
-
-            .sidebar-overlay.active{
-
-                display:block;
-            }
-
-        }
-
-
-        @media(max-width:768px){
-
-            .stats-grid{
-
-                grid-template-columns:1fr;
-            }
-
-            .admin-topbar h1{
-
-                font-size:19px;
-            }
-
-            .section-top,
-            .notification-header,
-            .client-header,
-            .mini-header{
-
-                align-items:flex-start;
-            }
-
-            .table{
-
-                min-width:850px;
-            }
-
-            .report-card{
-
-                padding:20px;
-            }
-
-            .report-buttons{
-
-                flex-direction:column;
-            }
-
-            .report-btn{
-
-                width:100%;
-
-                text-align:center;
-            }
-
-        }
-
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+/* ================= VARIABLES ================= */
+
+:root{
+    --green:#16a34a;
+    --green-dark:#065f46;
+    --blue:#2563eb;
+    --orange:#ea580c;
+    --red:#dc2626;
+    --purple:#7c3aed;
+    --bg:#f4f7fb;
+    --white:#ffffff;
+    --border:#e5e7eb;
+    --text:#334155;
+    --muted:#64748b;
+    --sidebar:#0f172a;
+    --sidebar-hover:#1e293b;
+}
+
+/* ================= GLOBAL ================= */
+
+*{ box-sizing:border-box; }
+
+html{ scroll-behavior:smooth; }
+
+body{
+    margin:0;
+    padding:0;
+    background:var(--bg);
+    font-family:"Segoe UI",Arial,sans-serif;
+    color:var(--text);
+}
+
+img{ max-width:100%; }
+
+button,a,input{ font-family:inherit; }
+
+.table-responsive{ overflow-x:auto; }
+
+.table{
+    width:100%;
+    min-width:900px;
+    margin:0;
+    vertical-align:middle;
+}
+
+.table th{
+    white-space:nowrap;
+    font-size:13px;
+    color:#64748b;
+    font-weight:700;
+    padding:15px;
+}
+
+.table td{
+    padding:15px;
+    vertical-align:middle;
+}
+
+.badge{ font-weight:600; }
+
+/* ================= SIDEBAR ================= */
+
+.admin-sidebar{
+    position:fixed;
+    left:0;
+    top:0;
+    bottom:0;
+    width:250px;
+    background:var(--sidebar);
+    color:white;
+    padding:20px 14px;
+    z-index:10000;
+    overflow-y:auto;
+    transition:.25s ease;
+}
+
+.sidebar-brand{
+    padding:8px 12px 25px;
+    margin-bottom:15px;
+    border-bottom:1px solid rgba(255,255,255,.1);
+}
+
+.sidebar-brand h2{
+    margin:0;
+    font-size:20px;
+    font-weight:800;
+}
+
+.sidebar-brand small{
+    display:block;
+    color:#94a3b8;
+    margin-top:5px;
+}
+
+.sidebar-menu{
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+}
+
+.sidebar-btn{
+    width:100%;
+    border:none;
+    background:transparent;
+    color:#cbd5e1;
+    padding:13px 14px;
+    border-radius:10px;
+    text-align:left;
+    cursor:pointer;
+    font-size:14px;
+    font-weight:600;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    text-decoration:none;
+    transition:.2s;
+}
+
+.sidebar-btn:hover{
+    background:var(--sidebar-hover);
+    color:white;
+}
+
+.sidebar-btn.active{
+    background:var(--green);
+    color:white;
+}
+
+.sidebar-icon{
+    width:24px;
+    text-align:center;
+    font-size:17px;
+}
+
+.sidebar-badge{
+    margin-left:auto;
+    background:#ef4444;
+    color:white;
+    padding:3px 7px;
+    border-radius:20px;
+    font-size:10px;
+    font-weight:800;
+}
+
+.sidebar-divider{
+    height:1px;
+    background:rgba(255,255,255,.1);
+    margin:12px 5px;
+}
+
+/* ================= MAIN ================= */
+
+.admin-main{
+    margin-left:250px;
+    min-height:100vh;
+}
+
+.admin-topbar{
+    background:linear-gradient(135deg, var(--green-dark), var(--green));
+    color:white;
+    padding:20px 25px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    position:sticky;
+    top:0;
+    z-index:1000;
+}
+
+.admin-topbar h1{
+    margin:0;
+    font-size:23px;
+    font-weight:800;
+}
+
+.admin-topbar p{
+    margin:5px 0 0;
+    opacity:.9;
+    font-size:13px;
+}
+
+.mobile-menu-btn{
+    display:none;
+    border:none;
+    background:white;
+    color:#0f172a;
+    font-size:22px;
+    padding:8px 12px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+/* ================= SECTIONS ================= */
+
+.dashboard-section{
+    display:none;
+    padding:25px;
+    animation:fadeIn .2s ease;
+}
+
+.dashboard-section.active{ display:block; }
+
+@keyframes fadeIn{
+    from{ opacity:0; transform:translateY(5px); }
+    to{ opacity:1; transform:translateY(0); }
+}
+
+.section-title{ margin-bottom:20px; }
+
+.section-title h2{
+    margin:0;
+    color:#0f172a;
+    font-size:24px;
+    font-weight:800;
+}
+
+.section-title p{
+    margin:6px 0 0;
+    color:var(--muted);
+}
+
+/* ================= STATISTICS ================= */
+
+.stats-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+}
+
+.stat-card{
+    position:relative;
+    overflow:hidden;
+    color:#fff;
+    border-radius:20px;
+    padding:25px;
+    box-shadow:0 8px 25px rgba(0,0,0,.08);
+}
+
+.stat-card small{
+    font-size:13px;
+    opacity:.9;
+}
+
+.stat-card h3{
+    font-size:28px;
+    font-weight:800;
+    margin:8px 0 0;
+}
+
+.stat-icon{
+    position:absolute;
+    right:20px;
+    bottom:10px;
+    opacity:.12;
+    font-size:52px;
+}
+
+.stat-green{ background:linear-gradient(135deg,#16a34a,#22c55e); }
+.stat-blue{ background:linear-gradient(135deg,#2563eb,#3b82f6); }
+.stat-orange{ background:linear-gradient(135deg,#ea580c,#fb923c); }
+.stat-red{ background:linear-gradient(135deg,#dc2626,#ef4444); }
+.stat-purple{ background:linear-gradient(135deg,#7c3aed,#8b5cf6); }
+
+/* ================= GENERAL CARDS ================= */
+
+.notification-card,
+.report-card,
+.section-card,
+.client-card,
+.mini-card{
+    border-radius:20px;
+    overflow:hidden;
+    margin-bottom:25px;
+    box-shadow:0 8px 25px rgba(0,0,0,.05);
+}
+
+/* ================= SAVINGS PAYMENTS ================= */
+
+.pay-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
+    gap:18px;
+}
+
+.pay-card{
+    background:white;
+    border:1px solid var(--border);
+    border-radius:20px;
+    padding:20px;
+    box-shadow:0 6px 18px rgba(0,0,0,.06);
+}
+
+.pay-card.flagged{
+    border:2px solid #f59e0b;
+    background:#fffbeb;
+}
+
+.pay-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:10px;
+    margin-bottom:12px;
+}
+
+.pay-amount{
+    font-size:1.5rem;
+    font-weight:800;
+    color:#065f46;
+}
+
+.pay-info p{
+    margin:0 0 6px;
+    font-size:14px;
+}
+
+.pay-receipt{
+    display:block;
+    margin:12px 0;
+}
+
+.pay-receipt img{
+    width:100%;
+    max-height:220px;
+    object-fit:contain;
+    border-radius:12px;
+    border:2px solid #e2e8f0;
+    background:#f8fafc;
+}
+
+.flag-reasons{
+    white-space:pre-line;
+    font-size:13px;
+}
+
+/* ================= NOTIFICATIONS ================= */
+
+.notification-card{ background:white; }
+
+.notification-header{
+    background:linear-gradient(135deg,#1d4ed8,#2563eb);
+    color:white;
+    padding:18px 22px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:15px;
+}
+
+.notification-body{
+    display:none;
+    max-height:500px;
+    overflow-y:auto;
+    padding:20px;
+}
+
+.notification-item{
+    background:#f8fafc;
+    border-left:4px solid var(--blue);
+    border-radius:15px;
+    padding:18px;
+    margin-bottom:15px;
+}
+
+/* ================= FINANCIAL REPORTS ================= */
+
+.report-card{
+    background:linear-gradient(135deg,#0f766e,#16a34a);
+    color:white;
+    padding:30px;
+}
+
+.report-card h3{
+    margin-top:0;
+    font-weight:800;
+}
+
+.report-card p{ line-height:1.7; }
+
+.report-buttons{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+}
+
+.report-btn{
+    display:inline-block;
+    background:white;
+    color:#065f46;
+    padding:10px 15px;
+    border-radius:10px;
+    text-decoration:none;
+    font-weight:700;
+    font-size:13px;
+    transition:.2s;
+}
+
+.report-btn:hover{
+    background:#dcfce7;
+    color:#065f46;
+    transform:translateY(-1px);
+}
+
+/* ================= CLIENT RECORDS ================= */
+
+.section-card{ background:white; }
+
+.section-top{
+    background:linear-gradient(135deg, var(--green-dark), var(--green));
+    color:white;
+    padding:18px 22px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:15px;
+}
+
+.section-body{
+    display:none;
+    padding:20px;
+}
+
+.search-box{
+    width:320px;
+    max-width:100%;
+}
+
+.search-box input{
+    width:100%;
+    border:none;
+    outline:none;
+    background:white;
+    border-radius:40px;
+    padding:11px 18px;
+}
+
+.client-card{
+    background:white;
+    border:1px solid var(--border);
+}
+
+.client-header{
+    background:#f8fafc;
+    padding:20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:15px;
+}
+
+.client-body{
+    display:none;
+    padding:20px;
+}
+
+/* ================= MINI CARDS ================= */
+
+.mini-card{
+    background:white;
+    border:1px solid var(--border);
+}
+
+.mini-header{
+    background:#eef6ff;
+    padding:15px 20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+}
+
+.mini-body{
+    display:none;
+    padding:20px;
+}
+
+/* ================= BUTTONS ================= */
+
+.open-btn{
+    background:white;
+    color:var(--green);
+    border:none;
+    padding:8px 18px;
+    border-radius:8px;
+    font-weight:700;
+    cursor:pointer;
+}
+
+.action-btns{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+    min-width:230px;
+}
+
+.action-btns .btn{
+    flex:0 0 auto;
+    white-space:nowrap;
+    padding:6px 12px;
+    font-size:12px;
+    border-radius:8px;
+}
+
+td img{
+    width:55px;
+    height:55px;
+    object-fit:cover;
+    border-radius:8px;
+    border:2px solid #e2e8f0;
+}
+
+/* ================= OVERLAY ================= */
+
+.sidebar-overlay{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.45);
+    z-index:9999;
+}
+
+/* ================= MOBILE ================= */
+
+@media(max-width:992px){
+
+    .admin-sidebar{ transform:translateX(-100%); }
+
+    .admin-sidebar.open{ transform:translateX(0); }
+
+    .admin-main{ margin-left:0; }
+
+    .mobile-menu-btn{ display:block; }
+
+    .admin-topbar{ padding:15px; }
+
+    .dashboard-section{ padding:15px; }
+
+    .report-buttons{ justify-content:flex-start; }
+
+    .search-box{ width:100%; }
+
+    .sidebar-overlay.active{ display:block; }
+
+}
+
+@media(max-width:768px){
+
+    .stats-grid{ grid-template-columns:1fr; }
+
+    .pay-grid{ grid-template-columns:1fr; }
+
+    .admin-topbar h1{ font-size:19px; }
+
+    .section-top,
+    .notification-header,
+    .client-header,
+    .mini-header{ align-items:flex-start; }
+
+    .table{ min-width:850px; }
+
+    .report-card{ padding:20px; }
+
+    .report-buttons{ flex-direction:column; }
+
+    .report-btn{
+        width:100%;
+        text-align:center;
+    }
+
+}
+</style>
 </head>
-
 
 <body>
 
@@ -894,160 +593,63 @@
      SIDEBAR
 ===================================================== -->
 
-<aside
-    class="admin-sidebar"
-    id="adminSidebar"
->
-
-    <!-- BRAND -->
+<aside class="admin-sidebar" id="adminSidebar">
 
     <div class="sidebar-brand">
-
-        <h2>
-            🛡️ Admin Panel
-        </h2>
-
-        <small>
-            Management Dashboard
-        </small>
-
+        <h2>🛡️ Admin Panel</h2>
+        <small>Management Dashboard</small>
     </div>
-
-
-    <!-- MENU -->
 
     <div class="sidebar-menu">
 
-
-        <!-- STATISTICS -->
-
-        <button
-            type="button"
-            class="sidebar-btn active"
-            onclick="showDashboardSection('statistics',this)"
-        >
-
-            <span class="sidebar-icon">
-                📊
-            </span>
-
-            <span>
-                Statistics
-            </span>
-
+        <button type="button" class="sidebar-btn active"
+                onclick="showDashboardSection('statistics',this)">
+            <span class="sidebar-icon">📊</span>
+            <span>Statistics</span>
         </button>
 
-
-        <!-- NOTIFICATIONS -->
-
-        <button
-            type="button"
-            class="sidebar-btn"
-            onclick="showDashboardSection('notifications',this)"
-        >
-
-            <span class="sidebar-icon">
-                🔔
-            </span>
-
-            <span>
-                Notifications
-            </span>
-
-            {% if unread_notifications %}
-
-            <span
-                style="
-                    margin-left:auto;
-                    background:#ef4444;
-                    color:white;
-                    padding:3px 7px;
-                    border-radius:20px;
-                    font-size:10px;
-                    font-weight:800;
-                "
-            >
-                {{ unread_notifications }}
-            </span>
-
+        <button type="button" class="sidebar-btn"
+                onclick="showDashboardSection('payments',this)">
+            <span class="sidebar-icon">💳</span>
+            <span>Savings Payments</span>
+            {% if pending_savings_count %}
+            <span class="sidebar-badge">{{ pending_savings_count }}</span>
             {% endif %}
-
         </button>
 
-
-        <!-- FINANCIAL REPORTS -->
-
-        <button
-            type="button"
-            class="sidebar-btn"
-            onclick="showDashboardSection('reports',this)"
-        >
-
-            <span class="sidebar-icon">
-                📄
-            </span>
-
-            <span>
-                Financial Reports
-            </span>
-
+        <button type="button" class="sidebar-btn"
+                onclick="showDashboardSection('notifications',this)">
+            <span class="sidebar-icon">🔔</span>
+            <span>Notifications</span>
+            {% if unread_notifications %}
+            <span class="sidebar-badge">{{ unread_notifications }}</span>
+            {% endif %}
         </button>
 
-
-        <!-- CLIENT RECORDS -->
-
-        <button
-            type="button"
-            class="sidebar-btn"
-            onclick="showDashboardSection('clients',this)"
-        >
-
-            <span class="sidebar-icon">
-                👥
-            </span>
-
-            <span>
-                Client Records
-            </span>
-
+        <button type="button" class="sidebar-btn"
+                onclick="showDashboardSection('reports',this)">
+            <span class="sidebar-icon">📄</span>
+            <span>Financial Reports</span>
         </button>
 
+        <button type="button" class="sidebar-btn"
+                onclick="showDashboardSection('clients',this)">
+            <span class="sidebar-icon">👥</span>
+            <span>Client Records</span>
+        </button>
 
         <div class="sidebar-divider"></div>
 
-
-        <!-- LOGOUT -->
-
-        <a
-            href="{% url 'logout' %}"
-            class="sidebar-btn"
-        >
-
-            <span class="sidebar-icon">
-                🚪
-            </span>
-
-            <span>
-                Logout
-            </span>
-
+        <a href="{% url 'logout' %}" class="sidebar-btn">
+            <span class="sidebar-icon">🚪</span>
+            <span>Logout</span>
         </a>
 
     </div>
 
 </aside>
 
-
-<!-- =====================================================
-     MOBILE OVERLAY
-===================================================== -->
-
-<div
-    class="sidebar-overlay"
-    id="sidebarOverlay"
-    onclick="closeAdminSidebar()"
-></div>
-
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeAdminSidebar()"></div>
 
 
 <!-- =====================================================
@@ -1056,158 +658,71 @@
 
 <main class="admin-main">
 
-
-    <!-- =================================================
-         TOP HEADER
-    ================================================== -->
-
     <header class="admin-topbar">
 
         <div>
-
-            <h1>
-                Admin Dashboard
-            </h1>
-
-            <p>
-                Welcome,
-                {{ request.user.name|default:request.user.username|default:"Admin" }}
-            </p>
-
+            <h1>Admin Dashboard</h1>
+            <p>Welcome, {{ request.user.name|default:request.user.username|default:"Admin" }}</p>
         </div>
 
-
-        <!-- MOBILE MENU -->
-
-        <button
-            type="button"
-            class="mobile-menu-btn"
-            onclick="toggleAdminSidebar()"
-        >
-            ☰
-        </button>
+        <button type="button" class="mobile-menu-btn" onclick="toggleAdminSidebar()">☰</button>
 
     </header>
 
 
+    <!-- ================= MESSAGES ================= -->
 
-    <!-- =================================================
-         STATISTICS
-    ================================================== -->
+    {% if messages %}
+    <div class="px-3 pt-3 px-lg-4">
+        {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show mb-2">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
 
-    <section
-        class="dashboard-section active"
-        id="statistics"
-    >
+
+    <!-- ================= STATISTICS ================= -->
+
+    <section class="dashboard-section active" id="statistics">
 
         <div class="section-title">
-
-            <h2>
-                📊 Statistics
-            </h2>
-
-            <p>
-                Overview of your platform's financial activity
-            </p>
-
+            <h2>📊 Statistics</h2>
+            <p>Overview of your platform's financial activity</p>
         </div>
-
 
         <div class="stats-grid">
 
-
-            <!-- TOTAL CLIENTS -->
-
             <div class="stat-card stat-green">
-
-                <small>
-                    Total Clients
-                </small>
-
-                <h3>
-                    {{ total_users }}
-                </h3>
-
-                <div class="stat-icon">
-                    👥
-                </div>
-
+                <small>Total Clients</small>
+                <h3>{{ total_users }}</h3>
+                <div class="stat-icon">👥</div>
             </div>
-
-
-            <!-- TOTAL SAVINGS -->
 
             <div class="stat-card stat-blue">
-
-                <small>
-                    Total Savings
-                </small>
-
-                <h3>
-                    ₦{{ total_savings|floatformat:2 }}
-                </h3>
-
-                <div class="stat-icon">
-                    💰
-                </div>
-
+                <small>Total Savings</small>
+                <h3>₦{{ total_savings|floatformat:2 }}</h3>
+                <div class="stat-icon">💰</div>
             </div>
-
-
-            <!-- WITHDRAWALS -->
 
             <div class="stat-card stat-orange">
-
-                <small>
-                    Total Withdrawals
-                </small>
-
-                <h3>
-                    ₦{{ total_withdrawals|floatformat:2 }}
-                </h3>
-
-                <div class="stat-icon">
-                    💸
-                </div>
-
+                <small>Total Withdrawals</small>
+                <h3>₦{{ total_withdrawals|floatformat:2 }}</h3>
+                <div class="stat-icon">💸</div>
             </div>
-
-
-            <!-- LOANS -->
 
             <div class="stat-card stat-red">
-
-                <small>
-                    Total Loans
-                </small>
-
-                <h3>
-                    ₦{{ total_loans|floatformat:2 }}
-                </h3>
-
-                <div class="stat-icon">
-                    🏦
-                </div>
-
+                <small>Total Loans</small>
+                <h3>₦{{ total_loans|floatformat:2 }}</h3>
+                <div class="stat-icon">🏦</div>
             </div>
 
-
-            <!-- BALANCE -->
-
             <div class="stat-card stat-purple">
-
-                <small>
-                    Available Balance
-                </small>
-
-                <h3>
-                    ₦{{ total_balance|floatformat:2 }}
-                </h3>
-
-                <div class="stat-icon">
-                    💳
-                </div>
-
+                <small>Available Balance</small>
+                <h3>₦{{ total_balance|floatformat:2 }}</h3>
+                <div class="stat-icon">💳</div>
             </div>
 
         </div>
@@ -1215,142 +730,172 @@
     </section>
 
 
+    <!-- ================= SAVINGS PAYMENTS ================= -->
 
-    <!-- =================================================
-         NOTIFICATIONS
-    ================================================== -->
-
-    <section
-        class="dashboard-section"
-        id="notifications"
-    >
+    <section class="dashboard-section" id="payments">
 
         <div class="section-title">
+            <h2>💳 Savings Payments</h2>
+            <p>Payments waiting for verification. Flagged receipts are listed first.</p>
+        </div>
 
-            <h2>
-                🔔 Notifications
-            </h2>
+        {% if flagged_savings_count %}
+        <div class="alert alert-warning">
+            <strong>⚠️ {{ flagged_savings_count }} flagged receipt{{ flagged_savings_count|pluralize }}.</strong>
+            Confirm each one against your bank credit alert before approving.
+            A flag does not prove a receipt is fake, and no flag does not prove it is real.
+        </div>
+        {% endif %}
 
-            <p>
-                Notifications sent to you by the owner
-            </p>
+        <div class="pay-grid">
+
+            {% for s in pending_savings %}
+
+            <div class="pay-card {% if s.receipt_flagged %}flagged{% endif %}">
+
+                <div class="pay-top">
+
+                    <div>
+                        <div class="pay-amount">₦{{ s.amount|floatformat:2 }}</div>
+                        <strong>{{ s.user.username }}</strong>
+                        {% if s.user.phone_number %}
+                        <div class="small text-muted">📞 {{ s.user.phone_number }}</div>
+                        {% endif %}
+                    </div>
+
+                    {% if s.receipt_flagged %}
+                    <span class="badge bg-warning text-dark">⚠️ Flagged</span>
+                    {% else %}
+                    <span class="badge bg-secondary">Pending</span>
+                    {% endif %}
+
+                </div>
+
+                <div class="pay-info">
+
+                    <p>
+                        <strong>Plan:</strong>
+                        {% if s.plan_type %}{{ s.plan_type|title }}{% elif s.card %}{{ s.card.frequency|title }}{% else %}Saving{% endif %}
+                        {% if s.days %}• {{ s.days }} day{{ s.days|pluralize }}{% endif %}
+                        {% if s.weeks %}• {{ s.weeks }} week{{ s.weeks|pluralize }}{% endif %}
+                        {% if s.months %}• {{ s.months }} month{{ s.months|pluralize }}{% endif %}
+                    </p>
+
+                    <p><strong>Commission:</strong> ₦{{ s.commission|floatformat:2 }}</p>
+
+                    <p><strong>Submitted:</strong> {{ s.created_at|date:"M d, Y H:i" }}</p>
+
+                    <p>
+                        <strong>Bank reference:</strong>
+                        {% if s.bank_reference %}{{ s.bank_reference }}{% else %}<span class="text-muted">None given</span>{% endif %}
+                    </p>
+
+                </div>
+
+                {% if s.screenshot %}
+                <a href="{{ s.screenshot.url }}" target="_blank" class="pay-receipt">
+                    <img src="{{ s.screenshot.url }}" alt="Receipt">
+                </a>
+                {% else %}
+                <div class="text-muted my-3">No receipt uploaded.</div>
+                {% endif %}
+
+                {% if s.receipt_flagged %}
+                <div class="alert alert-warning py-2 flag-reasons">{{ s.receipt_flag_reasons }}</div>
+                {% endif %}
+
+                <div class="d-flex gap-2 flex-wrap">
+
+                    <a href="{% url 'admin_verify_transaction' s.id %}"
+                       class="btn btn-success btn-sm"
+                       {% if s.receipt_flagged %}onclick="return confirm('This receipt is flagged. Approve anyway?');"{% endif %}>
+                        ✓ Approve
+                    </a>
+
+                    <a href="{% url 'admin_reject_transaction' s.id %}"
+                       class="btn btn-outline-danger btn-sm"
+                       onclick="return confirm('Reject this payment?');">
+                        ✕ Reject
+                    </a>
+
+                </div>
+
+            </div>
+
+            {% empty %}
+
+            <div class="alert alert-info text-center w-100" style="grid-column:1/-1;">
+                No savings payments are waiting for verification.
+            </div>
+
+            {% endfor %}
 
         </div>
 
+    </section>
+
+
+    <!-- ================= NOTIFICATIONS ================= -->
+
+    <section class="dashboard-section" id="notifications">
+
+        <div class="section-title">
+            <h2>🔔 Notifications</h2>
+            <p>Notifications sent to you by the owner</p>
+        </div>
 
         <div class="notification-card">
-
 
             <div class="notification-header">
 
                 <div>
-
                     <h4 class="mb-0">
-
                         🔔 Owner Notifications
-
                         {% if unread_notifications %}
-
-                        <span class="badge bg-danger rounded-pill">
-
-                            {{ unread_notifications }}
-
-                        </span>
-
+                        <span class="badge bg-danger rounded-pill">{{ unread_notifications }}</span>
                         {% endif %}
-
                     </h4>
-
                 </div>
 
-
-                <button
-                    type="button"
-                    class="btn btn-light btn-sm fw-bold"
-                    onclick="toggleSection(
-                        'notificationBody',
-                        this
-                    )"
-                >
+                <button type="button" class="btn btn-light btn-sm fw-bold"
+                        onclick="toggleSection('notificationBody', this)">
                     Show Notifications
                 </button>
 
             </div>
 
-
-            <div
-                class="notification-body"
-                id="notificationBody"
-            >
+            <div class="notification-body" id="notificationBody">
 
                 {% for notification in notifications %}
 
                 <div class="notification-item">
 
-                    <h6 class="fw-bold mb-2">
-                        {{ notification.title }}
-                    </h6>
+                    <h6 class="fw-bold mb-2">{{ notification.title }}</h6>
 
+                    <p class="mb-3" style="white-space:pre-line;">{{ notification.message }}</p>
 
-                    <p class="mb-3">
-                        {{ notification.message }}
-                    </p>
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
 
-
-                    <div
-                        class="
-                            d-flex
-                            justify-content-between
-                            align-items-center
-                            flex-wrap
-                            gap-2
-                        "
-                    >
-
-                        <small>
-                            {{ notification.created_at|date:"M d, Y h:i A" }}
-                        </small>
-
+                        <small>{{ notification.created_at|date:"M d, Y h:i A" }}</small>
 
                         {% if notification.is_read %}
-
-                        <span class="badge bg-success">
-                            ✓ Read
-                        </span>
-
+                        <span class="badge bg-success">✓ Read</span>
                         {% else %}
-
-                        <a
-                            href="{% url 'mark_notifications_read' %}"
-                            class="btn btn-success btn-sm"
-                        >
+                        <a href="{% url 'mark_notifications_read' %}" class="btn btn-success btn-sm">
                             ✓ Mark as Read
                         </a>
-
                         {% endif %}
 
                     </div>
 
                 </div>
 
-
                 {% empty %}
 
                 <div class="text-center text-muted py-5">
-
-                    <div style="font-size:45px;">
-                        🔔
-                    </div>
-
-                    <h5 class="mt-3">
-                        No notifications available
-                    </h5>
-
-                    <p class="mb-0">
-                        New notifications from the owner
-                        will appear here.
-                    </p>
-
+                    <div style="font-size:45px;">🔔</div>
+                    <h5 class="mt-3">No notifications available</h5>
+                    <p class="mb-0">New notifications from the owner will appear here.</p>
                 </div>
 
                 {% endfor %}
@@ -1362,80 +907,40 @@
     </section>
 
 
+    <!-- ================= FINANCIAL REPORTS ================= -->
 
-    <!-- =================================================
-         FINANCIAL REPORTS
-    ================================================== -->
-
-    <section
-        class="dashboard-section"
-        id="reports"
-    >
+    <section class="dashboard-section" id="reports">
 
         <div class="section-title">
-
-            <h2>
-                📄 Financial Reports
-            </h2>
-
-            <p>
-                Generate financial reports for different periods
-            </p>
-
+            <h2>📄 Financial Reports</h2>
+            <p>Generate financial reports for different periods</p>
         </div>
-
 
         <div class="report-card">
 
             <div class="row align-items-center">
 
-
                 <div class="col-lg-8">
 
-                    <h3 class="fw-bold">
-                        📄 Financial Reports
-                    </h3>
+                    <h3 class="fw-bold">📄 Financial Reports</h3>
 
                     <p class="mb-0">
-
-                        Generate daily, monthly and yearly
-                        financial reports including savings,
-                        withdrawals, loans, commissions and
-                        member activities.
-
+                        Generate daily, monthly and yearly financial reports
+                        including savings, withdrawals, loans, commissions
+                        and member activities.
                     </p>
 
                 </div>
-
 
                 <div class="col-lg-4 mt-3 mt-lg-0">
 
                     <div class="report-buttons">
 
+                        <a href="{% url 'generate_monthly_report' %}?type=daily" class="report-btn">📅 Daily Report</a>
 
-                        <a
-                            href="{% url 'generate_monthly_report' %}?type=daily"
-                            class="report-btn"
-                        >
-                            📅 Daily Report
-                        </a>
+                        <a href="{% url 'generate_monthly_report' %}?type=monthly" class="report-btn">📄 Monthly Report</a>
 
-
-                        <a
-                            href="{% url 'generate_monthly_report' %}?type=monthly"
-                            class="report-btn"
-                        >
-                            📄 Monthly Report
-                        </a>
-
-
-                        <a
-                            href="{% url 'generate_monthly_report' %}?type=yearly"
-                            class="report-btn"
-                        >
-                            📊 Yearly Report
-                        </a>
-
+                        <a href="{% url 'generate_monthly_report' %}?type=yearly" class="report-btn">📊 Yearly Report</a>
 
                     </div>
 
@@ -1448,214 +953,104 @@
     </section>
 
 
+    <!-- ================= CLIENT RECORDS ================= -->
 
-    <!-- =================================================
-         CLIENT RECORDS
-    ================================================== -->
-
-    <section
-        class="dashboard-section"
-        id="clients"
-    >
+    <section class="dashboard-section" id="clients">
 
         <div class="section-title">
-
-            <h2>
-                👥 Client Records
-            </h2>
-
-            <p>
-                Manage client profiles, savings,
-                withdrawals and loans
-            </p>
-
+            <h2>👥 Client Records</h2>
+            <p>Manage client profiles, savings, withdrawals and loans</p>
         </div>
-
 
         <div class="section-card">
 
-
-            <!-- CLIENT HEADER -->
-
             <div class="section-top">
-
 
                 <div>
 
                     <h4 class="mb-1">
-
                         👥 Client Records
-
-                        <span class="badge bg-primary rounded-pill">
-
-                            {{ users|length }}
-
-                        </span>
-
+                        <span class="badge bg-primary rounded-pill">{{ users|length }}</span>
                     </h4>
 
-
                     <span class="badge bg-success rounded-pill">
-
-                        🟢 {{ active_clients_today }}
-                        Active Today
-
+                        🟢 {{ active_clients_today }} Active Today
                     </span>
 
                 </div>
 
-
-                <div
-                    class="
-                        d-flex
-                        align-items-center
-                        gap-2
-                        flex-wrap
-                    "
-                >
-
+                <div class="d-flex align-items-center gap-2 flex-wrap">
 
                     <div class="search-box">
-
-                        <input
-                            type="text"
-                            id="clientSearch"
-                            placeholder="🔍 Search username, email or phone..."
-                        >
-
+                        <input type="text" id="clientSearch"
+                               placeholder="🔍 Search username, email or phone...">
                     </div>
 
-
-                    <button
-                        type="button"
-                        class="btn btn-light btn-sm fw-bold"
-                        onclick="toggleSection(
-                            'clientRecords',
-                            this
-                        )"
-                    >
+                    <button type="button" class="btn btn-light btn-sm fw-bold"
+                            onclick="toggleSection('clientRecords', this)">
                         Show Clients
                     </button>
-
 
                 </div>
 
             </div>
 
 
-
-            <!-- CLIENT LIST -->
-
-            <div
-                class="section-body"
-                id="clientRecords"
-            >
+            <div class="section-body" id="clientRecords">
 
                 {% for u in users %}
 
-                <div
-                    class="client-card"
-                    data-client="{{ u.username|lower }} {{ u.email|lower }} {{ u.phone_number|default:'' }}"
-                >
-
-
-                    <!-- CLIENT HEADER -->
+                <div class="client-card"
+                     data-client="{{ u.username|lower }} {{ u.email|lower }} {{ u.phone_number|default:'' }}">
 
                     <div class="client-header">
 
                         <div>
 
-                            <h5 class="fw-bold mb-1">
-                                👤 {{ u.username }}
-                            </h5>
+                            <h5 class="fw-bold mb-1">👤 {{ u.username }}</h5>
 
                             <small class="text-muted">
-
                                 {{ u.email|default:"No Email" }}
-
                                 {% if u.phone_number %}
-
-                                &nbsp; • &nbsp;
-
-                                {{ u.phone_number }}
-
+                                &nbsp; • &nbsp; {{ u.phone_number }}
                                 {% endif %}
-
                             </small>
 
                         </div>
 
-
                         <div class="text-end">
 
-
                             {% if u.active_today %}
-
-                            <span class="badge bg-success">
-                                🟢 Active Today
-                            </span>
-
+                            <span class="badge bg-success">🟢 Active Today</span>
                             {% else %}
-
-                            <span class="badge bg-secondary">
-                                Offline
-                            </span>
-
+                            <span class="badge bg-secondary">Offline</span>
                             {% endif %}
-
 
                             {% if u.pending_actions > 0 %}
-
                             <div class="mt-1">
-
-                                <span class="badge bg-danger">
-
-                                    🔔 {{ u.pending_actions }}
-                                    Pending
-
-                                </span>
-
+                                <span class="badge bg-danger">🔔 {{ u.pending_actions }} Pending</span>
                             </div>
-
                             {% endif %}
-
 
                         </div>
 
                     </div>
 
 
-
-                    <!-- ACTIVITY ALERTS -->
-
                     {% if u.activity_notifications %}
 
                     <div class="alert alert-warning m-3">
 
-                        <strong>
-                            🔔 Client Activity
-                        </strong>
+                        <strong>🔔 Client Activity</strong>
 
                         {% for note in u.activity_notifications %}
-
-                        <div>
-                            {{ note }}
-                        </div>
-
+                        <div>{{ note }}</div>
                         {% endfor %}
 
-
                         {% if u.latest_activity_time %}
-
                         <small class="text-muted">
-
-                            Last activity:
-                            {{ u.latest_activity }}
-                            -
-                            {{ u.latest_activity_time|date:"M d, Y H:i" }}
-
+                            Last activity: {{ u.latest_activity }} - {{ u.latest_activity_time|date:"M d, Y H:i" }}
                         </small>
-
                         {% endif %}
 
                     </div>
@@ -1663,168 +1058,61 @@
                     {% endif %}
 
 
-
-                    <!-- OPEN CLIENT -->
-
                     <div class="p-3 text-end">
 
-                        <button
-                            type="button"
-                            class="btn btn-success"
-                            onclick="toggleSection(
-                                'client{{ u.id }}',
-                                this
-                            )"
-                        >
-
+                        <button type="button" class="btn btn-success"
+                                onclick="toggleSection('client{{ u.id }}', this)">
                             👁 Open Client Records
-
                         </button>
 
                     </div>
 
 
+                    <div class="client-body" id="client{{ u.id }}">
 
-                    <!-- FULL CLIENT AREA -->
-
-                    <div
-                        class="client-body"
-                        id="client{{ u.id }}"
-                    >
-
-
-                        <!-- ==================================
-                             PROFILE
-                        =================================== -->
+                        <!-- PROFILE -->
 
                         <div class="mini-card">
 
                             <div class="mini-header">
 
-                                <span class="fw-bold">
-                                    👤 Client Profile
-                                </span>
+                                <span class="fw-bold">👤 Client Profile</span>
 
-                                <button
-                                    type="button"
-                                    class="open-btn"
-                                    onclick="toggleSection(
-                                        'profile{{ u.id }}',
-                                        this
-                                    )"
-                                >
+                                <button type="button" class="open-btn"
+                                        onclick="toggleSection('profile{{ u.id }}', this)">
                                     Open
                                 </button>
 
                             </div>
 
-
-                            <div
-                                class="mini-body"
-                                id="profile{{ u.id }}"
-                            >
+                            <div class="mini-body" id="profile{{ u.id }}">
 
                                 <table class="table table-hover">
 
+                                    <tr><th>Username</th><td>{{ u.username }}</td></tr>
+
+                                    <tr><th>Email</th><td>{{ u.email|default:"-" }}</td></tr>
+
+                                    <tr><th>Phone</th><td>{{ u.phone_number|default:"-" }}</td></tr>
+
+                                    <tr><th>Joined</th><td>{{ u.date_joined|date:"M d, Y" }}</td></tr>
+
                                     <tr>
-
-                                        <th>
-                                            Username
-                                        </th>
-
+                                        <th>Latest Activity</th>
                                         <td>
-                                            {{ u.username }}
+                                            {% if u.latest_activity %}{{ u.latest_activity }}{% else %}No activity{% endif %}
                                         </td>
-
                                     </tr>
 
-
                                     <tr>
-
-                                        <th>
-                                            Email
-                                        </th>
-
+                                        <th>Status</th>
                                         <td>
-                                            {{ u.email|default:"-" }}
-                                        </td>
-
-                                    </tr>
-
-
-                                    <tr>
-
-                                        <th>
-                                            Phone
-                                        </th>
-
-                                        <td>
-                                            {{ u.phone_number|default:"-" }}
-                                        </td>
-
-                                    </tr>
-
-
-                                    <tr>
-
-                                        <th>
-                                            Joined
-                                        </th>
-
-                                        <td>
-                                            {{ u.date_joined|date:"M d, Y" }}
-                                        </td>
-
-                                    </tr>
-
-
-                                    <tr>
-
-                                        <th>
-                                            Latest Activity
-                                        </th>
-
-                                        <td>
-
-                                            {% if u.latest_activity %}
-
-                                                {{ u.latest_activity }}
-
-                                            {% else %}
-
-                                                No activity
-
-                                            {% endif %}
-
-                                        </td>
-
-                                    </tr>
-
-
-                                    <tr>
-
-                                        <th>
-                                            Status
-                                        </th>
-
-                                        <td>
-
                                             {% if u.is_active %}
-
-                                            <span class="badge bg-success">
-                                                Active
-                                            </span>
-
+                                            <span class="badge bg-success">Active</span>
                                             {% else %}
-
-                                            <span class="badge bg-danger">
-                                                Inactive
-                                            </span>
-
+                                            <span class="badge bg-danger">Inactive</span>
                                             {% endif %}
-
                                         </td>
-
                                     </tr>
 
                                 </table>
@@ -1834,169 +1122,93 @@
                         </div>
 
 
-
-                        <!-- ==================================
-                             SAVINGS HISTORY
-                        =================================== -->
+                        <!-- SAVINGS HISTORY -->
 
                         <div class="mini-card">
 
                             <div class="mini-header">
 
-                                <h5>
-                                    💰 Savings History
-                                </h5>
+                                <h5>💰 Savings History</h5>
 
-                                <button
-                                    type="button"
-                                    class="open-btn"
-                                    onclick="toggleSection(
-                                        'saving{{ u.id }}',
-                                        this
-                                    )"
-                                >
+                                <button type="button" class="open-btn"
+                                        onclick="toggleSection('saving{{ u.id }}', this)">
                                     Open
                                 </button>
 
                             </div>
 
-
-                            <div
-                                class="mini-body"
-                                id="saving{{ u.id }}"
-                            >
+                            <div class="mini-body" id="saving{{ u.id }}">
 
                                 <div class="table-responsive">
 
                                     <table class="table table-hover">
 
                                         <thead class="table-light">
-
                                             <tr>
-
                                                 <th>Date</th>
                                                 <th>Plan</th>
                                                 <th>Duration</th>
                                                 <th>Amount</th>
                                                 <th>Commission</th>
+                                                <th>Reference</th>
                                                 <th>Proof</th>
                                                 <th>Status</th>
                                                 <th>Action</th>
-
                                             </tr>
-
                                         </thead>
-
 
                                         <tbody>
 
                                         {% for s in u.savings_records %}
 
-                                            <tr>
+                                            <tr {% if s.receipt_flagged and s.status == "pending" %}style="background:#fffbeb;"{% endif %}>
 
                                                 <td>
-
                                                     {{ s.created_at|date:"M d, Y" }}
-
                                                     <br>
-
-                                                    <small class="text-muted">
-                                                        {{ s.created_at|date:"H:i" }}
-                                                    </small>
-
+                                                    <small class="text-muted">{{ s.created_at|date:"H:i" }}</small>
                                                 </td>
 
-
                                                 <td>
-
-                                                    {% if s.plan_type %}
-
-                                                        {{ s.plan_type|title }}
-
-                                                    {% elif s.card %}
-
-                                                        {{ s.card.frequency|title }}
-
-                                                    {% else %}
-
-                                                        Saving
-
-                                                    {% endif %}
-
+                                                    {% if s.plan_type %}{{ s.plan_type|title }}{% elif s.card %}{{ s.card.frequency|title }}{% else %}Saving{% endif %}
                                                 </td>
 
+                                                <td>{{ s.duration_display|default:"-" }}</td>
+
+                                                <td>₦{{ s.amount|floatformat:2 }}</td>
+
+                                                <td>₦{{ s.commission|default:"0.00"|floatformat:2 }}</td>
+
+                                                <td>{{ s.bank_reference|default:"-" }}</td>
 
                                                 <td>
-                                                    {{ s.duration_display|default:"-" }}
-                                                </td>
-
-
-                                                <td>
-                                                    ₦{{ s.amount|floatformat:2 }}
-                                                </td>
-
-
-                                                <td>
-                                                    ₦{{ s.commission|default:"0.00"|floatformat:2 }}
-                                                </td>
-
-
-                                                <td>
-
                                                     {% if s.screenshot %}
-
-                                                    <a
-                                                        href="{{ s.screenshot.url }}"
-                                                        target="_blank"
-                                                    >
-
-                                                        <img
-                                                            src="{{ s.screenshot.url }}"
-                                                            width="55"
-                                                            height="55"
-                                                            style="
-                                                                object-fit:cover;
-                                                                border-radius:10px;
-                                                            "
-                                                        >
-
+                                                    <a href="{{ s.screenshot.url }}" target="_blank">
+                                                        <img src="{{ s.screenshot.url }}" alt="Receipt">
                                                     </a>
-
                                                     {% else %}
-
-                                                    <span class="text-muted">
-                                                        No Proof
-                                                    </span>
-
+                                                    <span class="text-muted">No Proof</span>
                                                     {% endif %}
-
                                                 </td>
-
 
                                                 <td>
 
                                                     {% if s.status == "approved" %}
-
-                                                    <span class="badge bg-success">
-                                                        Approved
-                                                    </span>
-
+                                                    <span class="badge bg-success">Approved</span>
                                                     {% elif s.status == "rejected" %}
-
-                                                    <span class="badge bg-danger">
-                                                        Rejected
-                                                    </span>
-
+                                                    <span class="badge bg-danger">Rejected</span>
                                                     {% else %}
+                                                    <span class="badge bg-warning text-dark">Pending</span>
+                                                    {% endif %}
 
-                                                    <span class="badge bg-warning text-dark">
-                                                        Pending
-                                                    </span>
-
+                                                    {% if s.receipt_flagged and s.status == "pending" %}
+                                                    <div class="mt-1">
+                                                        <span class="badge bg-warning text-dark">⚠️ Flagged</span>
+                                                        <div class="small flag-reasons">{{ s.receipt_flag_reasons }}</div>
+                                                    </div>
                                                     {% endif %}
 
                                                 </td>
-
 
                                                 <td>
 
@@ -2004,18 +1216,21 @@
 
                                                         {% if s.status == "pending" %}
 
-                                                        <a
-                                                            href="{% url 'admin_verify_transaction' s.id %}"
-                                                            class="btn btn-success btn-sm"
-                                                        >
+                                                        <a href="{% url 'admin_verify_transaction' s.id %}"
+                                                           class="btn btn-success btn-sm"
+                                                           {% if s.receipt_flagged %}onclick="return confirm('This receipt is flagged. Approve anyway?');"{% endif %}>
                                                             Approve
+                                                        </a>
+
+                                                        <a href="{% url 'admin_reject_transaction' s.id %}"
+                                                           class="btn btn-outline-danger btn-sm"
+                                                           onclick="return confirm('Reject this payment?');">
+                                                            Reject
                                                         </a>
 
                                                         {% else %}
 
-                                                        <span class="text-muted">
-                                                            No Action
-                                                        </span>
+                                                        <span class="text-muted">No Action</span>
 
                                                         {% endif %}
 
@@ -2025,18 +1240,12 @@
 
                                             </tr>
 
-
                                         {% empty %}
 
                                             <tr>
-
-                                                <td
-                                                    colspan="8"
-                                                    class="text-center text-muted"
-                                                >
+                                                <td colspan="9" class="text-center text-muted">
                                                     No savings records found.
                                                 </td>
-
                                             </tr>
 
                                         {% endfor %}
@@ -2052,46 +1261,29 @@
                         </div>
 
 
-
-                        <!-- ==================================
-                             WITHDRAWAL HISTORY
-                        =================================== -->
+                        <!-- WITHDRAWAL HISTORY -->
 
                         <div class="mini-card">
 
                             <div class="mini-header">
 
-                                <h5>
-                                    💸 Withdrawal History
-                                </h5>
+                                <h5>💸 Withdrawal History</h5>
 
-                                <button
-                                    type="button"
-                                    class="open-btn"
-                                    onclick="toggleSection(
-                                        'withdraw{{ u.id }}',
-                                        this
-                                    )"
-                                >
+                                <button type="button" class="open-btn"
+                                        onclick="toggleSection('withdraw{{ u.id }}', this)">
                                     Open
                                 </button>
 
                             </div>
 
-
-                            <div
-                                class="mini-body"
-                                id="withdraw{{ u.id }}"
-                            >
+                            <div class="mini-body" id="withdraw{{ u.id }}">
 
                                 <div class="table-responsive">
 
                                     <table class="table table-hover">
 
                                         <thead class="table-light">
-
                                             <tr>
-
                                                 <th>Date</th>
                                                 <th>Phone</th>
                                                 <th>Bank</th>
@@ -2099,11 +1291,8 @@
                                                 <th>Amount</th>
                                                 <th>Status</th>
                                                 <th>Action</th>
-
                                             </tr>
-
                                         </thead>
-
 
                                         <tbody>
 
@@ -2112,72 +1301,32 @@
                                             <tr>
 
                                                 <td>
-
                                                     {{ w.created_at|date:"M d, Y" }}
-
                                                     <br>
-
-                                                    <small class="text-muted">
-                                                        {{ w.created_at|date:"H:i" }}
-                                                    </small>
-
+                                                    <small class="text-muted">{{ w.created_at|date:"H:i" }}</small>
                                                 </td>
 
-
                                                 <td>
-
-                                                    {% if w.phone_number %}
-
-                                                        {{ w.phone_number }}
-
-                                                    {% else %}
-
-                                                        {{ w.user.phone_number|default:"-" }}
-
-                                                    {% endif %}
-
+                                                    {% if w.phone_number %}{{ w.phone_number }}{% else %}{{ w.user.phone_number|default:"-" }}{% endif %}
                                                 </td>
 
+                                                <td>{{ w.bank_name|default:"-" }}</td>
+
+                                                <td>{{ w.account_number|default:"-" }}</td>
+
+                                                <td>₦{{ w.amount|floatformat:2 }}</td>
 
                                                 <td>
-                                                    {{ w.bank_name|default:"-" }}
-                                                </td>
-
-
-                                                <td>
-                                                    {{ w.account_number|default:"-" }}
-                                                </td>
-
-
-                                                <td>
-                                                    ₦{{ w.amount|floatformat:2 }}
-                                                </td>
-
-
-                                                <td>
-
-                                                    {% if w.status == "approved" %}
-
-                                                    <span class="badge bg-success">
-                                                        Approved
-                                                    </span>
-
+                                                    {% if w.status == "paid" %}
+                                                    <span class="badge bg-primary">Paid</span>
+                                                    {% elif w.status == "approved" %}
+                                                    <span class="badge bg-success">Approved</span>
                                                     {% elif w.status == "rejected" %}
-
-                                                    <span class="badge bg-danger">
-                                                        Rejected
-                                                    </span>
-
+                                                    <span class="badge bg-danger">Rejected</span>
                                                     {% else %}
-
-                                                    <span class="badge bg-warning text-dark">
-                                                        Pending
-                                                    </span>
-
+                                                    <span class="badge bg-warning text-dark">Pending</span>
                                                     {% endif %}
-
                                                 </td>
-
 
                                                 <td>
 
@@ -2185,18 +1334,13 @@
 
                                                         {% if w.status == "pending" %}
 
-                                                        <a
-                                                            href="{% url 'withdraw_approve' w.id %}"
-                                                            class="btn btn-success btn-sm"
-                                                        >
+                                                        <a href="{% url 'withdraw_approve' w.id %}" class="btn btn-success btn-sm">
                                                             Approve
                                                         </a>
 
                                                         {% else %}
 
-                                                        <span class="text-muted">
-                                                            No Action
-                                                        </span>
+                                                        <span class="text-muted">No Action</span>
 
                                                         {% endif %}
 
@@ -2206,18 +1350,12 @@
 
                                             </tr>
 
-
                                         {% empty %}
 
                                             <tr>
-
-                                                <td
-                                                    colspan="7"
-                                                    class="text-center text-muted"
-                                                >
+                                                <td colspan="7" class="text-center text-muted">
                                                     No withdrawal records found.
                                                 </td>
-
                                             </tr>
 
                                         {% endfor %}
@@ -2233,57 +1371,37 @@
                         </div>
 
 
-
-                        <!-- ==================================
-                             LOAN HISTORY
-                        =================================== -->
+                        <!-- LOAN HISTORY -->
 
                         <div class="mini-card">
 
                             <div class="mini-header">
 
-                                <h5>
-                                    🏦 Loan History
-                                </h5>
+                                <h5>🏦 Loan History</h5>
 
-                                <button
-                                    type="button"
-                                    class="open-btn"
-                                    onclick="toggleSection(
-                                        'loan{{ u.id }}',
-                                        this
-                                    )"
-                                >
+                                <button type="button" class="open-btn"
+                                        onclick="toggleSection('loan{{ u.id }}', this)">
                                     Open
                                 </button>
 
                             </div>
 
-
-                            <div
-                                class="mini-body"
-                                id="loan{{ u.id }}"
-                            >
+                            <div class="mini-body" id="loan{{ u.id }}">
 
                                 <div class="table-responsive">
 
                                     <table class="table table-hover">
 
                                         <thead class="table-light">
-
                                             <tr>
-
                                                 <th>Date</th>
                                                 <th>Amount</th>
                                                 <th>Reason</th>
                                                 <th>Duration</th>
                                                 <th>Status</th>
                                                 <th>Action</th>
-
                                             </tr>
-
                                         </thead>
-
 
                                         <tbody>
 
@@ -2292,67 +1410,28 @@
                                             <tr>
 
                                                 <td>
-
                                                     {{ l.created_at|date:"M d, Y" }}
-
                                                     <br>
-
-                                                    <small class="text-muted">
-                                                        {{ l.created_at|date:"H:i" }}
-                                                    </small>
-
+                                                    <small class="text-muted">{{ l.created_at|date:"H:i" }}</small>
                                                 </td>
 
+                                                <td>₦{{ l.amount|floatformat:2 }}</td>
+
+                                                <td>{{ l.reason|default:"No reason provided" }}</td>
 
                                                 <td>
-                                                    ₦{{ l.amount|floatformat:2 }}
+                                                    {% if l.duration %}{{ l.duration }} Days{% else %}-{% endif %}
                                                 </td>
 
-
                                                 <td>
-                                                    {{ l.reason|default:"No reason provided" }}
-                                                </td>
-
-
-                                                <td>
-
-                                                    {% if l.duration %}
-
-                                                        {{ l.duration }} Days
-
-                                                    {% else %}
-
-                                                        -
-
-                                                    {% endif %}
-
-                                                </td>
-
-
-                                                <td>
-
                                                     {% if l.status == "approved" %}
-
-                                                    <span class="badge bg-success">
-                                                        Approved
-                                                    </span>
-
+                                                    <span class="badge bg-success">Approved</span>
                                                     {% elif l.status == "rejected" %}
-
-                                                    <span class="badge bg-danger">
-                                                        Rejected
-                                                    </span>
-
+                                                    <span class="badge bg-danger">Rejected</span>
                                                     {% else %}
-
-                                                    <span class="badge bg-warning text-dark">
-                                                        Pending
-                                                    </span>
-
+                                                    <span class="badge bg-warning text-dark">Pending</span>
                                                     {% endif %}
-
                                                 </td>
-
 
                                                 <td>
 
@@ -2360,18 +1439,13 @@
 
                                                         {% if l.status == "pending" %}
 
-                                                        <a
-                                                            href="{% url 'approve_loan' l.id %}"
-                                                            class="btn btn-success btn-sm"
-                                                        >
+                                                        <a href="{% url 'approve_loan' l.id %}" class="btn btn-success btn-sm">
                                                             Approve
                                                         </a>
 
                                                         {% else %}
 
-                                                        <span class="text-muted">
-                                                            No Action
-                                                        </span>
+                                                        <span class="text-muted">No Action</span>
 
                                                         {% endif %}
 
@@ -2381,18 +1455,12 @@
 
                                             </tr>
 
-
                                         {% empty %}
 
                                             <tr>
-
-                                                <td
-                                                    colspan="6"
-                                                    class="text-center text-muted"
-                                                >
+                                                <td colspan="6" class="text-center text-muted">
                                                     No loan records found.
                                                 </td>
-
                                             </tr>
 
                                         {% endfor %}
@@ -2408,19 +1476,10 @@
                         </div>
 
 
-
-                        <!-- CLOSE CLIENT -->
-
                         <div class="mt-4 text-end">
 
-                            <button
-                                type="button"
-                                class="btn btn-outline-danger"
-                                onclick="toggleSection(
-                                    'client{{ u.id }}',
-                                    this
-                                )"
-                            >
+                            <button type="button" class="btn btn-outline-danger"
+                                    onclick="toggleSection('client{{ u.id }}', this)">
                                 Close Client
                             </button>
 
@@ -2430,14 +1489,9 @@
 
                 </div>
 
-
                 {% empty %}
 
-                <div class="alert alert-info text-center">
-
-                    No registered clients found.
-
-                </div>
+                <div class="alert alert-info text-center">No registered clients found.</div>
 
                 {% endfor %}
 
@@ -2447,238 +1501,83 @@
 
     </section>
 
-
 </main>
 
 
-
-<!-- =====================================================
-     JAVASCRIPT
-===================================================== -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
 
-
-/* =====================================================
-   SIDEBAR NAVIGATION
-===================================================== */
+/* ================= SIDEBAR NAVIGATION ================= */
 
 function showDashboardSection(sectionId, button){
 
-    /*
-     * Hide all main dashboard sections
-     */
-
-    const sections =
-        document.querySelectorAll(
-            ".dashboard-section"
-        );
-
-    sections.forEach(function(section){
-
+    document.querySelectorAll(".dashboard-section").forEach(function(section){
         section.classList.remove("active");
-
     });
 
-
-    /*
-     * Show selected section
-     */
-
-    const selected =
-        document.getElementById(sectionId);
+    var selected = document.getElementById(sectionId);
 
     if(selected){
-
         selected.classList.add("active");
-
     }
 
-
-    /*
-     * Remove active state
-     * from sidebar buttons
-     */
-
-    const buttons =
-        document.querySelectorAll(
-            ".sidebar-menu .sidebar-btn"
-        );
-
-    buttons.forEach(function(btn){
-
+    document.querySelectorAll(".sidebar-menu .sidebar-btn").forEach(function(btn){
         btn.classList.remove("active");
-
     });
-
-
-    /*
-     * Activate clicked button
-     */
 
     if(button){
-
         button.classList.add("active");
-
     }
-
-
-    /*
-     * Close mobile sidebar
-     */
 
     if(window.innerWidth <= 992){
-
         closeAdminSidebar();
-
     }
 
-
-    /*
-     * Scroll to top
-     */
-
-    window.scrollTo({
-
-        top:0,
-
-        behavior:"smooth"
-
-    });
+    window.scrollTo({ top:0, behavior:"smooth" });
 
 }
 
 
-
-/* =====================================================
-   MOBILE SIDEBAR
-===================================================== */
+/* ================= MOBILE SIDEBAR ================= */
 
 function toggleAdminSidebar(){
-
-    const sidebar =
-        document.getElementById(
-            "adminSidebar"
-        );
-
-    const overlay =
-        document.getElementById(
-            "sidebarOverlay"
-        );
-
-
-    sidebar.classList.toggle("open");
-
-    overlay.classList.toggle("active");
-
+    document.getElementById("adminSidebar").classList.toggle("open");
+    document.getElementById("sidebarOverlay").classList.toggle("active");
 }
-
-
 
 function closeAdminSidebar(){
-
-    const sidebar =
-        document.getElementById(
-            "adminSidebar"
-        );
-
-    const overlay =
-        document.getElementById(
-            "sidebarOverlay"
-        );
-
-
-    sidebar.classList.remove("open");
-
-    overlay.classList.remove("active");
-
+    document.getElementById("adminSidebar").classList.remove("open");
+    document.getElementById("sidebarOverlay").classList.remove("active");
 }
 
 
-
-/* =====================================================
-   COLLAPSIBLE SECTIONS
-===================================================== */
+/* ================= COLLAPSIBLE SECTIONS ================= */
 
 function toggleSection(id, btn){
 
-    const section =
-        document.getElementById(id);
-
+    var section = document.getElementById(id);
 
     if(!section){
-
         return;
-
     }
 
-
-    const isHidden =
-        section.style.display === "none" ||
-        section.style.display === "";
-
+    var isHidden = section.style.display === "none" || section.style.display === "";
 
     if(isHidden){
 
         section.style.display = "block";
 
-
         if(btn){
-
-            let text =
-                btn.innerText;
-
-
-            text =
-                text.replace(
-                    "Show",
-                    "Hide"
-                );
-
-
-            text =
-                text.replace(
-                    "Open",
-                    "Close"
-                );
-
-
-            btn.innerText =
-                text;
-
+            btn.innerText = btn.innerText.replace("Show", "Hide").replace("Open", "Close");
         }
 
-    }
+    }else{
 
-    else{
-
-        section.style.display =
-            "none";
-
+        section.style.display = "none";
 
         if(btn){
-
-            let text =
-                btn.innerText;
-
-
-            text =
-                text.replace(
-                    "Hide",
-                    "Show"
-                );
-
-
-            text =
-                text.replace(
-                    "Close",
-                    "Open"
-                );
-
-
-            btn.innerText =
-                text;
-
+            btn.innerText = btn.innerText.replace("Hide", "Show").replace("Close", "Open");
         }
 
     }
@@ -2686,98 +1585,44 @@ function toggleSection(id, btn){
 }
 
 
+/* ================= CLIENT SEARCH ================= */
 
-/* =====================================================
-   CLIENT SEARCH
-===================================================== */
+document.addEventListener("DOMContentLoaded", function(){
 
-document.addEventListener(
-    "DOMContentLoaded",
-    function(){
+    var search = document.getElementById("clientSearch");
 
-        const search =
-            document.getElementById(
-                "clientSearch"
-            );
-
-
-        if(!search){
-
-            return;
-
-        }
-
-
-        search.addEventListener(
-            "keyup",
-            function(){
-
-                const value =
-                    this.value
-                        .toLowerCase()
-                        .trim();
-
-
-                document
-                    .querySelectorAll(
-                        ".client-card"
-                    )
-                    .forEach(
-                        function(card){
-
-                            const data =
-                                (
-                                    card.dataset.client ||
-                                    ""
-                                )
-                                .toLowerCase();
-
-
-                            if(
-                                data.includes(value)
-                            ){
-
-                                card.style.display =
-                                    "";
-
-                            }
-
-                            else{
-
-                                card.style.display =
-                                    "none";
-
-                            }
-
-                        }
-                    );
-
-            }
-        );
-
+    if(!search){
+        return;
     }
-);
+
+    search.addEventListener("keyup", function(){
+
+        var value = this.value.toLowerCase().trim();
+
+        document.querySelectorAll(".client-card").forEach(function(card){
+
+            var data = (card.dataset.client || "").toLowerCase();
+
+            card.style.display = data.includes(value) ? "" : "none";
+
+        });
+
+    });
+
+});
 
 
-/* =====================================================
-   ESCAPE KEY CLOSES MOBILE SIDEBAR
-===================================================== */
+/* ================= ESCAPE CLOSES SIDEBAR ================= */
 
-document.addEventListener(
-    "keydown",
-    function(event){
+document.addEventListener("keydown", function(event){
 
-        if(event.key === "Escape"){
-
-            closeAdminSidebar();
-
-        }
-
+    if(event.key === "Escape"){
+        closeAdminSidebar();
     }
-);
+
+});
 
 </script>
-
 
 </body>
 </html>
