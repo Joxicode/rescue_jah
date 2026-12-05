@@ -343,6 +343,149 @@ button,a,input{ font-family:inherit; }
     font-size:13px;
 }
 
+/* ================= APPROVAL QUEUES ================= */
+
+.q-card{
+    background:#fff;
+    border-radius:16px;
+    padding:18px;
+    margin-bottom:15px;
+    box-shadow:0 5px 15px rgba(0,0,0,.07);
+    border:1px solid #e5e7eb;
+}
+
+.q-card.q-flag{
+    border:2px solid #f59e0b;
+    background:#fffbeb;
+}
+
+.q-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.q-head h3{ margin:0 0 3px; font-size:18px; }
+
+.q-head small{ color:#64748b; }
+
+.q-body{
+    display:flex;
+    gap:16px;
+    margin-top:14px;
+    flex-wrap:wrap;
+}
+
+.q-info{
+    flex:1;
+    min-width:200px;
+    line-height:1.9;
+    font-size:14px;
+}
+
+.q-amount{
+    font-size:1.4rem;
+    font-weight:800;
+    color:#065f46;
+}
+
+.q-receipt{ width:130px; }
+
+.q-receipt img{
+    width:130px;
+    height:170px;
+    object-fit:cover;
+    border-radius:12px;
+    border:2px solid #e2e8f0;
+}
+
+.q-none{
+    width:130px;
+    height:170px;
+    border:2px dashed #cbd5e1;
+    border-radius:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    color:#64748b;
+    font-size:12px;
+    padding:8px;
+}
+
+.q-flagbox{
+    background:#fef3c7;
+    border-left:4px solid #f59e0b;
+    border-radius:10px;
+    padding:10px 12px;
+    margin-top:14px;
+    font-size:13px;
+    color:#92400e;
+}
+
+.q-flagbox div{ white-space:pre-line; }
+
+.q-actions{
+    display:flex;
+    gap:7px;
+    flex-wrap:wrap;
+    align-items:center;
+    margin-top:14px;
+}
+
+.q-note{
+    font-size:13px;
+    color:#64748b;
+}
+
+.q-copy{
+    border:1px dashed #94a3b8;
+    background:#f8fafc;
+    color:#334155;
+    border-radius:8px;
+    padding:1px 8px;
+    font-size:12px;
+    cursor:pointer;
+    margin-left:6px;
+}
+
+@media(max-width:600px){
+
+    .q-actions{ flex-direction:column; align-items:stretch; }
+
+    .q-actions .btn{
+        width:100%;
+        text-align:center;
+    }
+
+}
+
+.chips{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-bottom:18px;
+}
+
+.chip{
+    border:1px solid #e5e7eb;
+    background:#fff;
+    color:#334155;
+    padding:8px 14px;
+    border-radius:50px;
+    font-size:13px;
+    font-weight:700;
+    cursor:pointer;
+}
+
+.chip.active{
+    background:#16a34a;
+    border-color:#16a34a;
+    color:#fff;
+}
+
 /* ================= NOTIFICATIONS ================= */
 
 .notification-card{ background:white; }
@@ -618,6 +761,24 @@ td img{
         </button>
 
         <button type="button" class="sidebar-btn"
+                onclick="showDashboardSection('withdrawals',this)">
+            <span class="sidebar-icon">💸</span>
+            <span>Withdrawals</span>
+            {% if pending_withdrawals_count %}
+            <span class="sidebar-badge">{{ pending_withdrawals_count }}</span>
+            {% endif %}
+        </button>
+
+        <button type="button" class="sidebar-btn"
+                onclick="showDashboardSection('loans',this)">
+            <span class="sidebar-icon">🏦</span>
+            <span>Loans</span>
+            {% if pending_loans_count or approved_loans_count %}
+            <span class="sidebar-badge">{{ pending_loans_count|add:approved_loans_count }}</span>
+            {% endif %}
+        </button>
+
+        <button type="button" class="sidebar-btn"
                 onclick="showDashboardSection('notifications',this)">
             <span class="sidebar-icon">🔔</span>
             <span>Notifications</span>
@@ -733,106 +894,307 @@ td img{
     <!-- ================= SAVINGS PAYMENTS ================= -->
 
     <section class="dashboard-section" id="payments">
-
+    
         <div class="section-title">
             <h2>💳 Savings Payments</h2>
-            <p>Payments waiting for verification. Flagged receipts are listed first.</p>
+            <p>Check the money in your bank before approving. Flagged receipts need extra care.</p>
         </div>
-
-        {% if flagged_savings_count %}
-        <div class="alert alert-warning">
-            <strong>⚠️ {{ flagged_savings_count }} flagged receipt{{ flagged_savings_count|pluralize }}.</strong>
-            Confirm each one against your bank credit alert before approving.
-            A flag does not prove a receipt is fake, and no flag does not prove it is real.
-        </div>
-        {% endif %}
-
-        <div class="pay-grid">
-
-            {% for s in pending_savings %}
-
-            <div class="pay-card {% if s.receipt_flagged %}flagged{% endif %}">
-
-                <div class="pay-top">
-
+    
+            <div class="chips" data-group="savings">
+                <button type="button" class="chip active" onclick="filterQueue('savings', 'pending', this)">Needs Review</button>
+                <button type="button" class="chip" onclick="filterQueue('savings', 'flagged', this)">⚠️ Flagged</button>
+                <button type="button" class="chip" onclick="filterQueue('savings', 'all', this)">All</button>
+            </div>
+    
+            {% for s in savings_queue %}
+    
+            <div class="q-card {% if s.receipt_flagged and s.status == 'pending' %}q-flag{% endif %}"
+                 data-group="savings" data-status="{{ s.status }}"
+                 data-flagged="{% if s.receipt_flagged %}1{% else %}0{% endif %}">
+    
+                <div class="q-head">
+    
                     <div>
-                        <div class="pay-amount">₦{{ s.amount|floatformat:2 }}</div>
-                        <strong>{{ s.user.username }}</strong>
-                        {% if s.user.phone_number %}
-                        <div class="small text-muted">📞 {{ s.user.phone_number }}</div>
+                        <h3>{{ s.user.username }}</h3>
+                        <small>
+                            {{ s.user.phone_number|default:"No phone" }}
+                            • {{ s.created_at|date:"M d, Y g:i A" }}
+                        </small>
+                    </div>
+    
+                    <div>
+                        {% if s.status == "approved" %}<span class="badge bg-success">Approved</span>{% elif s.status == "rejected" %}<span class="badge bg-danger">Rejected</span>{% else %}<span class="badge bg-warning text-dark">{{ s.status|title }}</span>{% endif %}
+                        {% if s.receipt_flagged %}<span class="badge bg-warning text-dark">⚠️ Flagged</span>{% endif %}
+                    </div>
+    
+                </div>
+    
+                <div class="q-body">
+    
+                    <div class="q-info">
+    
+                        <div class="q-amount">₦{{ s.amount|floatformat:2 }}</div>
+    
+                        <div>
+                            <strong>Plan:</strong>
+                            {% if s.plan_type %}{{ s.plan_type|title }}{% elif s.card %}{{ s.card.frequency|title }}{% else %}Saving{% endif %}
+                            {% if s.days %}• {{ s.days }} day{{ s.days|pluralize }}{% endif %}
+                            {% if s.weeks %}• {{ s.weeks }} week{{ s.weeks|pluralize }}{% endif %}
+                            {% if s.months %}• {{ s.months }} month{{ s.months|pluralize }}{% endif %}
+                        </div>
+    
+                        <div><strong>Commission:</strong> ₦{{ s.commission|floatformat:2 }}</div>
+    
+                        <div>
+                            <strong>Bank reference:</strong>
+                            {{ s.bank_reference|default:"Not provided" }}
+                            {% if s.bank_reference %}<button type="button" class="q-copy" onclick="copyText('{{ s.bank_reference }}', this)">Copy</button>{% endif %}
+                        </div>
+    
+                    </div>
+    
+                    <div class="q-receipt">
+                        {% if s.screenshot %}
+                            <a href="{{ s.screenshot.url }}" target="_blank">
+                                <img src="{{ s.screenshot.url }}" alt="Receipt">
+                            </a>
+                        {% else %}
+                            <div class="q-none">No receipt uploaded</div>
                         {% endif %}
                     </div>
-
-                    {% if s.receipt_flagged %}
-                    <span class="badge bg-warning text-dark">⚠️ Flagged</span>
-                    {% else %}
-                    <span class="badge bg-secondary">Pending</span>
-                    {% endif %}
-
+    
                 </div>
-
-                <div class="pay-info">
-
-                    <p>
-                        <strong>Plan:</strong>
-                        {% if s.plan_type %}{{ s.plan_type|title }}{% elif s.card %}{{ s.card.frequency|title }}{% else %}Saving{% endif %}
-                        {% if s.days %}• {{ s.days }} day{{ s.days|pluralize }}{% endif %}
-                        {% if s.weeks %}• {{ s.weeks }} week{{ s.weeks|pluralize }}{% endif %}
-                        {% if s.months %}• {{ s.months }} month{{ s.months|pluralize }}{% endif %}
-                    </p>
-
-                    <p><strong>Commission:</strong> ₦{{ s.commission|floatformat:2 }}</p>
-
-                    <p><strong>Submitted:</strong> {{ s.created_at|date:"M d, Y H:i" }}</p>
-
-                    <p>
-                        <strong>Bank reference:</strong>
-                        {% if s.bank_reference %}{{ s.bank_reference }}{% else %}<span class="text-muted">None given</span>{% endif %}
-                    </p>
-
-                </div>
-
-                {% if s.screenshot %}
-                <a href="{{ s.screenshot.url }}" target="_blank" class="pay-receipt">
-                    <img src="{{ s.screenshot.url }}" alt="Receipt">
-                </a>
-                {% else %}
-                <div class="text-muted my-3">No receipt uploaded.</div>
-                {% endif %}
-
+    
                 {% if s.receipt_flagged %}
-                <div class="alert alert-warning py-2 flag-reasons">{{ s.receipt_flag_reasons }}</div>
-                {% endif %}
-
-                <div class="d-flex gap-2 flex-wrap">
-
-                    <a href="{% url 'admin_verify_transaction' s.id %}"
-                       class="btn btn-success btn-sm"
-                       {% if s.receipt_flagged %}onclick="return confirm('This receipt is flagged. Approve anyway?');"{% endif %}>
-                        ✓ Approve
-                    </a>
-
-                    <a href="{% url 'admin_reject_transaction' s.id %}"
-                       class="btn btn-outline-danger btn-sm"
-                       onclick="return confirm('Reject this payment?');">
-                        ✕ Reject
-                    </a>
-
+                <div class="q-flagbox">
+                    <strong>⚠️ Receipt not verified as real</strong>
+                    <div>{{ s.receipt_flag_reasons }}</div>
+                    <small>Approve only if you can see this payment in your bank alerts.</small>
                 </div>
-
+                {% endif %}
+    
+                <div class="q-actions">
+    
+                    {% if s.status == "pending" %}
+    
+                        <a href="{% url 'admin_verify_transaction' s.id %}" {% if s.receipt_flagged %}onclick="return confirm('This receipt is flagged. Approve only if you saw the money in your bank. Continue?');"{% endif %} class="btn btn-success btn-sm">✓ Approve</a>
+    
+                        <a href="{% url 'admin_reject_transaction' s.id %}" class="btn btn-outline-danger btn-sm" onclick="return confirm('Reject this savings payment?');">✕ Reject</a>
+    
+                    {% elif s.status == "rejected" %}
+    
+                        <a href="{% url 'admin_delete_transaction' s.id %}" class="btn btn-outline-danger btn-sm" onclick="return confirm('Delete this rejected record permanently?');">🗑 Delete</a>
+    
+                    {% endif %}
+    
+                    {% if s.user.phone_number %}
+                        <a href="tel:{{ s.user.phone_number }}" class="btn btn-warning btn-sm">📞 Call Client</a>
+                    {% endif %}
+    
+                </div>
+    
             </div>
-
+    
             {% empty %}
-
-            <div class="alert alert-info text-center w-100" style="grid-column:1/-1;">
-                No savings payments are waiting for verification.
-            </div>
-
+    
+            <div class="alert alert-info text-center">No savings payments yet.</div>
+    
             {% endfor %}
+    
+            <div class="alert alert-info text-center" id="savingsEmpty" style="display:none;">Nothing to show for this filter.</div>
+    
+        </section>
 
+
+    <!-- ================= WITHDRAWALS ================= -->
+
+    <section class="dashboard-section" id="withdrawals">
+    
+        <div class="section-title">
+            <h2>💸 Withdrawals</h2>
+            <p>Approve or reject. The owner marks a withdrawal as paid after sending the money. Rejecting returns the money to the client's wallet.</p>
         </div>
+    
+            <div class="chips" data-group="withdraw">
+                <button type="button" class="chip active" onclick="filterQueue('withdraw', 'pending', this)">Pending</button>
+                <button type="button" class="chip" onclick="filterQueue('withdraw', 'approved', this)">Approved</button>
+                <button type="button" class="chip" onclick="filterQueue('withdraw', 'paid', this)">Paid</button>
+                <button type="button" class="chip" onclick="filterQueue('withdraw', 'rejected', this)">Rejected</button>
+                <button type="button" class="chip" onclick="filterQueue('withdraw', 'all', this)">All</button>
+            </div>
+    
+            {% for w in withdrawal_queue %}
+    
+            <div class="q-card" data-group="withdraw" data-status="{{ w.status }}">
+    
+                <div class="q-head">
+    
+                    <div>
+                        <h3>{{ w.user.username }}</h3>
+                        <small>{{ w.created_at|date:"M d, Y g:i A" }}</small>
+                    </div>
+    
+                    <div>
+                        {% if w.status == "paid" %}<span class="badge bg-primary">Paid</span>{% elif w.status == "approved" %}<span class="badge bg-success">Approved</span>{% elif w.status == "pending" %}<span class="badge bg-warning text-dark">Pending</span>{% elif w.status == "rejected" %}<span class="badge bg-danger">Rejected</span>{% else %}<span class="badge bg-warning text-dark">{{ w.status|title }}</span>{% endif %}
+                    </div>
+    
+                </div>
+    
+                <div class="q-body">
+    
+                    <div class="q-info">
+    
+                        <div class="q-amount">₦{{ w.amount|floatformat:2 }}</div>
+    
+                        <div><strong>From savings:</strong> {{ w.withdrawal_type|title }}</div>
+    
+                        <div><strong>Bank:</strong> {{ w.bank_name|default:"-" }}</div>
+    
+                        <div>
+                            <strong>Account:</strong> {{ w.account_number|default:"-" }}
+                            {% if w.account_number %}<button type="button" class="q-copy" onclick="copyText('{{ w.account_number }}', this)">Copy</button>{% endif %}
+                        </div>
+    
+                        <div>
+                            <strong>Phone:</strong>
+                            {% firstof w.phone_number w.user.phone_number "-" %}
+                        </div>
+    
+                    </div>
+    
+                </div>
+    
+                <div class="q-actions">
+    
+                    {% if w.status == "pending" %}
+    
+                        <a href="{% url 'withdraw_approve' w.id %}" class="btn btn-success btn-sm">✓ Approve</a>
+    
+                        <a href="{% url 'withdraw_reject' w.id %}" class="btn btn-outline-danger btn-sm" onclick="return confirm('Reject this withdrawal and return the money to the client wallet?');">✕ Reject</a>
+    
+                    {% elif w.status == "approved" %}
+    
+                        <span class="q-note">Approved. Waiting for the owner to pay.</span>
+                        <a href="{% url 'withdraw_reject' w.id %}" class="btn btn-outline-danger btn-sm" onclick="return confirm('Reject this withdrawal and return the money to the client wallet?');">✕ Reject</a>
+    
+                    {% elif w.status == "rejected" %}
+    
+                        <a href="{% url 'withdraw_delete' w.id %}" class="btn btn-outline-danger btn-sm" onclick="return confirm('Delete this rejected record permanently?');">🗑 Delete</a>
+    
+                    {% endif %}
+    
+                    {% if w.phone_number or w.user.phone_number %}
+                        <a href="tel:{% firstof w.phone_number w.user.phone_number %}" class="btn btn-warning btn-sm">📞 Call Client</a>
+                    {% endif %}
+    
+                </div>
+    
+            </div>
+    
+            {% empty %}
+    
+            <div class="alert alert-info text-center">No withdrawal requests yet.</div>
+    
+            {% endfor %}
+    
+            <div class="alert alert-info text-center" id="withdrawEmpty" style="display:none;">Nothing to show for this filter.</div>
+    
+        </section>
 
-    </section>
+
+    <!-- ================= LOANS ================= -->
+
+    <section class="dashboard-section" id="loans">
+    
+        <div class="section-title">
+            <h2>🏦 Loans</h2>
+            <p>Approve a loan, then disburse it to pay it into the client's wallet.</p>
+        </div>
+    
+            <div class="chips" data-group="loan">
+                <button type="button" class="chip active" onclick="filterQueue('loan', 'pending', this)">Pending</button>
+                <button type="button" class="chip" onclick="filterQueue('loan', 'approved', this)">Approved (to disburse)</button>
+                <button type="button" class="chip" onclick="filterQueue('loan', 'disbursed', this)">Disbursed</button>
+                <button type="button" class="chip" onclick="filterQueue('loan', 'rejected', this)">Rejected</button>
+                <button type="button" class="chip" onclick="filterQueue('loan', 'all', this)">All</button>
+            </div>
+    
+            {% for l in loan_queue %}
+    
+            <div class="q-card" data-group="loan" data-status="{{ l.status }}">
+    
+                <div class="q-head">
+    
+                    <div>
+                        <h3>{{ l.user.username }}</h3>
+                        <small>{{ l.created_at|date:"M d, Y g:i A" }}</small>
+                    </div>
+    
+                    <div>
+                        {% if l.status == "disbursed" %}<span class="badge bg-primary">Disbursed</span>{% elif l.status == "approved" %}<span class="badge bg-success">Approved</span>{% elif l.status == "pending" %}<span class="badge bg-warning text-dark">Pending</span>{% elif l.status == "rejected" %}<span class="badge bg-danger">Rejected</span>{% else %}<span class="badge bg-warning text-dark">{{ l.status|title }}</span>{% endif %}
+                    </div>
+    
+                </div>
+    
+                <div class="q-body">
+    
+                    <div class="q-info">
+    
+                        <div class="q-amount">₦{{ l.amount|floatformat:2 }}</div>
+    
+                        <div><strong>Reason:</strong> {{ l.reason|default:"No reason given" }}</div>
+    
+                        <div>
+                            <strong>Duration:</strong>
+                            {% if l.duration %}{{ l.duration }} days{% else %}-{% endif %}
+                        </div>
+    
+                        <div>
+                            <strong>Phone:</strong>
+                            {{ l.user.phone_number|default:"-" }}
+                        </div>
+    
+                    </div>
+    
+                </div>
+    
+                <div class="q-actions">
+    
+                    {% if l.status == "pending" %}
+    
+                        <a href="{% url 'approve_loan' l.id %}" class="btn btn-success btn-sm">✓ Approve</a>
+    
+                        <a href="{% url 'reject_loan' l.id %}" class="btn btn-outline-danger btn-sm" onclick="return confirm('Reject this loan request?');">✕ Reject</a>
+    
+                    {% elif l.status == "approved" %}
+    
+                        <a href="{% url 'disburse_loan' l.id %}" class="btn btn-success btn-sm" onclick="return confirm('Pay this loan into the client wallet now?');">💸 Disburse</a>
+    
+                        <a href="{% url 'reject_loan' l.id %}" class="btn btn-outline-danger btn-sm" onclick="return confirm('Reject this approved loan?');">✕ Reject</a>
+    
+                    {% elif l.status == "rejected" %}
+    
+                        <a href="{% url 'delete_loan' l.id %}" class="btn btn-outline-danger btn-sm" onclick="return confirm('Delete this rejected record permanently?');">🗑 Delete</a>
+    
+                    {% endif %}
+    
+                    {% if l.user.phone_number %}
+                        <a href="tel:{{ l.user.phone_number }}" class="btn btn-warning btn-sm">📞 Call Client</a>
+                    {% endif %}
+    
+                </div>
+    
+            </div>
+    
+            {% empty %}
+    
+            <div class="alert alert-info text-center">No loan requests yet.</div>
+    
+            {% endfor %}
+    
+            <div class="alert alert-info text-center" id="loanEmpty" style="display:none;">Nothing to show for this filter.</div>
+    
+        </section>
 
 
     <!-- ================= NOTIFICATIONS ================= -->
@@ -1610,6 +1972,103 @@ document.addEventListener("DOMContentLoaded", function(){
     });
 
 });
+
+
+/* ================= APPROVAL QUEUE FILTERS ================= */
+
+function filterQueue(group, mode, button){
+
+    if(button){
+
+        button.parentNode.querySelectorAll('.chip').forEach(function(chip){
+            chip.classList.remove('active');
+        });
+
+        button.classList.add('active');
+    }
+
+    var visible = 0;
+    var total = 0;
+
+    document.querySelectorAll('.q-card[data-group="' + group + '"]').forEach(function(card){
+
+        total++;
+
+        var status = card.getAttribute('data-status');
+        var flagged = card.getAttribute('data-flagged') === '1';
+        var show;
+
+        if(mode === 'all'){
+            show = true;
+        }else if(mode === 'flagged'){
+            show = flagged && status === 'pending';
+        }else{
+            show = (status === mode);
+        }
+
+        card.style.display = show ? '' : 'none';
+
+        if(show){
+            visible++;
+        }
+
+    });
+
+    var empty = document.getElementById(group + 'Empty');
+
+    if(empty){
+        empty.style.display = (visible === 0 && total > 0) ? '' : 'none';
+    }
+
+}
+
+
+/* ================= COPY TO CLIPBOARD ================= */
+
+function copyText(text, el){
+
+    function done(){
+        if(el){
+            var old = el.textContent;
+            el.textContent = 'Copied';
+            setTimeout(function(){ el.textContent = old; }, 1200);
+        }
+    }
+
+    if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done);
+        return;
+    }
+
+    var box = document.createElement('textarea');
+    box.value = text;
+    document.body.appendChild(box);
+    box.select();
+
+    try{ document.execCommand('copy'); }catch(e){}
+
+    document.body.removeChild(box);
+    done();
+
+}
+
+
+/* ============ START EACH QUEUE ON ITS FIRST FILTER ============ */
+
+document.addEventListener('DOMContentLoaded', function(){
+
+    document.querySelectorAll('.chips[data-group]').forEach(function(box){
+
+        var first = box.querySelector('.chip');
+
+        if(first){
+            first.click();
+        }
+
+    });
+
+});
+
 
 
 /* ================= ESCAPE CLOSES SIDEBAR ================= */
