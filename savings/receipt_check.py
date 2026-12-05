@@ -1,16 +1,43 @@
 """
 savings/receipt_check.py
+
 Self-contained receipt screening. Uses only Pillow + your own database.
-No APIs, no external services.
+No OCR, no APIs, no extra libraries.
+
+WHAT IT CAN AND CANNOT DO
+  The server cannot read the words printed on a receipt image without OCR.
+  What it CAN do is check the image and the bank reference the client typed:
+
+  Refuse the upload (hard)
+    - not a JPG / PNG / WEBP image, too big, or not a real image
+    - exact same receipt file already submitted
+    - bank reference already used
+
+  Accept but FLAG for staff (soft)
+    - near-identical image to one already submitted
+    - image edited in photo software (metadata)
+    - image too small / cropped
+    - image file created too long ago (when the metadata says so)
+    - bank reference too short, or obviously made up (1111111111, 123456789...)
+    - bank reference almost identical to one already used
+    - 30-digit bank session ID whose built-in date/time is impossible,
+      in the future, or too old
+
+  A standard bank session ID (NIBSS) has 30 digits:
+      6 digits bank code + 12 digits date/time (yyMMddHHmmss) + 12 digits number
+  so a made-up 30-digit number usually fails the date/time test.
 
 IMPORTANT: this cannot PROVE a receipt is real. Only your bank credit alert
-can. It catches duplicates, reused bank references and obviously edited or
-unusable images, so admins review the right ones first.
+can. Staff must still match the amount and sender against the bank alert.
 """
 import hashlib
 import io
 import os
+import re
+from datetime import datetime, timedelta
 
+from django.conf import settings
+from django.utils import timezone
 from PIL import Image
 
 from .models import Transaction
@@ -29,6 +56,23 @@ class ReceiptError(Exception):
     """Upload is unusable (wrong type, too big, not an image)."""
 
 
+# =====================================================
+# HELPERS
+# =====================================================
+
+def _max_age_days():
+    """How old a receipt may be. Change with RECEIPT_MAX_AGE_DAYS in settings."""
+    return int(getattr(settings, "RECEIPT_MAX_AGE_DAYS", 7))
+
+
+def _now():
+    """Current time as a plain (naive) local datetime."""
+    now = timezone.now()
+    if timezone.is_aware(now):
+        now = timezone.make_naive(now)
+    return now
+
+
 def _dhash(img, size=8):
     """64-bit perceptual hash: survives re-saving / recompression."""
     g = img.convert("L").resize((size + 1, size), Image.LANCZOS)
@@ -45,16 +89,138 @@ def _distance(a, b):
     return bin(int(a, 16) ^ int(b, 16)).count("1")
 
 
+def clean_reference(ref):
+    """Remove spaces and dashes, upper-case: '1000 04-26..' -> '10000426..'"""
+    return re.sub(r"[\s\-_]", "", ref or "").upper()
+
+
+# =====================================================
+# BANK REFERENCE CHECKS (pure functions)
+# =====================================================
+
+def looks_made_up(ref):
+    """True for references like 11111111, 12345678, 98765432, 12341234."""
+    r = clean_reference(ref)
+
+    if len(r) < 8:
+        return False
+
+    # one or two different characters only
+    if len(set(r)) <= 2:
+        return True
+
+    # straight run of digits going up or down (wraps 9 -> 0)
+    if r.isdigit():
+        steps = {(int(b) - int(a)) % 10 for a, b in zip(r, r[1:])}
+        if steps == {1} or steps == {9}:
+            return True
+
+    # a short block repeated over and over
+    for size in (1, 2, 3, 4):
+        if len(r) >= size * 3 and r == (r[:size] * (len(r) // size + 1))[:len(r)]:
+            return True
+
+    return False
+
+
+def session_id_flags(ref, now=None):
+    """
+    Checks the date/time hidden inside a 30-digit bank session ID.
+    Other reference formats are not judged here.
+    """
+    r = clean_reference(ref)
+
+    if not (r.isdigit() and len(r) == 30):
+        return []
+
+    now = now or _now()
+
+    try:
+        paid_at = datetime.strptime(r[6:18], "%y%m%d%H%M%S")
+    except ValueError:
+        return [
+            "The bank reference is not a valid bank session ID "
+            "(the date inside it is impossible)."
+        ]
+
+    if paid_at > now + timedelta(minutes=15):
+        return ["The bank reference shows a payment time in the future."]
+
+    if paid_at < now - timedelta(days=_max_age_days()):
+        return [
+            f"The bank reference shows the payment was made on "
+            f"{paid_at:%b %d, %Y}, which is too long ago."
+        ]
+
+    return []
+
+
+def reference_flags(ref, now=None):
+    """All reference problems that need no database."""
+    ref = (ref or "").strip()
+
+    if not ref:
+        return []
+
+    flags = []
+    cleaned = clean_reference(ref)
+
+    if len(cleaned) < 8:
+        flags.append("The bank reference looks too short to be real.")
+    elif looks_made_up(cleaned):
+        flags.append("The bank reference looks made up.")
+    else:
+        flags.extend(session_id_flags(cleaned, now))
+
+    return flags
+
+
+def image_age_flags(img, now=None):
+    """Flags an image whose own metadata says it was created long ago."""
+    now = now or _now()
+
+    try:
+        exif = img.getexif()
+        raw = exif.get(0x0132)                      # DateTime
+
+        try:
+            raw = exif.get_ifd(0x8769).get(0x9003) or raw   # DateTimeOriginal
+        except Exception:
+            pass
+
+        if not raw:
+            return []
+
+        taken = datetime.strptime(str(raw).strip()[:19], "%Y:%m:%d %H:%M:%S")
+
+    except Exception:
+        return []
+
+    if taken < now - timedelta(days=_max_age_days()):
+        return [
+            f"The image file was created on {taken:%b %d, %Y}, "
+            f"which is too long ago."
+        ]
+
+    return []
+
+
+# =====================================================
+# MAIN ENTRY POINT
+# =====================================================
+
 def analyze_receipt(upload, bank_reference="", exclude_id=None):
     """
     Returns {"sha", "phash", "hard": [...], "soft": [...]}
       hard = refuse the upload (duplicate / reused reference)
-      soft = accept, but flag as 'not verified real' for the client and admin
+      soft = accept, but flag as 'not verified real' for the client and staff
     Raises ReceiptError for unusable files.
     """
     ext = os.path.splitext(upload.name)[1].lower()
+
     if ext not in ALLOWED_EXT:
         raise ReceiptError("Only image receipts (JPG, PNG, WEBP) are allowed.")
+
     if upload.size > MAX_BYTES:
         raise ReceiptError("Receipt cannot exceed 5MB.")
 
@@ -74,38 +240,76 @@ def analyze_receipt(upload, bank_reference="", exclude_id=None):
 
     # Only compare with receipts that were not rejected
     others = Transaction.objects.exclude(status="rejected")
+
     if exclude_id:
         others = others.exclude(pk=exclude_id)
+
+    ref = (bank_reference or "").strip()
 
     # 1. Exact same file already used
     if others.filter(receipt_hash=sha).exists():
         hard.append("This receipt was already submitted.")
 
     # 2. Same bank reference / session ID already used
-    ref = (bank_reference or "").strip()
     if ref and others.filter(bank_reference__iexact=ref).exists():
         hard.append("This bank reference was already used.")
 
     # 3. Near-identical image (re-saved, recompressed, tiny crop)
-    for old in (others.exclude(receipt_phash="")
-                      .values_list("receipt_phash", flat=True).distinct()):
+    for old in (
+        others.exclude(receipt_phash="")
+        .values_list("receipt_phash", flat=True)
+        .distinct()
+    ):
         if old and _distance(phash, old) <= 2:
             soft.append("Looks almost identical to a receipt already submitted.")
             break
 
     # 4. Edited with photo software (EXIF Software tag / PNG metadata)
     software = ""
+
     try:
         software = str(img.getexif().get(0x0131, "") or "")
     except Exception:
         pass
+
     software = (software or str(img.info.get("Software", ""))).lower()
-    if any(w in software for w in EDITOR_WORDS):
+
+    if any(word in software for word in EDITOR_WORDS):
         soft.append(f"Image was edited in photo software ({software.title()}).")
 
     # 5. Too small / cropped to be a real receipt
-    w, h = img.size
-    if w < MIN_WIDTH or h < MIN_HEIGHT:
+    width, height = img.size
+
+    if width < MIN_WIDTH or height < MIN_HEIGHT:
         soft.append("Image is too small or cropped to read.")
+
+    # 6. Image file created too long ago
+    soft.extend(image_age_flags(img))
+
+    # 7. Bank reference sanity and built-in date/time
+    soft.extend(reference_flags(ref))
+
+    # 8. Reference almost identical to one already used
+    #    (someone changing a digit or two to dodge the duplicate check)
+    cleaned = clean_reference(ref)
+
+    if len(cleaned) >= 12 and not hard:
+        similar = (
+            others.filter(bank_reference__istartswith=ref[:12])
+            .exclude(bank_reference__iexact=ref)
+            .values_list("bank_reference", flat=True)[:200]
+        )
+
+        for old in similar:
+            old_clean = clean_reference(old)
+
+            if len(old_clean) == len(cleaned):
+                differences = sum(1 for a, b in zip(old_clean, cleaned) if a != b)
+
+                if differences <= 2:
+                    soft.append(
+                        "The bank reference is almost identical to one already used."
+                    )
+                    break
 
     return {"sha": sha, "phash": phash, "hard": hard, "soft": soft}
