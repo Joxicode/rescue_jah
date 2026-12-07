@@ -103,9 +103,10 @@ def send_sms(phone, text):
             return False
 
         log.error(
-            "Robase SMS request failed. HTTP status: %s",
-            response.status_code,
-        )
+    "Robase SMS request failed. HTTP status: %s. Response: %s",
+    response.status_code,
+    response.text[:500],
+)
         return False
 
     except requests.RequestException as exc:
