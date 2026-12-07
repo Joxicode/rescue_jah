@@ -599,6 +599,12 @@ class PasswordOTP(models.Model):
     code_hash = models.CharField(
         max_length=128
     )
+    robase_otp_id = models.CharField(
+        max_length=128,
+        blank=True,
+        default="",
+        db_index=True
+    )
 
     created_at = models.DateTimeField(
         default=timezone.now
