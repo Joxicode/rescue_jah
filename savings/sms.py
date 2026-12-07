@@ -1,29 +1,30 @@
 
 """
-RescueJah SMS Service
-Robase OTP API integration.
+RescueJah SMS and OTP Service
+Robase API integration.
 
-SMS-only authentication.
-No Twilio, Termii, or provider switching.
+Uses Robase for OTP generation, SMS delivery and verification.
 """
 
 import logging
 import os
+
 import requests
 
 log = logging.getLogger(__name__)
 
 ROBASE_BASE_URL = "https://api.robase.dev/v1"
-OTP_SEND_URL = f"{ROBASE_BASE_URL}/otp/send"
-OTP_VERIFY_URL = f"{ROBASE_BASE_URL}/otp/verify"
-
-TIMEOUT = 15
-OTP_LENGTH = 6
-OTP_TTL_SECONDS = 900
+TIMEOUT = 20
 
 
 def to_international(phone):
-    """Convert Nigerian numbers to E.164 format."""
+    """
+    Convert Nigerian phone numbers to E.164 format.
+
+    08012345678   -> +2348012345678
+    2348012345678 -> +2348012345678
+    +2348012345678 -> +2348012345678
+    """
 
     digits = "".join(
         ch for ch in str(phone or "") if ch.isdigit()
@@ -41,9 +42,7 @@ def to_international(phone):
     return "+" + digits
 
 
-def get_headers():
-    """Build authenticated Robase headers."""
-
+def _headers():
     api_key = os.getenv("ROBASE_API_KEY", "").strip()
 
     if not api_key:
@@ -57,132 +56,128 @@ def get_headers():
     }
 
 
-def send_otp(phone):
+def send_otp(phone, ttl_seconds=900):
     """
-    Request a six-digit SMS OTP from Robase.
+    Request Robase to generate and send a six-digit OTP.
 
     Returns:
-        {
-            "success": True,
-            "otp_id": "..."
-        }
-
-    or:
-        {
-            "success": False,
-            "error": "..."
-        }
+        {"otp_id": "..."} on success.
+        None on failure.
     """
 
-    recipient = to_international(phone)
-    headers = get_headers()
+    headers = _headers()
 
     if not headers:
-        return {"success": False, "error": "SMS service is not configured."}
+        return None
+
+    recipient = to_international(phone)
 
     if not recipient:
-        return {"success": False, "error": "Invalid phone number."}
+        log.error("Invalid OTP recipient phone number.")
+        return None
 
     payload = {
         "phone_number": recipient,
-        "code_length": OTP_LENGTH,
-        "ttl_seconds": OTP_TTL_SECONDS,
+        "code_length": 6,
+        "ttl_seconds": ttl_seconds,
     }
 
     try:
         response = requests.post(
-            OTP_SEND_URL,
+            f"{ROBASE_BASE_URL}/otp/send",
             headers=headers,
             json=payload,
             timeout=TIMEOUT,
         )
 
-        try:
-            result = response.json()
-        except ValueError:
-            result = {}
-
-        if not response.ok:
+        if response.status_code not in (200, 201):
             log.error(
                 "Robase OTP send failed. HTTP %s: %s",
                 response.status_code,
-                str(result)[:500],
+                response.text[:500],
             )
-            return {
-                "success": False,
-                "error": "Unable to send verification code."
-            }
+            return None
+
+        result = response.json()
 
         otp_id = result.get("otp_id") or result.get("id")
 
         if not otp_id:
             log.error("Robase OTP response did not contain an OTP ID.")
-            return {
-                "success": False,
-                "error": "Invalid response from SMS provider."
-            }
+            return None
 
         log.info("Robase OTP request accepted.")
 
         return {
-            "success": True,
-            "otp_id": otp_id,
+            "otp_id": str(otp_id),
         }
 
     except requests.RequestException as exc:
-        log.error("Robase connection failed: %s", type(exc).__name__)
+        log.error(
+            "Robase OTP connection failed: %s",
+            type(exc).__name__,
+        )
+        return None
 
-        return {
-            "success": False,
-            "error": "SMS service temporarily unavailable."
-        }
+    except (ValueError, TypeError):
+        log.error("Invalid Robase OTP response.")
+        return None
 
 
 def verify_otp(otp_id, code):
     """
-    Verify the OTP using Robase.
+    Verify the code entered by the client through Robase.
 
     Returns True only when Robase confirms verification.
     """
 
-    headers = get_headers()
+    headers = _headers()
 
-    if not headers or not otp_id or not code:
+    if not headers:
+        return False
+
+    otp_id = str(otp_id or "").strip()
+    code = str(code or "").strip()
+
+    if not otp_id or len(code) != 6 or not code.isdigit():
         return False
 
     payload = {
-        "otp_id": str(otp_id),
-        "code": str(code).strip(),
+        "otp_id": otp_id,
+        "code": code,
     }
 
     try:
         response = requests.post(
-            OTP_VERIFY_URL,
+            f"{ROBASE_BASE_URL}/otp/verify",
             headers=headers,
             json=payload,
             timeout=TIMEOUT,
         )
 
-        try:
-            result = response.json()
-        except ValueError:
-            result = {}
-
-        if not response.ok:
+        if response.status_code != 200:
             log.warning(
-                "Robase OTP verification failed. HTTP %s.",
+                "Robase OTP verification rejected. HTTP %s.",
                 response.status_code,
             )
             return False
 
+        result = response.json()
+
         verified = (
             result.get("verified") is True
-            or result.get("status") in ("approved", "verified")
+            or result.get("status") in ("verified", "approved")
         )
 
         return verified
 
     except requests.RequestException as exc:
-        log.error("Robase verification connection failed: %s",
-                  type(exc).__name__)
+        log.error(
+            "Robase OTP verification connection failed: %s",
+            type(exc).__name__,
+        )
+        return False
+
+    except (ValueError, TypeError):
+        log.error("Invalid Robase verification response.")
         return False
