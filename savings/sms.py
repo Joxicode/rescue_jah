@@ -1,100 +1,120 @@
+
 """
-savings/sms.py
-Sends a text message through an SMS provider you configure with environment
-variables on Render. Supports Termii (Nigeria) and Twilio.
+RescueJah SMS Service
+Robase API integration.
 
-  SMS_PROVIDER = termii   or   twilio
-
-Termii:  TERMII_API_KEY, TERMII_SENDER_ID, optional TERMII_CHANNEL (default
-         "generic"), optional TERMII_BASE_URL (default https://api.ng.termii.com)
-Twilio:  TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN and either TWILIO_FROM
-         (a Twilio number, e.g. +1415...) or TWILIO_MESSAGING_SERVICE_SID
-
-send_sms() returns True only when the provider accepted the message.
-It never raises, so a provider outage cannot crash the reset page.
+Sends SMS messages through Robase only.
+No Twilio, Termii, or provider switching.
 """
+
 import logging
 import os
 
 import requests
 
 log = logging.getLogger(__name__)
-TIMEOUT = 10
+
+ROBASE_API_URL = "https://api.robase.dev/v1/sms/send"
+TIMEOUT = 15
 
 
 def to_international(phone):
     """
-    Digits only, Nigerian style numbers made international:
-    08012345678 -> 2348012345678. Numbers already starting with 234, or any
-    other country code, are left as digits.
+    Convert phone numbers to international format.
+
+    Nigerian examples:
+    08012345678  -> +2348012345678
+    2348012345678 -> +2348012345678
+    +2348012345678 -> +2348012345678
+
+    Other international numbers are preserved.
     """
-    digits = "".join(ch for ch in (phone or "") if ch.isdigit())
+
+    digits = "".join(
+        ch for ch in str(phone or "") if ch.isdigit()
+    )
+
+    if not digits:
+        return ""
+
     if digits.startswith("0") and len(digits) == 11:
         digits = "234" + digits[1:]
-    return digits
 
+    if not 10 <= len(digits) <= 15:
+        return ""
 
-def _send_termii(to, text):
-    api_key = os.getenv("TERMII_API_KEY", "").strip()
-    sender = os.getenv("TERMII_SENDER_ID", "").strip()
-    if not api_key or not sender:
-        log.warning("Termii is not configured")
-        return False
-    base = os.getenv("TERMII_BASE_URL", "https://api.ng.termii.com").rstrip("/")
-    r = requests.post(
-        f"{base}/api/sms/send",
-        json={
-            "to": to,
-            "from": sender,
-            "sms": text,
-            "type": "plain",
-            "channel": os.getenv("TERMII_CHANNEL", "generic").strip() or "generic",
-            "api_key": api_key,
-        },
-        timeout=TIMEOUT,
-    )
-    if r.status_code == 200:
-        return True
-    log.error("Termii error %s: %s", r.status_code, r.text[:200])
-    return False
-
-
-def _send_twilio(to, text):
-    sid = os.getenv("TWILIO_ACCOUNT_SID", "").strip()
-    token = os.getenv("TWILIO_AUTH_TOKEN", "").strip()
-    sender = os.getenv("TWILIO_FROM", "").strip()
-    service = os.getenv("TWILIO_MESSAGING_SERVICE_SID", "").strip()
-    if not sid or not token or not (sender or service):
-        log.warning("Twilio is not configured")
-        return False
-    data = {"To": "+" + to, "Body": text}
-    if service:
-        data["MessagingServiceSid"] = service
-    else:
-        data["From"] = sender
-    r = requests.post(
-        f"https://api.twilio.com/2010-04-01/Accounts/{sid}/Messages.json",
-        data=data,
-        auth=(sid, token),
-        timeout=TIMEOUT,
-    )
-    if r.status_code in (200, 201):
-        return True
-    log.error("Twilio error %s: %s", r.status_code, r.text[:200])
-    return False
+    return "+" + digits
 
 
 def send_sms(phone, text):
-    provider = os.getenv("SMS_PROVIDER", "").strip().lower()
-    to = to_international(phone)
-    if not provider or not to:
+    """
+    Send an SMS using Robase.
+
+    Returns True when Robase accepts the message.
+    Returns False when delivery cannot be requested.
+    """
+
+    api_key = os.getenv("ROBASE_API_KEY", "").strip()
+
+    if not api_key:
+        log.error("ROBASE_API_KEY is not configured.")
         return False
+
+    recipient = to_international(phone)
+
+    if not recipient or not text:
+        log.error("Invalid SMS recipient or empty message.")
+        return False
+
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+    }
+
+    payload = {
+        "phone_number": recipient,
+        "message": str(text),
+    }
+
     try:
-        if provider == "termii":
-            return _send_termii(to, text)
-        if provider == "twilio":
-            return _send_twilio(to, text)
-        log.warning("Unknown SMS_PROVIDER: %s", provider)
-    except Exception as exc:
-        log.error("SMS send failed: %s", exc)
-    return False
+        response = requests.post(
+            ROBASE_API_URL,
+            headers=headers,
+            json=payload,
+            timeout=TIMEOUT,
+        )
+
+        if 200 <= response.status_code < 300:
+            try:
+                result = response.json()
+            except ValueError:
+                log.error("Robase returned an invalid JSON response.")
+                return False
+
+            if result.get("id"):
+                log.info(
+                    "Robase accepted SMS. Message ID: %s",
+                    result["id"],
+                )
+                return True
+
+            log.error("Robase response did not contain a message ID.")
+            return False
+
+        log.error(
+            "Robase SMS request failed. HTTP status: %s",
+            response.status_code,
+        )
+        return False
+
+    except requests.RequestException as exc:
+        log.error(
+            "Robase connection failed: %s",
+            type(exc).__name__,
+        )
+        return False
+
+    except Exception:
+        log.exception("Unexpected error while sending SMS.")
+        return False
