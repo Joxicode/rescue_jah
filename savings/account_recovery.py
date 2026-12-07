@@ -24,6 +24,11 @@ from .sms import send_otp, verify_otp
 User = get_user_model()
 
 OTP_MINUTES = 15
+
+# Legacy dashboard compatibility.
+# Robase OTP codes are never relayed to staff.
+NOTE_TITLE = "🔑 Password reset code"
+
 MAX_ATTEMPTS = 5
 MAX_REQUESTS_PER_HOUR = 3
 
