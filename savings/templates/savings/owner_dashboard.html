@@ -146,7 +146,7 @@ details.cl .in{padding:0 14px 14px}
         <span>Plan</span><b>{% if s.plan_type %}{{ s.plan_type|title }}{% else %}Saving{% endif %} · {{ s.duration_display|default:"-" }}</b>
         <span>Commission</span><b>₦{{ s.commission|default:0|floatformat:'2g' }}</b>
         <span>Phone</span><b>{{ s.user.phone_number|default:"No phone" }}</b>
-        <span>Reference</span><b>{{ s.bank_reference|default:"Not provided" }}{% if s.bank_reference %}<button type="button" class="cp" onclick="copyText('{{ s.bank_reference }}',this)">Copy</button>{% endif %}</b>
+        <span>Session ID / Txn No.</span><b>{{ s.bank_reference|default:"Not provided" }}{% if s.bank_reference %}<button type="button" class="cp" onclick="copyText('{{ s.bank_reference }}',this)">Copy</button>{% endif %}</b>
       </div>
       <div class="rc">{% if s.screenshot %}<a href="{{ s.screenshot.url }}" target="_blank"><img src="{{ s.screenshot.url }}" alt="Receipt"></a>{% else %}<div class="nr">No receipt</div>{% endif %}</div>
     </div>
