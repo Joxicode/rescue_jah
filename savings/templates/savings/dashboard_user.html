@@ -256,7 +256,7 @@ button,a{font-family:inherit}
         <form method="POST" action="{% url 'replace_receipt' tx.id %}" enctype="multipart/form-data" class="mt-2">
           {% csrf_token %}
           <input type="file" name="screenshot" class="form-control mb-2" accept="image/png,image/jpeg,image/webp" required>
-          <input type="text" name="bank_reference" class="form-control mb-2" placeholder="Bank reference / session ID" value="{{ tx.bank_reference|default:'' }}">
+          <input type="text" name="bank_reference" class="form-control mb-2" placeholder="Session ID or Transaction No." value="{{ tx.bank_reference|default:'' }}">
           <button class="btn btn-warning btn-sm w-100">Upload real receipt</button>
         </form>
       </div>
@@ -413,7 +413,7 @@ button,a{font-family:inherit}
         <div class="mb-2"><label class="fw-bold">Upload real payment receipt</label>
           <div class="alert alert-info small mb-2">Upload your actual bank/app receipt. Edited images, chats or fake proofs will be rejected. JPG, PNG or WEBP, max 5MB.</div>
           <input type="file" name="screenshot" class="form-control" accept="image/png,image/jpeg,image/webp" required></div>
-        <div class="mb-2"><label class="fw-bold">Bank reference / session ID</label><input type="text" name="bank_reference" class="form-control" placeholder="Copy it from your receipt" required></div>
+        <div class="mb-2"><label class="fw-bold">Session ID or Transaction No.</label><input type="text" name="bank_reference" class="form-control" placeholder="Paste it from your receipt" required><div class="form-text">Use whichever your receipt shows.</div></div>
       </div>
       <div class="modal-footer">
         <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="payment_confirmed" value="yes" required><label class="form-check-label small">I confirm that I have transferred the money to the account above.</label></div>
@@ -441,7 +441,7 @@ button,a{font-family:inherit}
         <div class="mb-2"><label class="fw-bold">Upload real payment receipt</label>
           <div class="alert alert-info small mb-2">Upload your actual bank/app receipt. Fake screenshots, edited images or chats will be rejected. JPG, PNG or WEBP, max 5MB.</div>
           <input type="file" name="screenshot" class="form-control" accept="image/png,image/jpeg,image/webp" required></div>
-        <div class="mb-2"><label class="fw-bold">Bank reference / session ID</label><input type="text" name="bank_reference" class="form-control" placeholder="Copy it from your receipt" required></div>
+        <div class="mb-2"><label class="fw-bold">Session ID or Transaction No.</label><input type="text" name="bank_reference" class="form-control" placeholder="Paste it from your receipt" required><div class="form-text">Use whichever your receipt shows.</div></div>
       </div>
       <div class="modal-footer">
         <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="payment_confirmed" value="yes" required><label class="form-check-label small">I confirm that I have transferred the money to the account above.</label></div>
@@ -471,7 +471,7 @@ button,a{font-family:inherit}
         <div class="mb-2"><label class="fw-bold">Upload real payment receipt</label>
           <div class="alert alert-info small mb-2">Upload your original receipt. Edited images, fake proofs and chats will be rejected. JPG, PNG or WEBP, max 5MB.</div>
           <input type="file" name="screenshot" class="form-control" accept="image/png,image/jpeg,image/webp" required></div>
-        <div class="mb-2"><label class="fw-bold">Bank reference / session ID</label><input type="text" name="bank_reference" class="form-control" placeholder="Copy it from your receipt" required></div>
+        <div class="mb-2"><label class="fw-bold">Session ID or Transaction No.</label><input type="text" name="bank_reference" class="form-control" placeholder="Paste it from your receipt" required><div class="form-text">Use whichever your receipt shows.</div></div>
       </div>
       <div class="modal-footer">
         <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="payment_confirmed" value="yes" required><label class="form-check-label small">I confirm that I have transferred the money to the account above.</label></div>
@@ -586,7 +586,7 @@ button,a{font-family:inherit}
     <p><strong>Amount:</strong> ₦{{ tx.amount|floatformat:'2g' }}</p><p><strong>Plan:</strong> {{ tx.plan_type|title }}</p>
     <p><strong>Duration:</strong> {{ tx.duration_display }}</p><p><strong>Commission:</strong> ₦{{ tx.commission|floatformat:'2g' }}</p>
     <p><strong>Status:</strong> {{ tx.status|title }}</p><p><strong>Date:</strong> {{ tx.created_at|date:"M d, Y H:i" }}</p>
-    {% if tx.bank_reference %}<p><strong>Bank reference:</strong> {{ tx.bank_reference }}</p>{% endif %}
+    {% if tx.bank_reference %}<p><strong>Session ID / Transaction No.:</strong> {{ tx.bank_reference }}</p>{% endif %}
     {% if tx.receipt_flagged and tx.status == "pending" %}<div class="alert alert-warning small" style="white-space:pre-line">⚠️ {{ tx.receipt_flag_reasons }}</div>{% endif %}
     {% if tx.screenshot %}<img src="{{ tx.screenshot.url }}" class="img-fluid rounded mt-2" alt="Receipt">{% endif %}
   </div>
