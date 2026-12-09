@@ -2,17 +2,19 @@
 # IMPORTS
 # =====================================================
 
-import re
-import uuid
+import secrets
 import traceback
+import uuid
 from calendar import monthrange
+from collections import defaultdict
 from datetime import timedelta
 from decimal import Decimal, InvalidOperation
+from functools import wraps
 from io import BytesIO
+from urllib.parse import quote
 
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth import get_user_model, login, logout
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.forms import AuthenticationForm
@@ -23,7 +25,9 @@ from django.http import FileResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 
+from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.platypus import (
@@ -34,7 +38,6 @@ from reportlab.platypus import (
     TableStyle,
 )
 
-from .account_recovery import NOTE_TITLE, OTP_MINUTES
 from .forms import (
     ClientSignupForm,
     AdminSignupForm,
@@ -55,15 +58,38 @@ User = get_user_model()
 
 
 # =====================================================
-# SHARED HELPERS
+# SETTINGS FOR THIS FILE
 # =====================================================
 
-COMMISSION_RATES = {
-    "daily": Decimal("0.0322"),
-    "weekly": Decimal("0.04"),
-    "monthly": Decimal("0.05"),
+WHATSAPP_NUMBER = "2347076479800"
+
+WHATSAPP_TOPICS = {
+    "support": "Hello RescueJah, I need help with my account.",
+    "advisor": "Hello RescueJah, I would like to speak with a financial advisor.",
+    "review": "Hello RescueJah, I would like to share a review about your service.",
 }
 
+# Minimum amount, commission and allowed duration for each savings plan.
+PLAN_RULES = {
+    "daily": {"rate": Decimal("0.0322"), "min": Decimal("500"), "unit": "days", "max": 31},
+    "weekly": {"rate": Decimal("0.04"), "min": Decimal("5000"), "unit": "weeks", "max": 5},
+    "monthly": {"rate": Decimal("0.05"), "min": Decimal("10000"), "unit": "months", "max": 12},
+}
+
+COMMISSION_RATES = {plan: rule["rate"] for plan, rule in PLAN_RULES.items()}
+
+MAX_RECEIPT_BYTES = 5 * 1024 * 1024
+HISTORY_LIMIT = 60          # newest records shown per list on the client dashboard
+QUEUE_LIMIT = 150           # newest records shown per queue on owner / admin dashboards
+CLIENT_RECORD_LIMIT = 50    # records shown per client inside the admin dashboard
+
+# Old password-reset-code notifications are hidden from every notification list.
+HIDDEN_NOTE_WORD = "password reset"
+
+
+# =====================================================
+# SHARED HELPERS
+# =====================================================
 
 def is_owner(user):
     return user.is_authenticated and user.is_superuser
@@ -114,11 +140,108 @@ def duration_text(tx, empty="-"):
 
 
 def to_amount(value):
-    """Decimal from form text, or None when it is not a valid number."""
+    """Money from form text (2 decimals), or None when it is not a valid number."""
     try:
-        return Decimal(value)
-    except (InvalidOperation, TypeError):
+        amount = Decimal(str(value).strip())
+
+        if not amount.is_finite():
+            return None
+
+        return amount.quantize(Decimal("0.01"))
+
+    except (InvalidOperation, TypeError, ValueError):
         return None
+
+
+def to_int(value):
+    try:
+        return int(str(value).strip())
+    except (TypeError, ValueError):
+        return None
+
+
+def adjust_wallet(user_id, delta):
+    """
+    Adds (or subtracts) money from a client's wallet safely.
+    The row is locked so two requests cannot overwrite each other.
+    """
+    with transaction.atomic():
+        person = User.objects.select_for_update().get(pk=user_id)
+        person.wallet_balance = (person.wallet_balance or Decimal("0.00")) + delta
+        person.save(update_fields=["wallet_balance"])
+
+    return person
+
+
+def notify_staff(title, message):
+    """One notification for each active admin / owner."""
+    staff = User.objects.filter(is_staff=True, is_active=True)
+
+    Notification.objects.bulk_create([
+        Notification(user=person, title=title, message=message)
+        for person in staff
+    ])
+
+
+def visible_notifications(user):
+    """A person's own notifications, without old password-reset-code notices."""
+    return (
+        Notification.objects
+        .filter(user=user)
+        .exclude(title__icontains=HIDDEN_NOTE_WORD)
+        .order_by("-created_at")
+    )
+
+
+def safe_back(request, default):
+    """Go back to the page the person came from, only if it is on this site."""
+    target = request.META.get("HTTP_REFERER", "")
+
+    if target and url_has_allowed_host_and_scheme(
+        target, allowed_hosts={request.get_host()}
+    ):
+        return redirect(target)
+
+    return redirect(default)
+
+
+def back_to_dashboard(request):
+    """Owner goes back to the owner dashboard, admin to the admin dashboard."""
+
+    if request.user.is_superuser:
+        return redirect("owner_dashboard")
+
+    return redirect("admin_dashboard")
+
+
+def post_only(view):
+    """
+    Actions that change money or records must be sent as a POST form
+    (protected by the CSRF token). A plain link or an opened URL does nothing.
+    """
+
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+
+        if request.method != "POST":
+            messages.info(request, "Please use the buttons on the dashboard to do that.")
+            return back_to_dashboard(request)
+
+        return view(request, *args, **kwargs)
+
+    return wrapper
+
+
+def can_manage(actor, target):
+    """Owner can manage anyone except owners / themselves. Admins can manage clients only."""
+
+    if target.pk == actor.pk or target.is_superuser:
+        return False
+
+    if actor.is_superuser:
+        return True
+
+    return target.role == "client" and not target.is_staff
 
 
 def action_first(queryset, urgent_statuses, flagged_first=False):
@@ -145,24 +268,21 @@ def action_first(queryset, urgent_statuses, flagged_first=False):
 def refund_withdrawal(withdrawal):
     """
     A withdrawal takes the money from the client's wallet the moment it is
-    requested. If it is rejected or deleted before being paid, the money must
-    go back, and the matching withdrawal record must be voided so the client's
-    savings balance is correct again.
+    requested. If it is rejected before being paid, the money goes back and the
+    matching withdrawal record is voided so the savings balance is correct again.
 
-    Returns True when money was returned. Never refunds a paid withdrawal and
-    never refunds twice.
+    Call this inside transaction.atomic() with the withdrawal row locked.
+    Returns True when money was returned. Never refunds a paid withdrawal.
     """
     if withdrawal.status not in ("pending", "approved"):
         return False
 
-    user = withdrawal.user
-    user.wallet_balance = (user.wallet_balance or Decimal("0.00")) + withdrawal.amount
-    user.save()
+    adjust_wallet(withdrawal.user_id, withdrawal.amount)
 
     record = (
         Transaction.objects
         .filter(
-            user=user,
+            user_id=withdrawal.user_id,
             txn_type="withdraw",
             amount=withdrawal.amount,
             plan_type=withdrawal.withdrawal_type,
@@ -183,7 +303,7 @@ def refund_withdrawal(withdrawal):
 def attach_activity(user, savings_list, withdrawal_list, loan_list, today):
     """
     Works out a client's latest activity and pending items.
-    Returns True when the client was active today.
+    Lists must be newest first. Returns True when the client was active today.
     """
     latest_time = None
     latest_type = ""
@@ -199,18 +319,20 @@ def attach_activity(user, savings_list, withdrawal_list, loan_list, today):
 
     for label, items, note in groups:
 
-        latest = max(items, key=lambda x: x.created_at, default=None)
-
-        if latest is None:
+        if not items:
             continue
 
-        if latest_time is None or latest.created_at > latest_time:
-            latest_time = latest.created_at
-            latest_type = label
-            latest_status = latest.status
+        newest = items[0]
 
-        if latest.status.lower() == "pending":
-            pending += 1
+        if latest_time is None or newest.created_at > latest_time:
+            latest_time = newest.created_at
+            latest_type = label
+            latest_status = newest.status
+
+        waiting = sum(1 for item in items if (item.status or "").lower() == "pending")
+
+        if waiting:
+            pending += waiting
             notes.append(note)
 
     user.latest_activity = latest_type
@@ -219,10 +341,205 @@ def attach_activity(user, savings_list, withdrawal_list, loan_list, today):
     user.pending_actions = pending
     user.activity_notifications = notes
     user.active_today = (
-        latest_time is not None and latest_time.date() == today
+        latest_time is not None
+        and timezone.localtime(latest_time).date() == today
     )
 
     return user.active_today
+
+
+def attach_client_records(clients, today):
+    """
+    Loads every client's records in three queries (instead of three per client),
+    attaches them and works out activity. Returns how many clients were active today.
+    """
+    savings_by = defaultdict(list)
+    withdrawals_by = defaultdict(list)
+    loans_by = defaultdict(list)
+
+    for tx in (
+        Transaction.objects
+        .filter(txn_type="saving", user__role="client")
+        .select_related("card")
+        .order_by("-created_at")
+    ):
+        tx.duration_display = duration_text(tx)
+        savings_by[tx.user_id].append(tx)
+
+    for w in (
+        WithdrawalRequest.objects
+        .filter(user__role="client")
+        .select_related("user")
+        .order_by("-created_at")
+    ):
+        withdrawals_by[w.user_id].append(w)
+
+    for loan in LoanRequest.objects.filter(user__role="client").order_by("-created_at"):
+        loans_by[loan.user_id].append(loan)
+
+    active_today = 0
+
+    for client in clients:
+
+        s = savings_by.get(client.id, [])
+        w = withdrawals_by.get(client.id, [])
+        l = loans_by.get(client.id, [])
+
+        if attach_activity(client, s, w, l, today):
+            active_today += 1
+
+        client.savings_records = s[:CLIENT_RECORD_LIMIT]
+        client.withdrawal_records = w[:CLIENT_RECORD_LIMIT]
+        client.loan_records = l[:CLIENT_RECORD_LIMIT]
+
+    clients.sort(
+        key=lambda c: (
+            -c.pending_actions,
+            not c.active_today,
+            -(c.latest_activity_time.timestamp() if c.latest_activity_time else 0),
+        )
+    )
+
+    return active_today
+
+
+def financial_totals():
+    """Platform totals used by the owner and admin dashboards."""
+
+    approved_savings = Transaction.objects.filter(txn_type="saving", status="approved")
+
+    total_savings = total_of(approved_savings)
+    total_commission = total_of(approved_savings, "commission")
+
+    total_withdrawals = total_of(
+        WithdrawalRequest.objects.filter(status__in=["approved", "paid"])
+    )
+
+    # money only reaches a client's wallet when a loan is disbursed
+    total_loans = total_of(LoanRequest.objects.filter(status="disbursed"))
+
+    return {
+        "total_savings": total_savings,
+        "total_commission": total_commission,
+        "total_withdrawals": total_withdrawals,
+        "total_loans": total_loans,
+        "total_balance": (
+            total_savings + total_loans - total_withdrawals - total_commission
+        ),
+    }
+
+
+def queue_data():
+    """The three approval queues plus the counts shown on the sidebar badges."""
+
+    savings = Transaction.objects.filter(txn_type="saving").select_related("user", "card")
+    withdrawals = WithdrawalRequest.objects.select_related("user")
+    loans = LoanRequest.objects.select_related("user")
+
+    savings_queue = list(action_first(savings, ["pending"], flagged_first=True)[:QUEUE_LIMIT])
+
+    for tx in savings_queue:
+        tx.duration_display = duration_text(tx)
+
+    return {
+        "savings_queue": savings_queue,
+        "withdrawal_queue": list(action_first(withdrawals, ["pending", "approved"])[:QUEUE_LIMIT]),
+        "loan_queue": list(action_first(loans, ["pending", "approved"])[:QUEUE_LIMIT]),
+
+        "pending_savings_count": savings.filter(status="pending").count(),
+        "flagged_savings_count": savings.filter(status="pending", receipt_flagged=True).count(),
+        "pending_withdrawals_count": withdrawals.filter(status="pending").count(),
+        "approved_withdrawals_count": withdrawals.filter(status="approved").count(),
+        "pending_loans_count": loans.filter(status="pending").count(),
+        "approved_loans_count": loans.filter(status="approved").count(),
+    }
+
+
+# ---------- savings approval (shared by admin and owner) ----------
+
+def approve_saving_payment(tx_id, approver, title):
+    """
+    Approves a pending savings payment: sets commission, credits the wallet,
+    notifies the client. The row is locked so it can only be credited once.
+    Returns (True, text) or (False, text).
+    """
+    with transaction.atomic():
+
+        tx = (
+            Transaction.objects
+            .select_for_update(of=("self",))
+            .filter(pk=tx_id, txn_type="saving")
+            .first()
+        )
+
+        if tx is None:
+            return False, "Savings payment not found."
+
+        if tx.status != "pending":
+            return False, f"This payment is already {tx.status}."
+
+        commission = commission_for(plan_of(tx), tx.amount)
+        net_amount = tx.amount - commission
+
+        tx.commission = commission
+        tx.status = "approved"
+        tx.is_verified = True
+        tx.approved_by = approver
+        tx.approved_at = timezone.now()
+        tx.save()
+
+        adjust_wallet(tx.user_id, net_amount)
+
+        Notification.objects.create(
+            user_id=tx.user_id,
+            title=title,
+            message=(
+                f"Your savings payment of ₦{tx.amount:,.2f} has been approved.\n\n"
+                f"Commission Deducted: ₦{commission:,.2f}\n"
+                f"Wallet Credited: ₦{net_amount:,.2f}"
+            ),
+        )
+
+    return True, "Savings approved successfully."
+
+
+def reject_saving_payment(tx_id, title, text):
+    with transaction.atomic():
+
+        tx = (
+            Transaction.objects
+            .select_for_update(of=("self",))
+            .filter(pk=tx_id, txn_type="saving")
+            .first()
+        )
+
+        if tx is None:
+            return False, "Savings payment not found."
+
+        if tx.status != "pending":
+            return False, f"Only a pending payment can be rejected. This one is {tx.status}."
+
+        tx.status = "rejected"
+        tx.save()
+
+        Notification.objects.create(user_id=tx.user_id, title=title, message=text)
+
+    return True, "Savings rejected."
+
+
+def delete_rejected_saving(tx_id):
+    tx = Transaction.objects.filter(pk=tx_id, txn_type="saving").first()
+
+    if tx is None:
+        return False, "Savings record not found."
+
+    if tx.status != "rejected":
+        return False, "Only a rejected savings record can be deleted."
+
+    name, amount = tx.user.username, tx.amount
+    tx.delete()
+
+    return True, f"Savings record of ₦{amount:,.2f} for {name} was deleted."
 
 
 # =====================================================
@@ -239,7 +556,7 @@ def owner_setup(request, setup_key):
 
     configured_key = getattr(settings, "OWNER_SETUP_KEY", "")
 
-    if not configured_key or setup_key != configured_key:
+    if not configured_key or not secrets.compare_digest(str(setup_key), str(configured_key)):
         return render(
             request,
             "savings/owner_setup_error.html",
@@ -336,7 +653,19 @@ def news_detail(request, pk):
 
 
 def contact_whatsapp(request):
-    return redirect("https://wa.me/2347076479800")
+    """
+    Opens WhatsApp with a ready message.
+    Use  ?topic=advisor  or  ?topic=review  (anything else opens general support).
+    """
+
+    topic = request.GET.get("topic", "support")
+
+    text = WHATSAPP_TOPICS.get(topic, WHATSAPP_TOPICS["support"])
+
+    if request.user.is_authenticated:
+        text += f" My username is {request.user.username}."
+
+    return redirect(f"https://wa.me/{WHATSAPP_NUMBER}?text={quote(text)}")
 
 
 # =====================================================
@@ -383,6 +712,11 @@ def admin_signup(request):
         admin.is_verified = False
         admin.save()
 
+        notify_staff(
+            "🛡️ New admin request",
+            f"{admin.username} asked to become an admin and is waiting for approval.",
+        )
+
         messages.success(
             request,
             "Admin registration submitted. Wait for owner verification before login.",
@@ -428,12 +762,14 @@ def login_view(request):
             )
             return render(request, "savings/login.html", {"form": form})
 
-        if form.is_valid():
+        valid = form.is_valid()
+
+        if valid:
             cache.delete(key)
         else:
             cache.set(key, cache.get(key, 0) + 1, 900)
 
-        if form.is_valid():
+        if valid:
 
             user = form.get_user()
 
@@ -495,6 +831,104 @@ def logout_view(request):
 
 
 # =====================================================
+# 🔔 CLIENT REMINDERS
+# =====================================================
+
+# plan, days in one unit, duration field, how long after the end we keep reminding
+REMINDER_PLANS = (
+    ("daily", 1, "days", 14),
+    ("weekly", 7, "weeks", 21),
+    ("monthly", 30, "months", 45),
+)
+
+
+def build_reminders(user, today):
+    """
+    Useful reminders for a client:
+      - a payment waiting for approval (or one that needs a real receipt)
+      - a savings plan whose paid period has ended, so it is time to save again
+    Each reminder has a key so the client can mark it as read.
+    """
+    items = []
+    pending_plans = set()
+
+    pending = (
+        Transaction.objects
+        .filter(user=user, txn_type="saving", status="pending")
+        .select_related("card")
+        .order_by("-created_at")[:10]
+    )
+
+    for tx in pending:
+
+        plan = plan_of(tx) or "savings"
+        pending_plans.add(plan)
+
+        if tx.receipt_flagged:
+            message = (
+                f"Your {plan} payment of ₦{tx.amount:,.2f} needs a real receipt. "
+                f"Open History to upload it."
+            )
+        else:
+            message = (
+                f"Your {plan} savings payment of ₦{tx.amount:,.2f} "
+                f"is waiting for approval."
+            )
+
+        items.append({
+            "key": f"pending-{tx.id}-{int(bool(tx.receipt_flagged))}",
+            "message": message,
+            "created_at": tx.created_at,
+        })
+
+    approved = list(
+        Transaction.objects
+        .filter(
+            user=user,
+            txn_type="saving",
+            status="approved",
+            created_at__date__gte=today - timedelta(days=450),
+        )
+        .select_related("card")
+    )
+
+    for plan, unit_days, field, window in REMINDER_PLANS:
+
+        if plan in pending_plans:
+            continue
+
+        ends = []
+
+        for tx in approved:
+
+            if plan_of(tx) != plan:
+                continue
+
+            start = timezone.localtime(tx.created_at).date()
+            count = getattr(tx, field) or 1
+
+            ends.append(start + timedelta(days=unit_days * count - 1))
+
+        if not ends:
+            continue
+
+        end = max(ends)
+        late = (today - end).days
+
+        if 0 < late <= window:
+            items.append({
+                "key": f"{plan}-due-{end.isoformat()}",
+                "message": (
+                    f"Your {plan} savings period ended on {end:%b %d}. "
+                    f"Tap Start savings to continue."
+                ),
+                "created_at": None,
+            })
+
+    return items
+
+
+# =====================================================
 # 📊 CLIENT DASHBOARD
 # =====================================================
 
@@ -503,32 +937,41 @@ def dashboard(request):
 
     user = request.user
 
+    # staff accounts have their own dashboards
+    if user.is_superuser:
+        return redirect("owner_dashboard")
+
+    if user.is_staff:
+        return redirect("admin_dashboard")
+
+    today = timezone.localdate()
+
     # ---------- records ----------
 
-    transactions = (
+    all_savings = (
         Transaction.objects
-        .filter(user=user)
+        .filter(user=user, txn_type="saving")
         .select_related("card")
         .order_by("-created_at")
     )
 
-    savings_transactions = transactions.filter(txn_type="saving")
+    withdrawal_qs = WithdrawalRequest.objects.filter(user=user).order_by("-created_at")
+    loan_qs = LoanRequest.objects.filter(user=user).order_by("-created_at")
 
-    withdrawal_transactions = (
-        WithdrawalRequest.objects.filter(user=user).order_by("-created_at")
-    )
+    savings_transactions = list(all_savings[:HISTORY_LIMIT])
+    withdrawal_transactions = list(withdrawal_qs[:HISTORY_LIMIT])
+    loan_transactions = list(loan_qs[:HISTORY_LIMIT])
 
-    loan_transactions = (
-        LoanRequest.objects.filter(user=user).order_by("-created_at")
-    )
+    for tx in savings_transactions:
+        tx.duration_display = duration_text(tx)
 
     # ---------- notifications ----------
 
-    notifications = (
-        Notification.objects.filter(user=user).order_by("-created_at")
-    )
+    notification_qs = visible_notifications(user)
 
-    unread_notifications = notifications.filter(is_read=False).count()
+    unread_notifications = notification_qs.filter(is_read=False).count()
+
+    notifications = list(notification_qs[:50])
 
     latest_payout = (
         Transaction.objects
@@ -537,13 +980,11 @@ def dashboard(request):
         .first()
     )
 
-    # ---------- savings totals ----------
+    # ---------- balances ----------
 
-    approved_savings = savings_transactions.filter(status="approved")
+    approved_savings = all_savings.filter(status="approved")
 
-    total_savings = total_of(approved_savings)
-
-    withdraw_transactions = Transaction.objects.filter(
+    withdrawn_records = Transaction.objects.filter(
         user=user,
         txn_type="withdraw",
         status="approved",
@@ -551,97 +992,57 @@ def dashboard(request):
 
     plan_balances = {}
 
-    for plan in ("daily", "weekly", "monthly"):
+    for plan in PLAN_RULES:
 
         saved = total_of(approved_savings.filter(plan_type=plan))
-        withdrawn = total_of(withdraw_transactions.filter(plan_type=plan))
+        withdrawn = total_of(withdrawn_records.filter(plan_type=plan))
 
         plan_balances[plan] = max(saved - withdrawn, Decimal("0.00"))
 
-    # ---------- withdrawals / loans ----------
+    total_savings = total_of(approved_savings)
 
-    approved_withdrawals = withdrawal_transactions.filter(
-        status__in=["approved", "paid"]
-    )
+    total_withdrawn = total_of(withdrawal_qs.filter(status__in=["approved", "paid"]))
 
-    total_withdrawals = total_of(approved_withdrawals)
+    total_borrowed = total_of(loan_qs.filter(status="disbursed"))
 
-    approved_loans = loan_transactions.filter(status__in=["approved", "disbursed"])
-
-    total_loans = total_of(approved_loans)
-
-    total_commission = total_of(approved_savings, "commission")
-
-    wallet_balance = (
-        total_savings + total_loans - total_withdrawals - total_commission
-    )
+    # the same balance the Withdraw button checks against
+    wallet_balance = user.wallet_balance or Decimal("0.00")
 
     # ---------- reminders ----------
 
-    reminders = []
+    read_keys = set(request.session.get("read_reminders", []))
 
-    read_reminders = request.session.get("read_reminders", [])
+    reminders = [r for r in build_reminders(user, today) if r["key"] not in read_keys]
 
-    for tx in savings_transactions:
-
-        if str(tx.id) in read_reminders:
-            continue
-
-        plan = tx.plan_type
-
-        if not plan and tx.card:
-            plan = tx.card.frequency
-
-        if tx.status == "approved":
-            reminders.append({
-                "id": tx.id,
-                "message": f"Your {plan} savings of ₦{tx.amount} is active.",
-            })
-
-        elif tx.status == "pending":
-            reminders.append({
-                "id": tx.id,
-                "message": (
-                    f"Your {plan} savings payment of ₦{tx.amount} "
-                    f"is waiting for approval."
-                ),
-            })
-
-    # ---------- duration text ----------
-
-    for tx in savings_transactions:
-        tx.duration_display = duration_text(tx)
-
-    # ---------- monthly progress ----------
-
-    today = timezone.now().date()
+    # ---------- monthly daily-savings progress ----------
 
     days_in_month = monthrange(today.year, today.month)[1]
 
-    this_month = approved_savings.filter(
+    daily_this_month = approved_savings.filter(
+        plan_type="daily",
         created_at__year=today.year,
         created_at__month=today.month,
     )
 
-    saved_days = this_month.filter(plan_type="daily").count()
+    saved_days = (
+        (daily_this_month.aggregate(n=Sum("days"))["n"] or 0)
+        + daily_this_month.filter(days__isnull=True).count()
+    )
+
+    saved_days = min(saved_days, days_in_month)
 
     progress = int((saved_days / days_in_month) * 100) if days_in_month else 0
 
-    if progress >= 100:
+    if not approved_savings.filter(plan_type="daily").exists():
+        monthly_status = ""
+    elif saved_days >= days_in_month:
         monthly_status = "Completed"
-    elif progress >= 70:
+    elif saved_days >= today.day:
         monthly_status = "Active"
     else:
         monthly_status = "Behind"
 
-    weekly_total = this_month.filter(plan_type="weekly").count()
-    weekly_progress = min(int((weekly_total / 5) * 100), 100)
-
-    monthly_total = this_month.filter(plan_type="monthly").count()
-    monthly_plan_progress = min(monthly_total * 100, 100)
-
     context = {
-        "transactions": transactions,
         "savings_transactions": savings_transactions,
         "withdrawal_transactions": withdrawal_transactions,
         "loan_transactions": loan_transactions,
@@ -649,27 +1050,21 @@ def dashboard(request):
         "notifications": notifications,
         "unread_notifications": unread_notifications,
         "latest_payout": latest_payout,
+
         "wallet_balance": wallet_balance,
 
         "saved_days": saved_days,
         "days_in_month": days_in_month,
         "progress": progress,
         "monthly_status": monthly_status,
-        "weekly_progress": weekly_progress,
-        "monthly_plan_progress": monthly_plan_progress,
 
         "total_savings": total_savings,
         "daily_savings": plan_balances["daily"],
         "weekly_savings": plan_balances["weekly"],
         "monthly_savings": plan_balances["monthly"],
 
-        "total_withdrawals": total_withdrawals,
-        "total_withdrawn": total_withdrawals,
-
-        "total_loans": total_loans,
-        "total_borrowed": total_loans,
-
-        "total_commission": total_commission,
+        "total_withdrawn": total_withdrawn,
+        "total_borrowed": total_borrowed,
 
         "reminders": reminders,
         "reminder_count": len(reminders),
@@ -687,26 +1082,22 @@ def mark_notifications_read(request):
 
     Notification.objects.filter(user=request.user, is_read=False).update(is_read=True)
 
-    return redirect(request.META.get("HTTP_REFERER", "dashboard"))
+    return safe_back(request, "dashboard")
 
 
 @login_required
 def mark_reminders_read(request):
 
-    reminder_ids = Transaction.objects.filter(
-        user=request.user,
-        txn_type="saving",
-    ).values_list("id", flat=True)
+    read = set(request.session.get("read_reminders", []))
 
-    existing_read = set(request.session.get("read_reminders", []))
+    for reminder in build_reminders(request.user, timezone.localdate()):
+        read.add(reminder["key"])
 
-    for reminder_id in reminder_ids:
-        existing_read.add(str(reminder_id))
-
-    request.session["read_reminders"] = list(existing_read)
+    # keep the session small
+    request.session["read_reminders"] = list(read)[-200:]
     request.session.modified = True
 
-    return redirect(request.META.get("HTTP_REFERER", "dashboard"))
+    return safe_back(request, "dashboard")
 
 
 # =====================================================
@@ -714,14 +1105,19 @@ def mark_reminders_read(request):
 # =====================================================
 
 @login_required
+@user_passes_test(is_admin_or_owner)
 def create_savings_plan(request):
 
     if request.method != "POST":
         return redirect("dashboard")
 
-    name = request.POST.get("name", "")
+    name = request.POST.get("name", "").strip()
     frequency = request.POST.get("frequency", "")
-    amount = to_amount(request.POST.get("amount", "0")) or Decimal("0.00")
+    amount = to_amount(request.POST.get("amount", "0"))
+
+    if not name or frequency not in PLAN_RULES or amount is None or amount <= 0:
+        messages.error(request, "Enter a name, a valid plan type and an amount.")
+        return back_to_dashboard(request)
 
     SavingsCard.objects.create(
         name=name,
@@ -732,13 +1128,13 @@ def create_savings_plan(request):
 
     messages.success(request, "Savings plan created successfully.")
 
-    return redirect("dashboard")
+    return back_to_dashboard(request)
 
 
 @login_required
 def start_saving(request, card_id):
 
-    card = get_object_or_404(SavingsCard, id=card_id)
+    card = get_object_or_404(SavingsCard, id=card_id, active=True)
 
     if request.method == "POST":
 
@@ -746,6 +1142,10 @@ def start_saving(request, card_id):
 
         if not screenshot:
             messages.error(request, "Please upload payment receipt screenshot.")
+            return redirect("start_saving", card_id=card.id)
+
+        if screenshot.size > MAX_RECEIPT_BYTES:
+            messages.error(request, "Receipt is too large. Maximum size is 5MB.")
             return redirect("start_saving", card_id=card.id)
 
         amount = to_amount(request.POST.get("amount"))
@@ -796,6 +1196,14 @@ def start_saving(request, card_id):
             notes=f"Savings plan: {card.name}",
         )
 
+        flag_note = " ⚠️ Receipt flagged." if check["soft"] else ""
+
+        notify_staff(
+            "💰 New Savings Payment",
+            f"{request.user.username} submitted ₦{amount:,.2f} "
+            f"{card.frequency} savings payment.{flag_note}",
+        )
+
         messages.success(
             request,
             "Payment submitted successfully. Waiting for approval.",
@@ -808,16 +1216,18 @@ def start_saving(request, card_id):
 
 @login_required
 def payment_process(request):
+    """
+    Confirmation page after a payment is submitted.
+    It never changes a payment's status, so an approved payment can't be reset.
+    """
 
     txn = Transaction.objects.filter(
         reference=request.GET.get("txn"),
         user=request.user,
+        txn_type="saving",
     ).first()
 
-    if request.method == "POST" and txn:
-
-        txn.status = "pending"
-        txn.save()
+    if request.method == "POST":
 
         messages.success(request, "Payment submitted successfully.")
 
@@ -828,35 +1238,33 @@ def payment_process(request):
 
 @login_required
 def request_pay(request, card_id):
+    """
+    Old withdrawal page. It did not check the balance or take the money out,
+    so withdrawals now go only through the Withdraw form on the dashboard.
+    """
 
-    card = get_object_or_404(SavingsCard, id=card_id)
+    messages.info(request, "Please use the Withdraw button on your dashboard.")
 
-    if request.method == "POST":
-
-        WithdrawalRequest.objects.create(
-            user=request.user,
-            amount=card.amount,
-            status="pending",
-        )
-
-        Transaction.objects.create(
-            user=request.user,
-            txn_type="withdraw",
-            amount=card.amount,
-            status="pending",
-            reference=str(uuid.uuid4()),
-            notes=f"Withdrawal from {card.name}",
-        )
-
-        messages.success(request, "Withdrawal request submitted.")
-
-        return redirect("dashboard")
-
-    return render(request, "savings/request_pay.html", {"card": card})
+    return redirect("dashboard")
 
 
 @login_required
 def request_loan(request):
+
+    if request.user.is_staff:
+        return back_to_dashboard(request)
+
+    already_open = LoanRequest.objects.filter(
+        user=request.user,
+        status__in=["pending", "approved"],
+    ).exists()
+
+    if already_open:
+        messages.warning(
+            request,
+            "You already have a loan request in progress. Please wait for it to be completed.",
+        )
+        return redirect("dashboard")
 
     form = LoanRequestForm(request.POST or None)
 
@@ -876,6 +1284,11 @@ def request_loan(request):
             notes="Loan request",
         )
 
+        notify_staff(
+            "🏦 New Loan Request",
+            f"{request.user.username} requested a loan of ₦{loan.amount:,.2f}.",
+        )
+
         messages.success(request, "Loan request submitted.")
 
         return redirect("dashboard")
@@ -884,253 +1297,379 @@ def request_loan(request):
 
 
 # =====================================================
+# 💰 REQUEST DEPOSIT (client savings form)
+# =====================================================
+
+@login_required
+def request_deposit(request):
+
+    if request.method != "POST":
+        return redirect("dashboard")
+
+    plan_type = request.POST.get("plan_type")
+    rule = PLAN_RULES.get(plan_type)
+
+    if rule is None:
+        messages.error(request, "Please choose a savings plan.")
+        return redirect("dashboard")
+
+    screenshot = request.FILES.get("screenshot")
+
+    # ---------- amount ----------
+
+    amount = to_amount(request.POST.get("amount"))
+
+    if amount is None:
+        messages.error(request, "Invalid amount.")
+        return redirect("dashboard")
+
+    if amount < rule["min"]:
+        messages.error(
+            request,
+            f"The minimum for the {plan_type} plan is ₦{rule['min']:,.0f}.",
+        )
+        return redirect("dashboard")
+
+    # ---------- duration ----------
+
+    count = to_int(request.POST.get(rule["unit"]))
+
+    if count is None or not 1 <= count <= rule["max"]:
+        messages.error(request, "Please choose a valid savings duration.")
+        return redirect("dashboard")
+
+    # ---------- confirmation ----------
+
+    if request.POST.get("payment_confirmed") != "yes":
+        messages.error(request, "Please confirm payment before submitting.")
+        return redirect("dashboard")
+
+    # ---------- receipt ----------
+
+    if not screenshot:
+        messages.error(request, "Upload your payment receipt.")
+        return redirect("dashboard")
+
+    if screenshot.size > MAX_RECEIPT_BYTES:
+        messages.error(request, "Receipt is too large. Maximum size is 5MB.")
+        return redirect("dashboard")
+
+    # Session ID or Transaction No. from the receipt
+    bank_reference = request.POST.get("bank_reference", "").strip()
+
+    if not bank_reference:
+        messages.error(request, "Enter the Session ID or Transaction No. from your receipt.")
+        return redirect("dashboard")
+
+    try:
+        check = analyze_receipt(screenshot, bank_reference)
+    except ReceiptError as e:
+        messages.error(request, str(e))
+        return redirect("dashboard")
+
+    if check["hard"]:
+        messages.error(
+            request,
+            " ".join(check["hard"]) + " Upload your own real receipt.",
+        )
+        return redirect("dashboard")
+
+    # ---------- save ----------
+
+    try:
+        Transaction.objects.create(
+            user=request.user,
+            txn_type="saving",
+            amount=amount,
+            plan_type=plan_type,
+            commission=commission_for(plan_type, amount),
+            days=count if plan_type == "daily" else None,
+            weeks=count if plan_type == "weekly" else None,
+            months=count if plan_type == "monthly" else None,
+            screenshot=screenshot,
+            bank_reference=bank_reference,
+            receipt_hash=check["sha"],
+            receipt_phash=check["phash"],
+            receipt_flagged=bool(check["soft"]),
+            receipt_flag_reasons="\n".join(check["soft"]),
+            status="pending",
+            reference=str(uuid.uuid4()),
+        )
+
+    except Exception as e:
+
+        traceback.print_exc()
+
+        messages.error(request, f"Payment upload failed: {e}")
+
+        return redirect("dashboard")
+
+    # ---------- notify staff ----------
+
+    flag_note = " ⚠️ Receipt flagged." if check["soft"] else ""
+
+    notify_staff(
+        "💰 New Savings Payment",
+        f"{request.user.username} submitted ₦{amount:,.2f} "
+        f"{plan_type} savings payment.{flag_note}",
+    )
+
+    messages.success(
+        request,
+        "Savings payment submitted and awaiting verification.",
+    )
+
+    return redirect("dashboard")
+
+
+# =====================================================
+# 🧾 REPLACE A FLAGGED RECEIPT
+# =====================================================
+
+@login_required
+def replace_receipt(request, pk):
+
+    tx = get_object_or_404(
+        Transaction, pk=pk, user=request.user, txn_type="saving", status="pending"
+    )
+
+    if request.method != "POST":
+        return redirect("dashboard")
+
+    f = request.FILES.get("screenshot")
+
+    if not f:
+        messages.error(request, "Please choose the receipt image to upload.")
+        return redirect("dashboard")
+
+    if f.size > MAX_RECEIPT_BYTES:
+        messages.error(request, "Receipt is too large. Maximum size is 5MB.")
+        return redirect("dashboard")
+
+    ref = request.POST.get("bank_reference", "").strip()
+
+    try:
+        check = analyze_receipt(f, ref, exclude_id=tx.pk)
+    except ReceiptError as e:
+        messages.error(request, str(e))
+        return redirect("dashboard")
+
+    if check["hard"]:
+        messages.error(request, " ".join(check["hard"]))
+        return redirect("dashboard")
+
+    tx.screenshot = f
+    tx.bank_reference = ref or tx.bank_reference
+    tx.receipt_hash = check["sha"]
+    tx.receipt_phash = check["phash"]
+    tx.receipt_flagged = bool(check["soft"])
+    tx.receipt_flag_reasons = "\n".join(check["soft"])
+    tx.save()
+
+    notify_staff(
+        "🧾 Receipt replaced",
+        f"{request.user.username} uploaded a new receipt for a pending "
+        f"₦{tx.amount:,.2f} savings payment.",
+    )
+
+    messages.success(request, "Receipt replaced. Waiting for verification.")
+
+    return redirect("dashboard")
+
+
+# =====================================================
+# 💸 CLIENT WITHDRAWAL
+# =====================================================
+
+@login_required
+def withdraw_view(request):
+
+    if request.method != "POST":
+        return redirect("dashboard")
+
+    user = request.user
+
+    amount = to_amount(request.POST.get("amount"))
+
+    if amount is None:
+        messages.error(request, "Invalid amount.")
+        return redirect("dashboard")
+
+    if amount < Decimal("100"):
+        messages.error(request, "The minimum withdrawal is ₦100.")
+        return redirect("dashboard")
+
+    withdrawal_type = request.POST.get("withdrawal_type")
+
+    if withdrawal_type not in PLAN_RULES:
+        messages.error(request, "Please select a withdrawal type.")
+        return redirect("dashboard")
+
+    bank_name = request.POST.get("bank", "").strip()
+    account_number = request.POST.get("account", "").strip()
+    phone_number = request.POST.get("phone_number", "").strip()
+
+    if not bank_name:
+        messages.error(request, "Enter your bank name.")
+        return redirect("dashboard")
+
+    if not (account_number.isdigit() and len(account_number) == 10):
+        messages.error(request, "Account number must be exactly 10 digits.")
+        return redirect("dashboard")
+
+    if not phone_number:
+        messages.error(request, "Enter your phone number.")
+        return redirect("dashboard")
+
+    error = None
+
+    with transaction.atomic():
+
+        # lock the wallet so two requests cannot both spend the same money
+        person = User.objects.select_for_update().get(pk=user.pk)
+
+        total_saved = total_of(
+            Transaction.objects.filter(
+                user=person,
+                txn_type="saving",
+                plan_type=withdrawal_type,
+                status="approved",
+            )
+        )
+
+        total_withdrawn = total_of(
+            Transaction.objects.filter(
+                user=person,
+                txn_type="withdraw",
+                plan_type=withdrawal_type,
+                status="approved",
+            )
+        )
+
+        wallet = person.wallet_balance or Decimal("0.00")
+
+        if amount > total_saved - total_withdrawn:
+            error = f"Insufficient {withdrawal_type.title()} savings balance."
+
+        elif amount > wallet:
+            error = "Insufficient available wallet balance."
+
+        else:
+
+            WithdrawalRequest.objects.create(
+                user=person,
+                amount=amount,
+                withdrawal_type=withdrawal_type,
+                bank_name=bank_name,
+                account_number=account_number,
+                phone_number=phone_number,
+                status="pending",
+            )
+
+            Transaction.objects.create(
+                user=person,
+                txn_type="withdraw",
+                amount=amount,
+                plan_type=withdrawal_type,
+                reference=(
+                    f"WD-{timezone.now().strftime('%Y%m%d%H%M%S')}"
+                    f"-{person.id}-{uuid.uuid4().hex[:6]}"
+                ),
+                status="approved",
+                is_verified=True,
+            )
+
+            person.wallet_balance = wallet - amount
+            person.save(update_fields=["wallet_balance"])
+
+    if error:
+        messages.error(request, error)
+        return redirect("dashboard")
+
+    notify_staff(
+        "💸 New Withdrawal Request",
+        f"{user.username} requested a withdrawal of ₦{amount:,.2f} "
+        f"from {withdrawal_type} savings.",
+    )
+
+    messages.success(request, "Withdrawal request submitted successfully.")
+
+    return redirect("dashboard")
+
+
+# =====================================================
 # 📊 ADMIN DASHBOARD
 # =====================================================
 
-@staff_member_required
+@login_required
+@user_passes_test(is_admin_or_owner)
 def admin_dashboard(request):
 
-    today = timezone.now().date()
+    today = timezone.localdate()
 
-    # ---------- client users ----------
+    # ---------- clients with their records ----------
 
-    users = list(User.objects.filter(is_staff=False, is_superuser=False))
+    clients = list(User.objects.filter(role="client"))
 
-    # ---------- records ----------
+    active_clients_today = attach_client_records(clients, today)
 
-    transactions = (
-        Transaction.objects
-        .select_related("user", "card")
-        .order_by("-created_at")
-    )
+    # ---------- this person's own notifications ----------
 
-    savings = transactions.filter(txn_type="saving")
+    notification_qs = visible_notifications(request.user)
 
-    withdrawals = (
-        WithdrawalRequest.objects.select_related("user").order_by("-created_at")
-    )
+    unread_notifications = notification_qs.filter(is_read=False).count()
 
-    loans = LoanRequest.objects.select_related("user").order_by("-created_at")
+    notifications = list(notification_qs[:100])
 
-    active_clients_today = 0
+    context = {
+        "users": clients,
+        "total_users": len(clients),
+        "active_clients_today": active_clients_today,
 
-    # ---------- build user records ----------
+        "notifications": notifications,
+        "unread_notifications": unread_notifications,
+    }
 
-    for user in users:
+    context.update(financial_totals())
+    context.update(queue_data())
 
-        user_savings = list(savings.filter(user=user))
-
-        for s in user_savings:
-            s.duration_display = duration_text(s)
-
-        user.savings_records = user_savings
-        user.withdrawal_records = list(withdrawals.filter(user=user))
-        user.loan_records = list(loans.filter(user=user))
-
-        if attach_activity(
-            user,
-            user.savings_records,
-            user.withdrawal_records,
-            user.loan_records,
-            today,
-        ):
-            active_clients_today += 1
-
-    users.sort(
-        key=lambda u: (
-            -u.pending_actions,
-            not u.active_today,
-            -(u.latest_activity_time.timestamp() if u.latest_activity_time else 0),
-        )
-    )
-
-    total_users = len(users)
-
-    # ---------- notifications ----------
-
-    notifications = Notification.objects.order_by("-created_at")
-
-    unread_notifications = Notification.objects.filter(is_read=False).count()
-
-    # ---------- financial totals ----------
-
-    total_savings = total_of(savings.filter(status="approved"))
-
-    total_withdrawals = total_of(
-        withdrawals.filter(status__in=["approved", "paid"])
-    )
-
-    total_loans = total_of(loans.filter(status__in=["approved", "disbursed"]))
-
-    total_commission = total_of(savings.filter(status="approved"), "commission")
-
-    total_balance = (
-        total_savings + total_loans - total_withdrawals - total_commission
-    )
-
-    # ---------- queues for the dashboard tabs (action needed first) ----------
-
-    savings_queue = action_first(savings, ["pending"], flagged_first=True)[:150]
-    withdrawal_queue = action_first(withdrawals, ["pending", "approved"])[:150]
-    loan_queue = action_first(loans, ["pending", "approved"])[:150]
-
-    pending_savings_count = savings.filter(status__iexact="pending").count()
-    flagged_savings_count = savings.filter(
-        status__iexact="pending", receipt_flagged=True
-    ).count()
-    pending_withdrawals_count = withdrawals.filter(status__iexact="pending").count()
-    approved_withdrawals_count = withdrawals.filter(status__iexact="approved").count()
-    pending_loans_count = loans.filter(status__iexact="pending").count()
-    approved_loans_count = loans.filter(status__iexact="approved").count()
-
-    # ---------- today's activity ----------
-
-    today_savings = savings.filter(created_at__date=today).count()
-    today_withdrawals = withdrawals.filter(created_at__date=today).count()
-    today_loans = loans.filter(created_at__date=today).count()
-
-    # ---------- transaction counts ----------
-
-    total_transactions = transactions.count()
-    approved_transactions = transactions.filter(status__iexact="approved").count()
-    pending_transactions = transactions.filter(status__iexact="pending").count()
-    rejected_transactions = transactions.filter(status__iexact="rejected").count()
-
-    total_savings_plans = SavingsCard.objects.filter(active=True).count()
-
-    return render(
-        request,
-        "savings/admin_dashboard.html",
-        {
-            "users": users,
-
-            "transactions": transactions,
-            "savings": savings,
-            "withdrawals": withdrawals,
-            "loans": loans,
-
-            "savings_queue": savings_queue,
-            "withdrawal_queue": withdrawal_queue,
-            "loan_queue": loan_queue,
-            "flagged_savings_count": flagged_savings_count,
-            "approved_withdrawals_count": approved_withdrawals_count,
-            "approved_loans_count": approved_loans_count,
-
-            "notifications": notifications,
-            "unread_notifications": unread_notifications,
-
-            "total_users": total_users,
-            "active_clients_today": active_clients_today,
-
-            "total_savings": total_savings,
-            "total_withdrawals": total_withdrawals,
-            "total_loans": total_loans,
-            "total_commission": total_commission,
-            "total_balance": total_balance,
-
-            "pending_savings_count": pending_savings_count,
-            "pending_withdrawals_count": pending_withdrawals_count,
-            "pending_loans_count": pending_loans_count,
-
-            "today_savings": today_savings,
-            "today_withdrawals": today_withdrawals,
-            "today_loans": today_loans,
-
-            "total_transactions": total_transactions,
-            "approved_transactions": approved_transactions,
-            "pending_transactions": pending_transactions,
-            "rejected_transactions": rejected_transactions,
-
-            "total_savings_plans": total_savings_plans,
-        },
-    )
+    return render(request, "savings/admin_dashboard.html", context)
 
 
-def approve_saving_payment(request, tx, redirect_to):
-    """
-    Shared approval used by both the admin and the owner:
-    sets commission, marks approved, credits the wallet, notifies the client.
-    """
-
-    if tx.status.lower() == "approved":
-        messages.info(request, "This payment has already been approved.")
-        return redirect(redirect_to)
-
-    user = tx.user
-
-    commission = commission_for(plan_of(tx), tx.amount)
-
-    tx.commission = commission
-    tx.status = "approved"
-    tx.is_verified = True
-    tx.approved_by = request.user
-    tx.approved_at = timezone.now()
-    tx.save()
-
-    net_amount = tx.amount - commission
-
-    user.wallet_balance = (user.wallet_balance or Decimal("0.00")) + net_amount
-    user.save()
-
-    return commission, net_amount
-
-
-@staff_member_required
+@login_required
+@user_passes_test(is_admin_or_owner)
+@post_only
 def admin_verify_transaction(request, pk):
 
-    tx = get_object_or_404(Transaction, id=pk, txn_type="saving")
+    ok, text = approve_saving_payment(pk, request.user, "✅ Savings Approved")
 
-    result = approve_saving_payment(request, tx, "admin_dashboard")
-
-    if not isinstance(result, tuple):
-        return result
-
-    commission, net_amount = result
-
-    Notification.objects.create(
-        user=tx.user,
-        title="✅ Savings Approved",
-        message=(
-            f"Your savings payment of ₦{tx.amount:,.2f} has been approved.\n\n"
-            f"Commission Deducted: ₦{commission:,.2f}\n"
-            f"Wallet Credited: ₦{net_amount:,.2f}"
-        ),
-    )
-
-    messages.success(request, "Savings approved successfully.")
+    (messages.success if ok else messages.warning)(request, text)
 
     return redirect("admin_dashboard")
 
 
-@staff_member_required
+@login_required
+@user_passes_test(is_admin_or_owner)
+@post_only
 def admin_reject_transaction(request, pk):
 
-    tx = get_object_or_404(Transaction, id=pk, txn_type="saving")
+    ok, text = reject_saving_payment(
+        pk, "❌ Savings Rejected", "Your savings payment was rejected."
+    )
 
-    if tx.status.lower() != "rejected":
-
-        tx.status = "rejected"
-        tx.save()
-
-        Notification.objects.create(
-            user=tx.user,
-            title="❌ Savings Rejected",
-            message="Your savings payment was rejected.",
-        )
-
-    messages.warning(request, "Savings rejected.")
+    (messages.warning if ok else messages.error)(request, text)
 
     return redirect("admin_dashboard")
 
 
-@staff_member_required
+@login_required
+@user_passes_test(is_admin_or_owner)
+@post_only
 def admin_delete_transaction(request, pk):
 
-    tx = get_object_or_404(Transaction, id=pk, txn_type="saving")
+    ok, text = delete_rejected_saving(pk)
 
-    tx.delete()
-
-    messages.success(request, "Savings record deleted successfully.")
+    (messages.success if ok else messages.error)(request, text)
 
     return redirect("admin_dashboard")
 
@@ -1150,255 +1689,75 @@ def owner_logout(request):
 @user_passes_test(is_owner)
 def owner_dashboard(request):
 
-    today = timezone.now().date()
+    today = timezone.localdate()
 
-    # ---------- users ----------
+    # ---------- people ----------
 
-    users = list(User.objects.all())
+    clients = list(User.objects.filter(role="client"))
 
-    pending_admins = User.objects.filter(role="admin", is_active=False)
+    active_clients_today = attach_client_records(clients, today)
 
-    # ---------- records ----------
+    admin_users = list(User.objects.filter(role="admin").order_by("-date_joined"))
 
-    transactions = (
-        Transaction.objects
-        .select_related("user", "card")
-        .order_by("-created_at")
-    )
-
-    savings = transactions.filter(txn_type="saving")
-
-    loans = LoanRequest.objects.select_related("user").order_by("-created_at")
-
-    withdrawals = (
-        WithdrawalRequest.objects.select_related("user").order_by("-created_at")
-    )
-
-    active_clients_today = 0
-
-    # ---------- client records ----------
-
-    for user in users:
-
-        user.savings = list(savings.filter(user=user))
-
-        for saving in user.savings:
-            saving.duration_display = duration_text(saving, empty="N/A")
-
-        user.loans = list(loans.filter(user=user))
-        user.withdrawals = list(withdrawals.filter(user=user))
-
-        if attach_activity(
-            user,
-            user.savings,
-            user.withdrawals,
-            user.loans,
-            today,
-        ):
-            active_clients_today += 1
-
-    users.sort(
-        key=lambda u: (
-            not u.active_today,
-            -u.pending_actions,
-            -(u.latest_activity_time.timestamp() if u.latest_activity_time else 0),
-        )
-    )
-
-    # ---------- notifications ----------
-
-    notifications = Notification.objects.order_by("-created_at")
-
-    admin_notifications = notifications.filter(user__role="admin")
-    client_notifications = notifications.filter(user__role="client")
-
-    unread_notifications = notifications.filter(is_read=False).count()
-
-    # ---------- totals ----------
-
-    total_clients = User.objects.filter(role="client").count()
-    total_admins = User.objects.filter(role="admin").count()
-
-    total_savings = total_of(savings.filter(status="approved"))
-    total_loans = total_of(loans.filter(status__in=["approved", "disbursed"]))
-
-    total_withdrawals = total_of(
-        withdrawals.filter(status__in=["approved", "paid"])
-    )
-
-    total_commission = total_of(savings.filter(status="approved"), "commission")
-
-    total_balance = (
-        total_savings + total_loans - total_withdrawals - total_commission
-    )
-
-    total_payout = total_loans + total_withdrawals
-
-    today_savings = savings.filter(created_at__date=today).count()
-    today_withdrawals = withdrawals.filter(created_at__date=today).count()
-    today_loans = loans.filter(created_at__date=today).count()
-
-    total_transactions = transactions.count()
-    approved_transactions = transactions.filter(status="approved").count()
-    pending_transactions = transactions.filter(status="pending").count()
-    rejected_transactions = transactions.filter(status="rejected").count()
-
-    total_savings_plans = SavingsCard.objects.filter(active=True).count()
-
-    # ---------- queues for the dashboard tabs (action needed first) ----------
-
-    savings_queue = action_first(savings, ["pending"], flagged_first=True)[:150]
-    withdrawal_queue = action_first(withdrawals, ["pending", "approved"])[:150]
-    loan_queue = action_first(loans, ["pending", "approved"])[:150]
-
-    pending_savings_count = savings.filter(status__iexact="pending").count()
-    flagged_savings_count = savings.filter(
-        status__iexact="pending", receipt_flagged=True
-    ).count()
-    pending_withdrawals_count = withdrawals.filter(status__iexact="pending").count()
-    approved_withdrawals_count = withdrawals.filter(status__iexact="approved").count()
-    pending_loans_count = loans.filter(status__iexact="pending").count()
-    approved_loans_count = loans.filter(status__iexact="approved").count()
-
-    # ---------- password reset codes (shown only when the SMS could not be sent) ----------
-
-    reset_requests = []
-    seen = set()
-
-    for n in Notification.objects.filter(title=NOTE_TITLE).order_by("-created_at"):
-
-        if n.message in seen:
-            continue
-
-        seen.add(n.message)
-
-        match = re.search(r"code: (\d{6})", n.message)
-
-        n.code = match.group(1) if match else ""
-        n.expired = timezone.now() > n.created_at + timedelta(minutes=OTP_MINUTES)
-
-        reset_requests.append(n)
+    pending_admins = [a for a in admin_users if not a.is_active]
 
     context = {
-        "users": users,
-        "reset_requests": reset_requests,
-
-        "savings_queue": savings_queue,
-        "withdrawal_queue": withdrawal_queue,
-        "loan_queue": loan_queue,
-        "pending_savings_count": pending_savings_count,
-        "flagged_savings_count": flagged_savings_count,
-        "pending_withdrawals_count": pending_withdrawals_count,
-        "approved_withdrawals_count": approved_withdrawals_count,
-        "pending_loans_count": pending_loans_count,
-        "approved_loans_count": approved_loans_count,
+        "clients": clients,
+        "admin_users": admin_users,
         "pending_admins": pending_admins,
 
-        "transactions": transactions,
-        "savings": savings,
-        "loans": loans,
-        "withdrawals": withdrawals,
-
-        "notifications": notifications,
-        "admin_notifications": admin_notifications,
-        "client_notifications": client_notifications,
-        "unread_notifications": unread_notifications,
-
-        "total_clients": total_clients,
-        "total_admins": total_admins,
+        "total_clients": len(clients),
+        "total_admins": len(admin_users),
         "active_clients_today": active_clients_today,
-
-        "total_savings": total_savings,
-        "total_loans": total_loans,
-        "total_withdrawals": total_withdrawals,
-        "total_commission": total_commission,
-        "total_balance": total_balance,
-        "total_payout": total_payout,
-
-        "today_savings": today_savings,
-        "today_withdrawals": today_withdrawals,
-        "today_loans": today_loans,
-
-        "total_transactions": total_transactions,
-        "approved_transactions": approved_transactions,
-        "pending_transactions": pending_transactions,
-        "rejected_transactions": rejected_transactions,
-
-        "total_savings_plans": total_savings_plans,
     }
+
+    context.update(financial_totals())
+    context.update(queue_data())
 
     return render(request, "savings/owner_dashboard.html", context)
 
 
 @login_required
 @user_passes_test(is_owner)
+@post_only
 def approve_saving(request, id):
 
-    saving = get_object_or_404(Transaction, id=id, txn_type="saving")
+    ok, text = approve_saving_payment(id, request.user, "✅ Payment Verified")
 
-    result = approve_saving_payment(request, saving, "owner_dashboard")
-
-    if not isinstance(result, tuple):
-        return result
-
-    commission, net_amount = result
-
-    Notification.objects.create(
-        user=saving.user,
-        title="✅ Payment Verified",
-        message=(
-            f"Your savings payment of ₦{saving.amount:,.2f} has been approved.\n\n"
-            f"Commission Deducted: ₦{commission:,.2f}\n"
-            f"Wallet Credited: ₦{net_amount:,.2f}"
-        ),
-    )
-
-    messages.success(request, "Savings approved successfully.")
+    (messages.success if ok else messages.warning)(request, text)
 
     return redirect("owner_dashboard")
 
 
 @login_required
 @user_passes_test(is_owner)
-def delete_saving(request, id):
-
-    saving = get_object_or_404(Transaction, id=id, txn_type="saving")
-
-    user_name = saving.user.username
-    amount = saving.amount
-
-    saving.delete()
-
-    messages.success(
-        request,
-        f"Savings record of ₦{amount:,.2f} for {user_name} was deleted successfully.",
-    )
-
-    return redirect("owner_dashboard")
-
-
-@login_required
-@user_passes_test(is_owner)
+@post_only
 def reject_saving(request, id):
 
-    saving = get_object_or_404(Transaction, id=id, txn_type="saving")
-
-    saving.status = "rejected"
-    saving.save()
-
-    Notification.objects.create(
-        user=saving.user,
-        title="❌ Deposit Rejected",
-        message="Your savings deposit was rejected.",
+    ok, text = reject_saving_payment(
+        id, "❌ Deposit Rejected", "Your savings deposit was rejected."
     )
 
-    messages.warning(request, "Savings rejected.")
+    (messages.warning if ok else messages.error)(request, text)
 
     return redirect("owner_dashboard")
 
 
 @login_required
 @user_passes_test(is_owner)
+@post_only
+def delete_saving(request, id):
+
+    ok, text = delete_rejected_saving(id)
+
+    (messages.success if ok else messages.error)(request, text)
+
+    return redirect("owner_dashboard")
+
+
+@login_required
+@user_passes_test(is_owner)
+@post_only
 def approve_admin(request, user_id):
 
     admin = get_object_or_404(User, id=user_id, role="admin")
@@ -1432,17 +1791,18 @@ def owner_pay_client(request, user_id):
             messages.error(request, "Enter a valid amount.")
             return redirect("owner_dashboard")
 
-        user.wallet_balance = (user.wallet_balance or Decimal("0.00")) + amount
-        user.save()
+        with transaction.atomic():
 
-        Transaction.objects.create(
-            user=user,
-            txn_type="owner_credit",
-            amount=amount,
-            status="approved",
-            reference=str(uuid.uuid4()),
-            notes="Owner credit",
-        )
+            adjust_wallet(user.pk, amount)
+
+            Transaction.objects.create(
+                user=user,
+                txn_type="owner_credit",
+                amount=amount,
+                status="approved",
+                reference=str(uuid.uuid4()),
+                notes="Owner credit",
+            )
 
         messages.success(request, "Client credited.")
 
@@ -1465,17 +1825,20 @@ def owner_pay_admin(request, user_id):
             messages.error(request, "Enter a valid amount.")
             return redirect("owner_dashboard")
 
-        user.wallet_balance = (user.wallet_balance or Decimal("0.00")) + amount
-        user.save()
+        with transaction.atomic():
 
-        Transaction.objects.create(
-            user=user,
-            txn_type="owner_admin_pay",
-            amount=amount,
-            status="approved",
-            reference=str(uuid.uuid4()),
-            notes="Owner payment to admin",
-        )
+            adjust_wallet(user.pk, amount)
+
+            Transaction.objects.create(
+                user=user,
+                txn_type="owner_admin_pay",
+                amount=amount,
+                status="approved",
+                reference=str(uuid.uuid4()),
+                notes="Owner payment to admin",
+            )
+
+        messages.success(request, "Admin paid.")
 
         return redirect("owner_dashboard")
 
@@ -1505,7 +1868,11 @@ def owner_send_notification(request):
             messages.error(request, "Please write a message.")
             return redirect("owner_dashboard")
 
-        recipients = User.objects.filter(role__in=roles, is_active=True)
+        if len(text) > 1000:
+            messages.error(request, "Message is too long. Keep it under 1000 characters.")
+            return redirect("owner_dashboard")
+
+        recipients = list(User.objects.filter(role__in=roles, is_active=True))
 
         Notification.objects.bulk_create([
             Notification(user=person, title="📢 Owner Notice", message=text)
@@ -1514,7 +1881,7 @@ def owner_send_notification(request):
 
         messages.success(
             request,
-            f"Notification sent to {recipients.count()} user(s).",
+            f"Notification sent to {len(recipients)} user(s).",
         )
 
         return redirect("owner_dashboard")
@@ -1523,129 +1890,8 @@ def owner_send_notification(request):
 
 
 # =====================================================
-# 💸 WITHDRAWAL SYSTEM
+# 👤 VIEW / BLOCK / DELETE USER
 # =====================================================
-
-@login_required
-def withdraw_view(request):
-
-    if request.method != "POST":
-        return redirect("dashboard")
-
-    user = request.user
-
-    amount = to_amount(request.POST.get("amount"))
-
-    if amount is None:
-        messages.error(request, "Invalid amount.")
-        return redirect("dashboard")
-
-    if amount <= 0:
-        messages.error(request, "Amount must be greater than zero.")
-        return redirect("dashboard")
-
-    withdrawal_type = request.POST.get("withdrawal_type")
-
-    if withdrawal_type not in ["daily", "weekly", "monthly"]:
-        messages.error(request, "Please select a withdrawal type.")
-        return redirect("dashboard")
-
-    total_saved = total_of(
-        Transaction.objects.filter(
-            user=user,
-            txn_type="saving",
-            plan_type=withdrawal_type,
-            status="approved",
-        )
-    )
-
-    total_withdrawn = total_of(
-        Transaction.objects.filter(
-            user=user,
-            txn_type="withdraw",
-            plan_type=withdrawal_type,
-            status="approved",
-        )
-    )
-
-    savings_balance = total_saved - total_withdrawn
-
-    if amount > savings_balance:
-        messages.error(
-            request,
-            f"Insufficient {withdrawal_type.title()} savings balance.",
-        )
-        return redirect("dashboard")
-
-    if amount > user.wallet_balance:
-        messages.error(request, "Insufficient available wallet balance.")
-        return redirect("dashboard")
-
-    WithdrawalRequest.objects.create(
-        user=user,
-        amount=amount,
-        withdrawal_type=withdrawal_type,
-        bank_name=request.POST.get("bank"),
-        account_number=request.POST.get("account"),
-        phone_number=request.POST.get("phone_number"),
-        status="pending",
-    )
-
-    Transaction.objects.create(
-        user=user,
-        txn_type="withdraw",
-        amount=amount,
-        plan_type=withdrawal_type,
-        reference=f"WD-{timezone.now().strftime('%Y%m%d%H%M%S')}-{user.id}",
-        status="approved",
-        is_verified=True,
-    )
-
-    user.wallet_balance -= amount
-    user.save()
-
-    messages.success(request, "Withdrawal request submitted successfully.")
-
-    return redirect("dashboard")
-
-
-@login_required
-@user_passes_test(is_admin_or_owner)
-def disburse_loan(request, id):
-
-    loan = get_object_or_404(LoanRequest, id=id)
-
-    if loan.status != "approved":
-        messages.error(request, "Only an approved loan can be disbursed.")
-        return back_to_dashboard(request)
-
-    user = loan.user
-
-    user.wallet_balance = (user.wallet_balance or Decimal("0.00")) + loan.amount
-    user.save()
-
-    Transaction.objects.create(
-        user=user,
-        txn_type="loan_disbursement",
-        amount=loan.amount,
-        status="approved",
-        reference=str(uuid.uuid4()),
-        notes="Loan disbursed",
-    )
-
-    loan.status = "disbursed"
-    loan.save()
-
-    Notification.objects.create(
-        user=user,
-        title="🏦 Loan Disbursed",
-        message=f"Your loan of ₦{loan.amount:,.2f} has been paid into your wallet.",
-    )
-
-    messages.success(request, f"Loan of ₦{loan.amount:,.2f} disbursed to {user.username}.")
-
-    return back_to_dashboard(request)
-
 
 @login_required
 @user_passes_test(is_admin_or_owner)
@@ -1664,33 +1910,97 @@ def admin_view_user(request, user_id):
     )
 
 
+@login_required
+@user_passes_test(is_admin_or_owner)
+@post_only
+def admin_block_user(request, user_id):
+    """Blocks an active account and unblocks a blocked one."""
+
+    user = get_object_or_404(User, id=user_id)
+
+    if not can_manage(request.user, user):
+        messages.error(request, "You cannot change this account.")
+        return back_to_dashboard(request)
+
+    user.is_active = not user.is_active
+    user.save(update_fields=["is_active"])
+
+    messages.success(
+        request,
+        f"{user.username} has been "
+        f"{'unblocked' if user.is_active else 'blocked'}.",
+    )
+
+    return back_to_dashboard(request)
+
+
+@login_required
+@user_passes_test(is_owner)
+@post_only
+def admin_delete_user(request, user_id):
+
+    user = get_object_or_404(User, id=user_id)
+
+    if not can_manage(request.user, user):
+        messages.error(request, "You cannot delete this account.")
+        return back_to_dashboard(request)
+
+    balance = user.wallet_balance or Decimal("0.00")
+
+    if balance > 0:
+        messages.error(
+            request,
+            f"{user.username} still has ₦{balance:,.2f} in the wallet. "
+            f"Pay it out first, or block the account instead.",
+        )
+        return back_to_dashboard(request)
+
+    user.delete()
+
+    messages.success(request, "User deleted successfully.")
+
+    return back_to_dashboard(request)
+
+
 # =====================================================
 # ✅ / ❌ / 🗑 WITHDRAWALS (admin or owner)
 # =====================================================
 
-def back_to_dashboard(request):
-    """Owner goes back to the owner dashboard, admin to the admin dashboard."""
-
-    if request.user.is_superuser:
-        return redirect("owner_dashboard")
-
-    return redirect("admin_dashboard")
-
-
 @login_required
 @user_passes_test(is_admin_or_owner)
+@post_only
 def withdraw_approve(request, id):
 
-    withdrawal = get_object_or_404(WithdrawalRequest, id=id)
+    with transaction.atomic():
 
-    if withdrawal.status != "pending":
-        messages.error(request, "Only a pending withdrawal can be approved.")
-        return back_to_dashboard(request)
+        withdrawal = (
+            WithdrawalRequest.objects
+            .select_for_update()
+            .filter(id=id)
+            .first()
+        )
 
-    withdrawal.status = "approved"
-    withdrawal.approved_by = request.user
-    withdrawal.approved_at = timezone.now()
-    withdrawal.save()
+        if withdrawal is None:
+            messages.error(request, "Withdrawal not found.")
+            return back_to_dashboard(request)
+
+        if withdrawal.status != "pending":
+            messages.error(request, "Only a pending withdrawal can be approved.")
+            return back_to_dashboard(request)
+
+        withdrawal.status = "approved"
+        withdrawal.approved_by = request.user
+        withdrawal.approved_at = timezone.now()
+        withdrawal.save()
+
+        Notification.objects.create(
+            user_id=withdrawal.user_id,
+            title="✅ Withdrawal Approved",
+            message=(
+                f"Your withdrawal of ₦{withdrawal.amount:,.2f} has been approved "
+                f"and will be paid to your bank account soon."
+            ),
+        )
 
     messages.success(request, "Withdrawal approved successfully.")
 
@@ -1699,31 +2009,43 @@ def withdraw_approve(request, id):
 
 @login_required
 @user_passes_test(is_admin_or_owner)
+@post_only
 def withdraw_reject(request, id):
 
-    withdrawal = get_object_or_404(WithdrawalRequest, id=id)
+    with transaction.atomic():
 
-    if withdrawal.status == "paid":
-        messages.error(request, "A withdrawal that was already paid cannot be rejected.")
-        return back_to_dashboard(request)
+        withdrawal = (
+            WithdrawalRequest.objects
+            .select_for_update()
+            .filter(id=id)
+            .first()
+        )
 
-    if withdrawal.status == "rejected":
-        messages.info(request, "This withdrawal was already rejected.")
-        return back_to_dashboard(request)
+        if withdrawal is None:
+            messages.error(request, "Withdrawal not found.")
+            return back_to_dashboard(request)
 
-    refunded = refund_withdrawal(withdrawal)
+        if withdrawal.status == "paid":
+            messages.error(request, "A withdrawal that was already paid cannot be rejected.")
+            return back_to_dashboard(request)
 
-    withdrawal.status = "rejected"
-    withdrawal.save()
+        if withdrawal.status == "rejected":
+            messages.info(request, "This withdrawal was already rejected.")
+            return back_to_dashboard(request)
 
-    Notification.objects.create(
-        user=withdrawal.user,
-        title="❌ Withdrawal Rejected",
-        message=(
-            f"Your withdrawal request of ₦{withdrawal.amount:,.2f} was rejected."
-            + (" The money has been returned to your wallet." if refunded else "")
-        ),
-    )
+        refunded = refund_withdrawal(withdrawal)
+
+        withdrawal.status = "rejected"
+        withdrawal.save()
+
+        Notification.objects.create(
+            user_id=withdrawal.user_id,
+            title="❌ Withdrawal Rejected",
+            message=(
+                f"Your withdrawal request of ₦{withdrawal.amount:,.2f} was rejected."
+                + (" The money has been returned to your wallet." if refunded else "")
+            ),
+        )
 
     messages.success(
         request,
@@ -1736,48 +2058,61 @@ def withdraw_reject(request, id):
 
 @login_required
 @user_passes_test(is_admin_or_owner)
+@post_only
 def withdraw_delete(request, id):
 
     withdrawal = WithdrawalRequest.objects.filter(id=id).first()
 
-    if withdrawal:
+    if withdrawal is None:
+        return back_to_dashboard(request)
 
-        # deleting an unpaid withdrawal must not keep the client's money
-        refunded = refund_withdrawal(withdrawal)
-
-        withdrawal.delete()
-
-        messages.success(
+    # Only a rejected record can be deleted. Pending, approved and paid
+    # withdrawals are part of the client's money history.
+    if withdrawal.status != "rejected":
+        messages.error(
             request,
-            "Withdrawal deleted and the money returned to the client's wallet."
-            if refunded else "Withdrawal deleted.",
+            "Only a rejected withdrawal can be deleted. "
+            "Reject it first if it was a mistake.",
         )
+        return back_to_dashboard(request)
+
+    withdrawal.delete()
+
+    messages.success(request, "Withdrawal deleted.")
 
     return back_to_dashboard(request)
 
 
 @login_required
 @user_passes_test(is_owner)
+@post_only
 def withdraw_mark_paid(request, id):
 
-    withdrawal = get_object_or_404(WithdrawalRequest, id=id)
+    with transaction.atomic():
 
-    if withdrawal.status != "approved":
-        messages.error(request, "Only approved withdrawals can be marked as paid.")
-        return redirect("owner_dashboard")
+        withdrawal = (
+            WithdrawalRequest.objects
+            .select_for_update()
+            .filter(id=id)
+            .first()
+        )
 
-    withdrawal.status = "paid"
-    withdrawal.save()
+        if withdrawal is None or withdrawal.status != "approved":
+            messages.error(request, "Only approved withdrawals can be marked as paid.")
+            return redirect("owner_dashboard")
 
-    Notification.objects.create(
-        user=withdrawal.user,
-        title="💰 Withdrawal Payment Completed",
-        message=(
-            f"Your withdrawal payment of ₦{withdrawal.amount:,.2f} "
-            f"has been sent successfully. "
-            f"Thank you for saving with Rescue Jah."
-        ),
-    )
+        withdrawal.status = "paid"
+        withdrawal.save()
+
+        Notification.objects.create(
+            user_id=withdrawal.user_id,
+            title="💰 Withdrawal Payment Completed",
+            message=(
+                f"Your withdrawal payment of ₦{withdrawal.amount:,.2f} "
+                f"has been sent successfully. "
+                f"Thank you for saving with Rescue Jah."
+            ),
+        )
 
     messages.success(
         request,
@@ -1793,24 +2128,27 @@ def withdraw_mark_paid(request, id):
 
 @login_required
 @user_passes_test(is_admin_or_owner)
+@post_only
 def approve_loan(request, id):
 
-    loan = get_object_or_404(LoanRequest, id=id)
+    with transaction.atomic():
 
-    if loan.status != "pending":
-        messages.error(request, "Only a pending loan can be approved.")
-        return back_to_dashboard(request)
+        loan = LoanRequest.objects.select_for_update().filter(id=id).first()
 
-    loan.status = "approved"
-    loan.approved_by = request.user
-    loan.approved_at = timezone.now()
-    loan.save()
+        if loan is None or loan.status != "pending":
+            messages.error(request, "Only a pending loan can be approved.")
+            return back_to_dashboard(request)
 
-    Notification.objects.create(
-        user=loan.user,
-        title="✅ Loan Approved",
-        message=f"Your loan request of ₦{loan.amount:,.2f} has been approved.",
-    )
+        loan.status = "approved"
+        loan.approved_by = request.user
+        loan.approved_at = timezone.now()
+        loan.save()
+
+        Notification.objects.create(
+            user_id=loan.user_id,
+            title="✅ Loan Approved",
+            message=f"Your loan request of ₦{loan.amount:,.2f} has been approved.",
+        )
 
     messages.success(request, "Loan approved successfully.")
 
@@ -1819,26 +2157,73 @@ def approve_loan(request, id):
 
 @login_required
 @user_passes_test(is_admin_or_owner)
+@post_only
+def disburse_loan(request, id):
+
+    with transaction.atomic():
+
+        loan = LoanRequest.objects.select_for_update().filter(id=id).first()
+
+        if loan is None or loan.status != "approved":
+            messages.error(request, "Only an approved loan can be disbursed.")
+            return back_to_dashboard(request)
+
+        adjust_wallet(loan.user_id, loan.amount)
+
+        Transaction.objects.create(
+            user_id=loan.user_id,
+            txn_type="loan_disbursement",
+            amount=loan.amount,
+            status="approved",
+            reference=str(uuid.uuid4()),
+            notes="Loan disbursed",
+        )
+
+        loan.status = "disbursed"
+        loan.save()
+
+        Notification.objects.create(
+            user_id=loan.user_id,
+            title="🏦 Loan Disbursed",
+            message=f"Your loan of ₦{loan.amount:,.2f} has been paid into your wallet.",
+        )
+
+    messages.success(
+        request,
+        f"Loan of ₦{loan.amount:,.2f} disbursed to {loan.user.username}.",
+    )
+
+    return back_to_dashboard(request)
+
+
+@login_required
+@user_passes_test(is_admin_or_owner)
+@post_only
 def reject_loan(request, id):
 
-    loan = get_object_or_404(LoanRequest, id=id)
+    with transaction.atomic():
 
-    if loan.status == "disbursed":
-        messages.error(request, "This loan was already paid out and cannot be rejected.")
-        return back_to_dashboard(request)
+        loan = LoanRequest.objects.select_for_update().filter(id=id).first()
 
-    if loan.status == "rejected":
-        messages.info(request, "This loan was already rejected.")
-        return back_to_dashboard(request)
+        if loan is None:
+            return back_to_dashboard(request)
 
-    loan.status = "rejected"
-    loan.save()
+        if loan.status == "disbursed":
+            messages.error(request, "This loan was already paid out and cannot be rejected.")
+            return back_to_dashboard(request)
 
-    Notification.objects.create(
-        user=loan.user,
-        title="❌ Loan Rejected",
-        message="Your loan request has been rejected.",
-    )
+        if loan.status == "rejected":
+            messages.info(request, "This loan was already rejected.")
+            return back_to_dashboard(request)
+
+        loan.status = "rejected"
+        loan.save()
+
+        Notification.objects.create(
+            user_id=loan.user_id,
+            title="❌ Loan Rejected",
+            message="Your loan request has been rejected.",
+        )
 
     messages.success(request, "Loan rejected.")
 
@@ -1847,6 +2232,7 @@ def reject_loan(request, id):
 
 @login_required
 @user_passes_test(is_admin_or_owner)
+@post_only
 def delete_loan(request, id):
 
     loan = LoanRequest.objects.filter(id=id).first()
@@ -1871,165 +2257,21 @@ def delete_loan(request, id):
 
 
 # =====================================================
-# 💰 REQUEST DEPOSIT
-# =====================================================
-
-@login_required
-def request_deposit(request):
-
-    if request.method != "POST":
-        return redirect("dashboard")
-
-    plan_type = request.POST.get("plan_type")
-    days = request.POST.get("days")
-    weeks = request.POST.get("weeks")
-    months = request.POST.get("months")
-
-    screenshot = request.FILES.get("screenshot")
-    payment_confirmed = request.POST.get("payment_confirmed")
-
-    # ---------- amount ----------
-
-    amount = to_amount(request.POST.get("amount"))
-
-    if amount is None:
-        messages.error(request, "Invalid amount.")
-        return redirect("dashboard")
-
-    if amount <= 0:
-        messages.error(request, "Amount must be greater than zero.")
-        return redirect("dashboard")
-
-    # ---------- confirmation ----------
-
-    if payment_confirmed != "yes":
-        messages.error(request, "Please confirm payment before submitting.")
-        return redirect("dashboard")
-
-    # ---------- receipt ----------
-
-    if not screenshot:
-        messages.error(request, "Upload your payment receipt.")
-        return redirect("dashboard")
-
-    bank_reference = request.POST.get("bank_reference", "").strip()
-
-    try:
-        check = analyze_receipt(screenshot, bank_reference)
-    except ReceiptError as e:
-        messages.error(request, str(e))
-        return redirect("dashboard")
-
-    if check["hard"]:
-        messages.error(
-            request,
-            " ".join(check["hard"]) + " Upload your own real receipt.",
-        )
-        return redirect("dashboard")
-
-    # ---------- duration ----------
-
-    try:
-        days = int(days) if days else None
-        weeks = int(weeks) if weeks else None
-        months = int(months) if months else None
-    except ValueError:
-        messages.error(request, "Invalid savings duration.")
-        return redirect("dashboard")
-
-    # ---------- save ----------
-
-    try:
-        Transaction.objects.create(
-            user=request.user,
-            txn_type="saving",
-            amount=amount,
-            plan_type=plan_type,
-            days=days,
-            weeks=weeks,
-            months=months,
-            screenshot=screenshot,
-            bank_reference=bank_reference or None,
-            receipt_hash=check["sha"],
-            receipt_phash=check["phash"],
-            receipt_flagged=bool(check["soft"]),
-            receipt_flag_reasons="\n".join(check["soft"]),
-            status="pending",
-            reference=str(uuid.uuid4()),
-        )
-
-    except Exception as e:
-
-        traceback.print_exc()
-
-        messages.error(request, f"Payment upload failed: {e}")
-
-        return redirect("dashboard")
-
-    # ---------- notify staff ----------
-
-    flag_note = " ⚠️ Receipt flagged." if check["soft"] else ""
-
-    for admin in User.objects.filter(is_staff=True, is_active=True):
-
-        Notification.objects.create(
-            user=admin,
-            title="💰 New Savings Payment",
-            message=(
-                f"{request.user.username} submitted ₦{amount:,.2f} "
-                f"{plan_type} savings payment.{flag_note}"
-            ),
-        )
-
-    messages.success(
-        request,
-        "Savings payment submitted and awaiting verification.",
-    )
-
-    return redirect("dashboard")
-
-
-# =====================================================
-# 🚫 BLOCK / 🗑 DELETE USER (admin or owner)
-# =====================================================
-
-@login_required
-@user_passes_test(is_admin_or_owner)
-def admin_block_user(request, user_id):
-
-    user = get_object_or_404(User, id=user_id)
-
-    user.is_active = False
-    user.save()
-
-    messages.success(request, f"{user.username} has been blocked.")
-
-    return back_to_dashboard(request)
-
-
-@login_required
-@user_passes_test(is_admin_or_owner)
-def admin_delete_user(request, user_id):
-
-    user = get_object_or_404(User, id=user_id)
-
-    user.delete()
-
-    messages.success(request, "User deleted successfully.")
-
-    return back_to_dashboard(request)
-
-
-# =====================================================
 # 📊 GENERATE FINANCIAL PDF REPORT
 # =====================================================
 
-@staff_member_required
+def naira(value):
+    # the standard PDF fonts cannot draw the ₦ sign, so the report uses NGN
+    return f"NGN {value:,.2f}"
+
+
+@login_required
+@user_passes_test(is_admin_or_owner)
 def generate_monthly_report(request):
 
     report_type = request.GET.get("type", "monthly").lower()
 
-    today = timezone.now().date()
+    today = timezone.localdate()
 
     # ---------- report period ----------
 
@@ -2050,18 +2292,21 @@ def generate_monthly_report(request):
 
     # ---------- records ----------
 
-    transactions = (
-        Transaction.objects.filter(**period).select_related("user", "card")
-    )
+    transactions = Transaction.objects.filter(**period)
 
-    savings = transactions.filter(txn_type="saving", status="approved")
+    savings = (
+        transactions
+        .filter(txn_type="saving", status="approved")
+        .select_related("user")
+        .order_by("-created_at")
+    )
 
     withdrawals = WithdrawalRequest.objects.filter(
         **period,
         status__in=["approved", "paid"],
     )
 
-    loans = LoanRequest.objects.filter(**period, status__in=["approved", "disbursed"])
+    loans = LoanRequest.objects.filter(**period, status="disbursed")
 
     # ---------- totals ----------
 
@@ -2082,6 +2327,12 @@ def generate_monthly_report(request):
 
     styles = getSampleStyleSheet()
 
+    grid = TableStyle([
+        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+        ("BACKGROUND", (0, 0), (-1, 0), colors.lightgrey),
+        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+    ])
+
     content = [
         Paragraph("RESCUE JAH VENTURES", styles["Title"]),
         Spacer(1, 12),
@@ -2092,16 +2343,16 @@ def generate_monthly_report(request):
 
     report_data = [
         ["Category", "Amount"],
-        ["Total Savings", f"₦{total_savings:,.2f}"],
-        ["Total Commission", f"₦{total_commission:,.2f}"],
-        ["Total Withdrawals", f"₦{total_withdrawals:,.2f}"],
-        ["Total Loans", f"₦{total_loans:,.2f}"],
-        ["Available Balance", f"₦{total_balance:,.2f}"],
+        ["Total Savings", naira(total_savings)],
+        ["Total Commission", naira(total_commission)],
+        ["Total Withdrawals", naira(total_withdrawals)],
+        ["Total Loans Paid Out", naira(total_loans)],
+        ["Available Balance", naira(total_balance)],
         ["Total Transactions", str(transactions.count())],
     ]
 
     table = Table(report_data)
-    table.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 1, None)]))
+    table.setStyle(grid)
 
     content.append(table)
     content.append(Spacer(1, 20))
@@ -2113,13 +2364,13 @@ def generate_monthly_report(request):
     for saving in savings:
         savings_data.append([
             saving.user.username,
-            f"₦{saving.amount:,.2f}",
+            naira(saving.amount),
             saving.plan_type or "N/A",
-            str(saving.created_at.date()),
+            str(timezone.localtime(saving.created_at).date()),
         ])
 
-    savings_table = Table(savings_data)
-    savings_table.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 1, None)]))
+    savings_table = Table(savings_data, repeatRows=1)
+    savings_table.setStyle(grid)
 
     content.append(savings_table)
 
@@ -2140,11 +2391,12 @@ def generate_monthly_report(request):
 # 🔎 SEARCH ADMIN / AGENT SUPPORT
 # =====================================================
 
+@login_required
 def search_support(request):
 
     query = request.GET.get("q", "").strip()
 
-    admins = User.objects.filter(is_staff=True, is_superuser=False)
+    admins = User.objects.filter(is_staff=True, is_superuser=False, is_active=True)
 
     if query:
         admins = admins.filter(
@@ -2157,48 +2409,10 @@ def search_support(request):
     results = [
         {
             "name": admin.get_full_name() or admin.username,
-            "phone": getattr(admin, "phone_number", "No phone added"),
+            "phone": getattr(admin, "phone_number", None) or "No phone added",
             "role": "Admin / Agent",
         }
         for admin in admins[:10]
     ]
 
     return JsonResponse(results, safe=False)
-
-
-# =====================================================
-# 🧾 REPLACE A FLAGGED RECEIPT
-# =====================================================
-
-@login_required
-def replace_receipt(request, pk):
-
-    tx = get_object_or_404(Transaction, pk=pk, user=request.user, status="pending")
-
-    f = request.FILES.get("screenshot")
-
-    if request.method == "POST" and f:
-
-        ref = request.POST.get("bank_reference", "").strip()
-
-        try:
-            check = analyze_receipt(f, ref, exclude_id=tx.pk)
-        except ReceiptError as e:
-            messages.error(request, str(e))
-            return redirect("dashboard")
-
-        if check["hard"]:
-            messages.error(request, " ".join(check["hard"]))
-            return redirect("dashboard")
-
-        tx.screenshot = f
-        tx.bank_reference = ref or tx.bank_reference
-        tx.receipt_hash = check["sha"]
-        tx.receipt_phash = check["phash"]
-        tx.receipt_flagged = bool(check["soft"])
-        tx.receipt_flag_reasons = "\n".join(check["soft"])
-        tx.save()
-
-        messages.success(request, "Receipt replaced. Waiting for verification.")
-
-    return redirect("dashboard")
