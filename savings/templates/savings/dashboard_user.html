@@ -36,20 +36,19 @@ button,a{font-family:inherit}
 .bal{background:linear-gradient(150deg,#064e3b,#0f7a45);color:#fff;border-radius:26px;padding:22px}
 .bal .lbl{display:flex;align-items:center;gap:8px;font-size:13px;opacity:.85;font-weight:500}
 .eye{background:none;border:0;color:#fff;opacity:.85;padding:2px 4px;cursor:pointer}
-.amt{font-size:2.3rem;font-weight:800;letter-spacing:-1px;margin:6px 0 18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.amt{font-size:2.3rem;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums;margin:6px 0 18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .start{width:100%;border:0;border-radius:16px;padding:14px;font-weight:800;font-size:15px;background:#fff;color:var(--gd);cursor:pointer}
 .start:hover{background:var(--gl)}
 
 /* savings totals */
 .sec{display:flex;justify-content:space-between;align-items:center;margin:24px 2px 10px;font-weight:800;font-size:15px}
 .sec a,.sec button{border:0;background:none;color:var(--g);font-size:13px;font-weight:700;text-decoration:none;padding:0;cursor:pointer}
-.tot{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.tot div{background:var(--card);border-radius:18px;padding:14px 12px;border:1px solid var(--ln)}
-.chip{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:13px;margin-bottom:10px}
-.c1{background:#dcfce7;color:#15803d}.c2{background:#dbeafe;color:#1d4ed8}.c3{background:#fef3c7;color:#b45309}
-.c4{background:#ede9fe;color:#6d28d9}.c5{background:#fee2e2;color:#b91c1c}
-.tot small{display:block;color:var(--mu);font-size:11px;font-weight:600}
-.tot strong{font-size:13px;font-weight:800;word-break:break-all}
+.tot{padding:4px 16px}
+.trow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--ln)}
+.trow:last-child{border-bottom:0}
+.trow .chip{margin:0;flex:none}
+.trow .tl{flex:1;color:var(--mu);font-size:13px;font-weight:600}
+.trow strong{font-size:16px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
 
 /* shortcuts */
 .short{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:14px 6px}
@@ -67,7 +66,7 @@ button,a{font-family:inherit}
 .tx .chip{margin:0;flex:none}
 .tx .m{flex:1;min-width:0;line-height:1.3}
 .tx .m b{display:block;font-size:14px}.tx .m small{color:var(--mu);font-size:12px}
-.tx .a{text-align:right;font-weight:800;font-size:14px}
+.tx .a{text-align:right;font-weight:800;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .st{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700}
 .approved,.paid{background:#dcfce7;color:#166534}.pending{background:#fef3c7;color:#92400e}.rejected{background:#fee2e2;color:#991b1b}
 .paid{background:#dbeafe;color:#1e40af}
@@ -97,7 +96,7 @@ button,a{font-family:inherit}
 .menu .it{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--ln);color:var(--tx);text-decoration:none;font-size:14px;font-weight:600;width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;cursor:pointer}
 .menu .it:last-child{border-bottom:0}
 .menu .it i:first-child{width:20px;text-align:center;color:var(--gd)}
-.menu .it span{margin-left:auto;color:var(--mu);font-weight:500;font-size:13px}
+.menu .it span{margin-left:auto;white-space:nowrap;color:var(--mu);font-weight:500;font-size:13px}
 .menu .it.out,.menu .it.out i{color:#dc2626}
 
 /* bottom nav */
@@ -115,6 +114,7 @@ button,a{font-family:inherit}
 .form-control,.form-select{border-radius:12px;padding:10px 14px;font-size:14px}
 .form-control:focus,.form-select:focus{border-color:var(--g);box-shadow:0 0 0 4px rgba(22,163,74,.12)}
 .modal-footer{border:0;flex-direction:column;align-items:stretch}
+.legal h6{font-weight:800;font-size:14px;margin:14px 0 4px}.legal h6:first-child{margin-top:0}.legal p{font-size:13px;color:#475569;margin:0}
 .soon{text-align:center;padding:10px 6px 4px}
 .soon .chip{width:64px;height:64px;font-size:26px;border-radius:20px;margin:0 auto 14px}
 @media(max-width:360px){.short{grid-template-columns:repeat(3,1fr)}.amt{font-size:1.9rem}}
@@ -153,17 +153,17 @@ button,a{font-family:inherit}
     <div class="lbl">Total available balance
       <button type="button" class="eye" id="eyeBtn" aria-label="Show or hide balance"><i class="fa-regular fa-eye"></i></button>
     </div>
-    <div class="amt" id="balAmt" data-v="₦{{ wallet_balance|default:0|floatformat:2 }}">₦{{ wallet_balance|default:0|floatformat:2 }}</div>
+    <div class="amt" id="balAmt" data-v="₦{{ wallet_balance|default:0|floatformat:'2g' }}">₦{{ wallet_balance|default:0|floatformat:'2g' }}</div>
     <button type="button" class="start" data-bs-toggle="modal" data-bs-target="#choosePlanModal">
       <i class="fa-solid fa-piggy-bank"></i> Start savings
     </button>
   </section>
 
   <div class="sec">My savings</div>
-  <div class="tot">
-    <div><span class="chip c1"><i class="fa-solid fa-calendar-day"></i></span><small>Daily</small><strong>₦{{ daily_savings|default:0|floatformat:2 }}</strong></div>
-    <div><span class="chip c2"><i class="fa-solid fa-calendar-week"></i></span><small>Weekly</small><strong>₦{{ weekly_savings|default:0|floatformat:2 }}</strong></div>
-    <div><span class="chip c3"><i class="fa-solid fa-calendar-days"></i></span><small>Monthly</small><strong>₦{{ monthly_savings|default:0|floatformat:2 }}</strong></div>
+  <div class="panel tot">
+    <div class="trow"><span class="chip c1"><i class="fa-solid fa-calendar-day"></i></span><span class="tl">Daily savings</span><strong>₦{{ daily_savings|default:0|floatformat:'2g' }}</strong></div>
+    <div class="trow"><span class="chip c2"><i class="fa-solid fa-calendar-week"></i></span><span class="tl">Weekly savings</span><strong>₦{{ weekly_savings|default:0|floatformat:'2g' }}</strong></div>
+    <div class="trow"><span class="chip c3"><i class="fa-solid fa-calendar-days"></i></span><span class="tl">Monthly savings</span><strong>₦{{ monthly_savings|default:0|floatformat:'2g' }}</strong></div>
   </div>
 
   <div class="sec">Quick actions</div>
@@ -193,7 +193,7 @@ button,a{font-family:inherit}
     <button type="button" class="tx" data-bs-toggle="modal" data-bs-target="#saving{{ tx.id }}">
       <span class="chip c1"><i class="fa-solid fa-arrow-down"></i></span>
       <span class="m"><b>{{ tx.plan_type|title }} savings</b><small>{{ tx.created_at|date:"M d, Y" }}</small></span>
-      <span class="a">₦{{ tx.amount|floatformat:2 }}<br>
+      <span class="a">₦{{ tx.amount|floatformat:'2g' }}<br>
         <span class="st {{ tx.status }}">{{ tx.status|title }}</span></span>
     </button>
     {% empty %}
@@ -224,7 +224,11 @@ button,a{font-family:inherit}
     <div><b>Withdrawals</b><small>Send savings to your bank</small></div><i class="fa-solid fa-chevron-right"></i>
   </button>
   <a href="{% url 'contact_whatsapp' %}" class="svc">
-    <span class="chip c4"><i class="fa-solid fa-headset"></i></span>
+    <span class="chip c4"><i class="fa-solid fa-user-tie"></i></span>
+    <div><b>Financial advisor</b><small>Get savings and money guidance on WhatsApp</small></div><i class="fa-solid fa-chevron-right"></i>
+  </a>
+  <a href="{% url 'contact_whatsapp' %}" class="svc">
+    <span class="chip c5"><i class="fa-solid fa-headset"></i></span>
     <div><b>Support</b><small>Chat with us on WhatsApp</small></div><i class="fa-solid fa-chevron-right"></i>
   </a>
 </main>
@@ -244,7 +248,7 @@ button,a{font-family:inherit}
       <button type="button" class="tx" data-bs-toggle="modal" data-bs-target="#saving{{ tx.id }}">
         <span class="chip c1"><i class="fa-solid fa-arrow-down"></i></span>
         <span class="m"><b>{{ tx.plan_type|title }} · {{ tx.duration_display }}</b><small>{{ tx.created_at|date:"M d, Y h:i A" }}</small></span>
-        <span class="a">₦{{ tx.amount|floatformat:2 }}<br><span class="st {{ tx.status }}">{{ tx.status|title }}</span></span>
+        <span class="a">₦{{ tx.amount|floatformat:'2g' }}<br><span class="st {{ tx.status }}">{{ tx.status|title }}</span></span>
       </button>
       {% if tx.receipt_flagged and tx.status == "pending" %}
       <div class="flagbox">
@@ -267,7 +271,7 @@ button,a{font-family:inherit}
     <button type="button" class="tx" data-bs-toggle="modal" data-bs-target="#withdraw{{ tx.id }}">
       <span class="chip c3"><i class="fa-solid fa-arrow-up"></i></span>
       <span class="m"><b>{{ tx.bank_name }}</b><small>{{ tx.created_at|date:"M d, Y" }}</small></span>
-      <span class="a">₦{{ tx.amount|floatformat:2 }}<br><span class="st {{ tx.status }}">{{ tx.status|title }}</span></span>
+      <span class="a">₦{{ tx.amount|floatformat:'2g' }}<br><span class="st {{ tx.status }}">{{ tx.status|title }}</span></span>
     </button>
     {% empty %}<div class="empty"><i class="fa-solid fa-money-bill-transfer"></i>No withdrawals yet</div>{% endfor %}
   </div>
@@ -277,7 +281,7 @@ button,a{font-family:inherit}
     <button type="button" class="tx" data-bs-toggle="modal" data-bs-target="#loan{{ tx.id }}">
       <span class="chip c2"><i class="fa-solid fa-building-columns"></i></span>
       <span class="m"><b>Loan request</b><small>{{ tx.created_at|date:"M d, Y" }} · {{ tx.duration }} days</small></span>
-      <span class="a">₦{{ tx.amount|floatformat:2 }}<br><span class="st {{ tx.status }}">{{ tx.status|title }}</span></span>
+      <span class="a">₦{{ tx.amount|floatformat:'2g' }}<br><span class="st {{ tx.status }}">{{ tx.status|title }}</span></span>
     </button>
     {% empty %}<div class="empty"><i class="fa-solid fa-building-columns"></i>No loans yet</div>{% endfor %}
   </div>
@@ -298,14 +302,24 @@ button,a{font-family:inherit}
   </div>
 
   <div class="menu">
-    <div class="it"><i class="fa-solid fa-money-bill-transfer"></i>Total withdrawn<span>₦{{ total_withdrawn|default:0|floatformat:2 }}</span></div>
-    <div class="it"><i class="fa-solid fa-building-columns"></i>Total loans<span>₦{{ total_borrowed|default:0|floatformat:2 }}</span></div>
+    <div class="it"><i class="fa-solid fa-money-bill-transfer"></i>Total withdrawn<span>₦{{ total_withdrawn|default:0|floatformat:'2g' }}</span></div>
+    <div class="it"><i class="fa-solid fa-building-columns"></i>Total loans<span>₦{{ total_borrowed|default:0|floatformat:'2g' }}</span></div>
   </div>
 
   <div class="menu">
     <button type="button" class="it" data-bs-toggle="modal" data-bs-target="#rewardsModal"><i class="fa-solid fa-gift"></i>Refer &amp; earn<span>Coming soon</span></button>
     <a href="{% url 'contact_whatsapp' %}" class="it"><i class="fa-solid fa-headset"></i>Help &amp; support</a>
+    <a href="{% url 'contact_whatsapp' %}" class="it"><i class="fa-solid fa-star"></i>Send a review<span>via WhatsApp</span></a>
     <a href="{% url 'about' %}#about" class="it"><i class="fa-solid fa-circle-info"></i>About RescueJah</a>
+  </div>
+
+  <div class="menu">
+    <button type="button" class="it" data-bs-toggle="modal" data-bs-target="#privacyModal"><i class="fa-solid fa-shield-halved"></i>Privacy policy<i class="fa-solid fa-chevron-right ms-auto text-muted"></i></button>
+    <button type="button" class="it" data-bs-toggle="modal" data-bs-target="#termsModal"><i class="fa-solid fa-file-contract"></i>Terms of use<i class="fa-solid fa-chevron-right ms-auto text-muted"></i></button>
+    <button type="button" class="it" data-bs-toggle="modal" data-bs-target="#disclaimerModal"><i class="fa-solid fa-triangle-exclamation"></i>Disclaimer<i class="fa-solid fa-chevron-right ms-auto text-muted"></i></button>
+  </div>
+
+  <div class="menu">
     <a href="{% url 'logout' %}" class="it out"><i class="fa-solid fa-right-from-bracket"></i>Log out</a>
   </div>
 </main>
@@ -320,6 +334,38 @@ button,a{font-family:inherit}
   <button type="button" data-bs-toggle="modal" data-bs-target="#rewardsModal"><i class="fa-solid fa-gift"></i>Rewards</button>
   <button type="button" data-view="profile"><i class="fa-solid fa-user"></i>Profile</button>
 </div></nav>
+
+<!-- ============ LEGAL MODALS ============ -->
+<div class="modal fade" id="privacyModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content">
+  <div class="modal-header"><h5 class="fw-bold mb-0">Privacy policy</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body legal">
+    <h6>What we collect</h6><p>Your username, phone number, email, bank details you enter for withdrawals, payment receipts and references you upload, and your savings, withdrawal and loan activity.</p>
+    <h6>How we use it</h6><p>To verify payments, process savings, withdrawals and loans, send notifications and reminders, prevent fraud, and provide support.</p>
+    <h6>Sharing</h6><p>We do not sell your personal data. We share it only with service providers who help us run RescueJah, or when required by law.</p>
+    <h6>Security</h6><p>We take reasonable steps to protect your data. Never share your password with anyone, including people claiming to be from RescueJah.</p>
+    <h6>Your choices</h6><p>You can ask us to correct or delete your information by contacting support on WhatsApp.</p>
+  </div>
+</div></div></div>
+
+<div class="modal fade" id="termsModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content">
+  <div class="modal-header"><h5 class="fw-bold mb-0">Terms of use</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body legal">
+    <h6>Your account</h6><p>You must give accurate information and keep your login details private. You are responsible for activity on your account.</p>
+    <h6>Savings</h6><p>Payments are made to the official account shown in the app and must be backed by a real receipt. Commission rates are shown before you submit. Savings are credited after approval.</p>
+    <h6>Receipts</h6><p>Fake, edited or reused receipts will be rejected and may lead to account suspension.</p>
+    <h6>Withdrawals and loans</h6><p>Requests are reviewed before approval. Approval and timing are at the discretion of RescueJah Ventures.</p>
+    <h6>Changes</h6><p>We may update these terms. Continuing to use the app means you accept the updated terms.</p>
+  </div>
+</div></div></div>
+
+<div class="modal fade" id="disclaimerModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content">
+  <div class="modal-header"><h5 class="fw-bold mb-0">Disclaimer</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body legal">
+    <p>RescueJah Ventures provides a savings and loan service. Information in this app, including guidance from our financial advisor, is general and is not professional investment, tax or legal advice.</p>
+    <p>Always make your own financial decisions. Only transfer money to the official account shown in the app, and confirm details with support on WhatsApp if unsure.</p>
+    <p>Delays in approval or payout can happen because of verification checks or bank issues. We are not liable for losses from payments sent to any other account.</p>
+  </div>
+</div></div></div>
 
 <!-- ============ REWARDS (COMING SOON) ============ -->
 <div class="modal fade" id="rewardsModal" tabindex="-1" aria-hidden="true">
@@ -352,8 +398,6 @@ button,a{font-family:inherit}
 </div>
 
 <!-- ============ SAVINGS PLAN MODALS ============ -->
-{% for p in "daily weekly monthly"|make_list %}{% endfor %}
-
 <div class="modal fade" id="dailyPlanModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content">
     <form method="POST" action="{% url 'request_deposit' %}" enctype="multipart/form-data">
@@ -518,7 +562,7 @@ button,a{font-family:inherit}
 <div class="modal fade" id="withdraw{{ tx.id }}" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content">
   <div class="modal-header bg-warning"><h6 class="fw-bold mb-0">Withdrawal details</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
   <div class="modal-body">
-    <p><strong>Amount:</strong> ₦{{ tx.amount }}</p><p><strong>Bank:</strong> {{ tx.bank_name }}</p>
+    <p><strong>Amount:</strong> ₦{{ tx.amount|floatformat:'2g' }}</p><p><strong>Bank:</strong> {{ tx.bank_name }}</p>
     <p><strong>Account:</strong> {{ tx.account_number }}</p><p><strong>Phone:</strong> {{ tx.phone_number }}</p>
     <p><strong>Status:</strong> {{ tx.status|title }}</p><p class="mb-0"><strong>Date:</strong> {{ tx.created_at|date:"M d, Y H:i" }}</p>
   </div>
@@ -529,7 +573,7 @@ button,a{font-family:inherit}
 <div class="modal fade" id="loan{{ tx.id }}" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content">
   <div class="modal-header bg-primary text-white"><h6 class="fw-bold mb-0">Loan details</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
   <div class="modal-body">
-    <p><strong>Amount:</strong> ₦{{ tx.amount }}</p><p><strong>Reason:</strong> {{ tx.reason }}</p>
+    <p><strong>Amount:</strong> ₦{{ tx.amount|floatformat:'2g' }}</p><p><strong>Reason:</strong> {{ tx.reason }}</p>
     <p><strong>Duration:</strong> {{ tx.duration }} days</p><p><strong>Status:</strong> {{ tx.status|title }}</p>
     <p class="mb-0"><strong>Date:</strong> {{ tx.created_at|date:"M d, Y H:i" }}</p>
   </div>
@@ -540,8 +584,8 @@ button,a{font-family:inherit}
 <div class="modal fade" id="saving{{ tx.id }}" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content">
   <div class="modal-header bg-success text-white"><h6 class="fw-bold mb-0">Savings details</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
   <div class="modal-body">
-    <p><strong>Amount:</strong> ₦{{ tx.amount|floatformat:2 }}</p><p><strong>Plan:</strong> {{ tx.plan_type|title }}</p>
-    <p><strong>Duration:</strong> {{ tx.duration_display }}</p><p><strong>Commission:</strong> ₦{{ tx.commission|floatformat:2 }}</p>
+    <p><strong>Amount:</strong> ₦{{ tx.amount|floatformat:'2g' }}</p><p><strong>Plan:</strong> {{ tx.plan_type|title }}</p>
+    <p><strong>Duration:</strong> {{ tx.duration_display }}</p><p><strong>Commission:</strong> ₦{{ tx.commission|floatformat:'2g' }}</p>
     <p><strong>Status:</strong> {{ tx.status|title }}</p><p><strong>Date:</strong> {{ tx.created_at|date:"M d, Y H:i" }}</p>
     {% if tx.bank_reference %}<p><strong>Bank reference:</strong> {{ tx.bank_reference }}</p>{% endif %}
     {% if tx.receipt_flagged and tx.status == "pending" %}<div class="alert alert-warning small" style="white-space:pre-line">⚠️ {{ tx.receipt_flag_reasons }}</div>{% endif %}
