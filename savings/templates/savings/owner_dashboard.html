@@ -2,1793 +2,361 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Owner Dashboard</title>
-
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 <style>
-:root{
-    --green:#16a34a;
-    --green-dark:#0f766e;
-    --blue:#3b82f6;
-    --red:#ef4444;
-    --yellow:#f59e0b;
-    --dark:#0f172a;
-    --sidebar:#0f172a;
-    --sidebar-hover:#1e293b;
-    --light:#f4f7fb;
-    --white:#fff;
-    --border:#e5e7eb;
-    --text:#334155;
-    --muted:#64748b;
-}
-
-*{ box-sizing:border-box; }
-
-body{
-    margin:0;
-    font-family:Segoe UI,Arial,sans-serif;
-    background:var(--light);
-    color:var(--text);
-}
-
-/* ================= SIDEBAR ================= */
-
-.sidebar{
-    position:fixed;
-    left:0;
-    top:0;
-    bottom:0;
-    width:250px;
-    background:var(--sidebar);
-    color:white;
-    padding:20px 14px;
-    z-index:1000;
-    overflow-y:auto;
-}
-
-.brand{
-    padding:8px 12px 25px;
-    border-bottom:1px solid rgba(255,255,255,.1);
-    margin-bottom:15px;
-}
-
-.brand h2{ margin:0; font-size:20px; }
-
-.brand small{
-    color:#94a3b8;
-    display:block;
-    margin-top:5px;
-}
-
-.menu{
-    display:flex;
-    flex-direction:column;
-    gap:5px;
-}
-
-.menu-btn{
-    width:100%;
-    border:none;
-    background:transparent;
-    color:#cbd5e1;
-    padding:13px 14px;
-    border-radius:10px;
-    text-align:left;
-    cursor:pointer;
-    font-size:14px;
-    font-weight:600;
-    display:flex;
-    align-items:center;
-    gap:12px;
-    transition:.2s;
-}
-
-.menu-btn:hover{
-    background:var(--sidebar-hover);
-    color:white;
-}
-
-.menu-btn.active{
-    background:var(--green);
-    color:white;
-}
-
-.menu-icon{
-    width:24px;
-    text-align:center;
-    font-size:17px;
-}
-
-.menu-divider{
-    height:1px;
-    background:rgba(255,255,255,.1);
-    margin:12px 5px;
-}
-
-.logout-menu{
-    margin-top:10px;
-    text-decoration:none;
-}
-
-.menu-badge{
-    margin-left:auto;
-    background:#ef4444;
-    color:white;
-    padding:3px 7px;
-    border-radius:20px;
-    font-size:10px;
-}
-
-/* ================= MAIN ================= */
-
-.main{
-    margin-left:250px;
-    min-height:100vh;
-}
-
-.topbar{
-    background:linear-gradient(135deg, var(--green), var(--green-dark));
-    color:white;
-    padding:20px 25px;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-}
-
-.topbar h1{ margin:0; font-size:23px; }
-
-.topbar p{
-    margin:5px 0 0;
-    opacity:.85;
-    font-size:13px;
-}
-
-.mobile-menu{
-    display:none;
-    border:none;
-    background:white;
-    color:var(--dark);
-    font-size:22px;
-    padding:8px 12px;
-    border-radius:8px;
-    cursor:pointer;
-}
-
-/* ================= FLASH MESSAGES ================= */
-
-.flash-wrap{ padding:15px 25px 0; }
-
-.flash{
-    padding:12px 16px;
-    border-radius:10px;
-    margin-bottom:10px;
-    font-weight:600;
-    font-size:14px;
-}
-
-.flash-success{ background:#dcfce7; color:#166534; }
-.flash-error{ background:#fee2e2; color:#991b1b; }
-.flash-warning{ background:#fef3c7; color:#92400e; }
-.flash-info{ background:#dbeafe; color:#1e40af; }
-
-/* ================= SECTIONS ================= */
-
-.page-section{
-    display:none;
-    padding:25px;
-    animation:fadeIn .2s ease;
-}
-
-.page-section.active{ display:block; }
-
-@keyframes fadeIn{
-    from{ opacity:0; transform:translateY(5px); }
-    to{ opacity:1; transform:translateY(0); }
-}
-
-.section-title{ margin-bottom:20px; }
-
-.section-title h2{
-    margin:0;
-    color:var(--dark);
-}
-
-.section-title p{
-    margin:5px 0;
-    color:var(--muted);
-}
-
-/* ================= STATISTICS ================= */
-
-.stats-grid{
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
-    gap:15px;
-}
-
-.stat-card{
-    background:white;
-    padding:18px;
-    border-radius:15px;
-    box-shadow:0 4px 15px rgba(0,0,0,.06);
-    border-left:4px solid var(--green);
-}
-
-.stat-card h4{
-    margin:0;
-    color:var(--muted);
-    font-size:12px;
-}
-
-.stat-card h2{
-    margin:8px 0 0;
-    color:var(--green);
-    font-size:20px;
-}
-
-/* ================= GENERAL CARD ================= */
-
-.panel{
-    background:white;
-    border-radius:16px;
-    padding:20px;
-    box-shadow:0 4px 15px rgba(0,0,0,.06);
-    margin-bottom:20px;
-}
-
-/* ================= BUTTONS ================= */
-
-.btn{
-    padding:8px 12px;
-    border:none;
-    border-radius:8px;
-    font-size:12px;
-    font-weight:600;
-    color:white;
-    cursor:pointer;
-    text-decoration:none;
-    display:inline-block;
-}
-
-.green{ background:var(--green); }
-.blue{ background:var(--blue); }
-.red{ background:var(--red); }
-.yellow{ background:var(--yellow); }
-
-.actions{
-    display:flex;
-    gap:7px;
-    flex-wrap:wrap;
-}
-
-/* ================= BADGES ================= */
-
-.pending-badge{
-    background:#fef3c7;
-    color:#92400e;
-    padding:5px 10px;
-    border-radius:20px;
-    font-size:11px;
-    font-weight:bold;
-    display:inline-block;
-}
-
-.approved-badge{
-    display:inline-block;
-    background:#dcfce7;
-    color:#166534;
-    padding:5px 12px;
-    border-radius:20px;
-    font-size:11px;
-    font-weight:700;
-}
-
-.rejected-badge{
-    display:inline-block;
-    background:#fee2e2;
-    color:#991b1b;
-    padding:5px 12px;
-    border-radius:20px;
-    font-size:11px;
-    font-weight:700;
-}
-
-/* ================= ADMIN CARDS ================= */
-
-.admin-card{
-    background:white;
-    border-radius:16px;
-    padding:18px;
-    margin-bottom:15px;
-    box-shadow:0 5px 15px rgba(0,0,0,.07);
-    border:1px solid var(--border);
-}
-
-.admin-top{
-    display:flex;
-    align-items:center;
-    gap:15px;
-}
-
-.admin-avatar{
-    width:50px;
-    height:50px;
-    border-radius:50%;
-    background:#dcfce7;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:25px;
-}
-
-.admin-info{
-    margin-top:15px;
-    line-height:1.8;
-}
-
-.admin-info p{ margin:5px 0; }
-
-.empty-box{
-    padding:30px;
-    text-align:center;
-    color:var(--muted);
-}
-
-/* ================= PASSWORD RESET CODE ================= */
-
-.reset-code{
-    letter-spacing:6px;
-    font-size:28px;
-    margin:0 0 6px;
-    color:var(--dark);
-}
-
-/* ================= SAVINGS APPROVALS ================= */
-
-.chips{
-    display:flex;
-    gap:8px;
-    flex-wrap:wrap;
-    margin-bottom:18px;
-}
-
-.chip{
-    border:1px solid var(--border);
-    background:white;
-    color:var(--text);
-    padding:8px 14px;
-    border-radius:50px;
-    font-size:13px;
-    font-weight:700;
-    cursor:pointer;
-}
-
-.chip.active{
-    background:var(--green);
-    border-color:var(--green);
-    color:white;
-}
-
-.sav-card{
-    background:white;
-    border-radius:16px;
-    padding:18px;
-    margin-bottom:15px;
-    box-shadow:0 5px 15px rgba(0,0,0,.07);
-    border:1px solid var(--border);
-}
-
-.sav-card.sav-flagged{
-    border:2px solid var(--yellow);
-    background:#fffbeb;
-}
-
-.sav-head{
-    display:flex;
-    justify-content:space-between;
-    align-items:flex-start;
-    gap:10px;
-    flex-wrap:wrap;
-}
-
-.sav-head h3{ margin:0 0 3px; }
-
-.sav-head small{ color:var(--muted); }
-
-.sav-body{
-    display:flex;
-    gap:16px;
-    margin-top:14px;
-    flex-wrap:wrap;
-}
-
-.sav-info{
-    flex:1;
-    min-width:200px;
-    line-height:1.9;
-    font-size:14px;
-}
-
-.sav-receipt{ width:130px; }
-
-.sav-receipt img{
-    width:130px;
-    height:170px;
-    object-fit:cover;
-    border-radius:12px;
-    border:2px solid #e2e8f0;
-}
-
-.no-receipt{
-    width:130px;
-    height:170px;
-    border:2px dashed #cbd5e1;
-    border-radius:12px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    text-align:center;
-    color:var(--muted);
-    font-size:12px;
-    padding:8px;
-}
-
-.flag-box{
-    background:#fef3c7;
-    border-left:4px solid var(--yellow);
-    border-radius:10px;
-    padding:10px 12px;
-    margin-top:14px;
-    font-size:13px;
-    color:#92400e;
-}
-
-.sav-actions{ margin-top:14px; }
-
-/* ================= APPROVAL QUEUES ================= */
-
-.q-card{
-    background:#fff;
-    border-radius:16px;
-    padding:18px;
-    margin-bottom:15px;
-    box-shadow:0 5px 15px rgba(0,0,0,.07);
-    border:1px solid #e5e7eb;
-}
-
-.q-card.q-flag{
-    border:2px solid #f59e0b;
-    background:#fffbeb;
-}
-
-.q-head{
-    display:flex;
-    justify-content:space-between;
-    align-items:flex-start;
-    gap:10px;
-    flex-wrap:wrap;
-}
-
-.q-head h3{ margin:0 0 3px; font-size:18px; }
-
-.q-head small{ color:#64748b; }
-
-.q-body{
-    display:flex;
-    gap:16px;
-    margin-top:14px;
-    flex-wrap:wrap;
-}
-
-.q-info{
-    flex:1;
-    min-width:200px;
-    line-height:1.9;
-    font-size:14px;
-}
-
-.q-amount{
-    font-size:1.4rem;
-    font-weight:800;
-    color:#065f46;
-}
-
-.q-receipt{ width:130px; }
-
-.q-receipt img{
-    width:130px;
-    height:170px;
-    object-fit:cover;
-    border-radius:12px;
-    border:2px solid #e2e8f0;
-}
-
-.q-none{
-    width:130px;
-    height:170px;
-    border:2px dashed #cbd5e1;
-    border-radius:12px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    text-align:center;
-    color:#64748b;
-    font-size:12px;
-    padding:8px;
-}
-
-.q-flagbox{
-    background:#fef3c7;
-    border-left:4px solid #f59e0b;
-    border-radius:10px;
-    padding:10px 12px;
-    margin-top:14px;
-    font-size:13px;
-    color:#92400e;
-}
-
-.q-flagbox div{ white-space:pre-line; }
-
-.q-actions{
-    display:flex;
-    gap:7px;
-    flex-wrap:wrap;
-    align-items:center;
-    margin-top:14px;
-}
-
-.q-note{
-    font-size:13px;
-    color:#64748b;
-}
-
-.q-copy{
-    border:1px dashed #94a3b8;
-    background:#f8fafc;
-    color:#334155;
-    border-radius:8px;
-    padding:1px 8px;
-    font-size:12px;
-    cursor:pointer;
-    margin-left:6px;
-}
-
-@media(max-width:600px){
-
-    .q-actions{ flex-direction:column; align-items:stretch; }
-
-    .q-actions .btn{
-        width:100%;
-        text-align:center;
-    }
-
-}
-
-.paid-badge{
-    display:inline-block;
-    background:#dbeafe;
-    color:#1e40af;
-    padding:5px 12px;
-    border-radius:20px;
-    font-size:11px;
-    font-weight:700;
-}
-
-/* ================= CLIENT GRID ================= */
-
-.client-grid{
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
-    gap:20px;
-}
-
-.client-card{
-    background:white;
-    border-radius:18px;
-    padding:20px;
-    box-shadow:0 5px 18px rgba(0,0,0,.08);
-    border:1px solid var(--border);
-}
-
-.client-header{
-    display:flex;
-    align-items:center;
-    gap:15px;
-    border-bottom:1px solid #eee;
-    padding-bottom:12px;
-}
-
-.client-avatar{
-    width:55px;
-    height:55px;
-    border-radius:50%;
-    background:#dbeafe;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:28px;
-}
-
-.client-details{
-    margin-top:15px;
-    color:var(--muted);
-}
-
-.client-details p{
-    margin:8px 0;
-    font-size:14px;
-}
-
-.client-details strong{ color:var(--dark); }
-
-.client-status{
-    margin-top:12px;
-    display:flex;
-    gap:6px;
-    flex-wrap:wrap;
-}
-
-.client-buttons{
-    display:flex;
-    flex-wrap:wrap;
-    gap:8px;
-    margin-top:15px;
-}
-
-/* ================= NOTIFICATION FORM ================= */
-
-.notification-box{ max-width:700px; }
-
-.notification-box label{
-    display:block;
-    margin-bottom:8px;
-    font-weight:600;
-}
-
-.notification-box select,
-.notification-box textarea{
-    width:100%;
-    padding:12px;
-    border:1px solid var(--border);
-    border-radius:10px;
-    margin-bottom:15px;
-    font-family:inherit;
-}
-
-.notification-box textarea{
-    min-height:150px;
-    resize:vertical;
-}
-
-.send-btn{
-    padding:11px 18px;
-    background:var(--blue);
-    border:none;
-    color:white;
-    border-radius:10px;
-    cursor:pointer;
-    font-weight:700;
-}
-
-/* ================= CREATE ADMIN ================= */
-
-.create-admin-card{ max-width:650px; }
-
-.create-admin-link{
-    display:inline-flex;
-    align-items:center;
-    gap:8px;
-    background:var(--green);
-    color:white;
-    padding:13px 18px;
-    border-radius:10px;
-    text-decoration:none;
-    font-weight:700;
-}
-
-/* ================= MOBILE ================= */
-
+:root{--g:#16a34a;--gd:#064e3b;--gl:#dcfce7;--bg:#f5f7f6;--tx:#0f172a;--mu:#64748b;--ln:#e6ece8;--r:16px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:14px}
+a{text-decoration:none}
+:focus-visible{outline:3px solid rgba(22,163,74,.45);outline-offset:2px}
+.side{position:fixed;inset:0 auto 0 0;width:240px;background:#fff;border-right:1px solid var(--ln);padding:18px 12px;display:flex;flex-direction:column;z-index:1000;overflow-y:auto;transition:transform .25s}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px}
+.brand i{width:38px;height:38px;border-radius:12px;background:var(--gd);color:#fff;display:grid;place-items:center}
+.brand b{display:block;font-size:15px}.brand small{color:var(--mu);font-size:11px}
+.nb{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:11px 12px;border-radius:12px;color:#475569;font-weight:600;font-size:14px;cursor:pointer;text-align:left;margin-bottom:2px}
+.nb i{width:20px;text-align:center}
+.nb:hover{background:#f1f5f3}.nb.on{background:var(--gl);color:var(--gd)}
+.nb .bd{margin-left:auto;background:#ef4444;color:#fff;border-radius:20px;font-size:10px;font-weight:800;padding:2px 7px}
+.nb.out{margin-top:auto;color:#dc2626}
+.ov{display:none;position:fixed;inset:0;background:rgba(15,23,42,.4);z-index:999}.ov.on{display:block}
+.main{margin-left:240px;min-height:100vh}
+.top{position:sticky;top:0;z-index:900;background:rgba(245,247,246,.92);backdrop-filter:blur(10px);display:flex;align-items:center;gap:12px;padding:14px 24px}
+.top h1{font-size:20px;font-weight:800;margin:0}
+.top small{display:block;color:var(--mu);font-size:12px;font-weight:500}
+.burger{display:none;border:0;background:#fff;width:40px;height:40px;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.12);cursor:pointer}
+.wrap{padding:6px 24px 40px;max-width:1100px}
+.fl{padding:11px 14px;border-radius:12px;margin:4px 24px 0;font-weight:600;cursor:pointer}
+.fl-success{background:#dcfce7;color:#166534}.fl-error,.fl-danger{background:#fee2e2;color:#991b1b}.fl-warning{background:#fef3c7;color:#92400e}.fl-info{background:#dbeafe;color:#1e40af}
+.sec{display:none}.sec.on{display:block;animation:in .2s}
+@keyframes in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.sec.on{animation:none}*{transition:none!important}}
+.hd{margin:6px 2px 16px}.hd p{margin:0;color:var(--mu)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.st{background:#fff;border:1px solid var(--ln);border-radius:var(--r);padding:16px}
+.st .ic{width:34px;height:34px;border-radius:11px;background:var(--gl);color:var(--gd);display:grid;place-items:center;margin-bottom:12px}
+.st small{color:var(--mu);font-weight:600}.st b{display:block;font-size:20px;font-weight:800;margin-top:2px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.st.hero{background:var(--gd);border-color:var(--gd);color:#fff}.st.hero small{color:#a7f3d0}.st.hero .ic{background:rgba(255,255,255,.15);color:#fff}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.chips{display:flex;gap:6px;overflow-x:auto;max-width:100%}
+.chip{white-space:nowrap;border:1px solid var(--ln);background:#fff;border-radius:20px;padding:7px 13px;font-weight:700;font-size:12px;color:#475569;cursor:pointer}
+.chip.on{background:var(--gd);color:#fff;border-color:var(--gd)}.chip .n{opacity:.7;margin-left:4px}
+.srch{flex:1;min-width:160px;border:1px solid var(--ln);border-radius:12px;padding:9px 14px;background:#fff;font:inherit}
+.q{background:#fff;border:1px solid var(--ln);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.q.flag{border:2px solid #f59e0b;background:#fffbeb}
+.qh{display:flex;align-items:center;gap:12px}
+.av{width:40px;height:40px;border-radius:50%;background:var(--gl);color:var(--gd);display:grid;place-items:center;font-weight:800;flex:none}
+.who{flex:1;min-width:0}.who b{display:block}.who small{color:var(--mu);font-size:12px}
+.amt{text-align:right;font-weight:800;font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.amt .pill{display:block;margin-top:4px;font-size:11px}
+.qb{display:flex;gap:14px;margin-top:12px;align-items:flex-start}
+.kv{flex:1;display:grid;grid-template-columns:auto 1fr;gap:5px 14px;font-size:13px;min-width:0}
+.kv span{color:var(--mu)}.kv b{font-weight:600;word-break:break-word}
+.rc img{width:84px;height:110px;object-fit:cover;border-radius:10px;border:1px solid var(--ln);display:block}
+.nr{width:84px;height:110px;border:2px dashed #cbd5e1;border-radius:10px;display:grid;place-items:center;text-align:center;color:var(--mu);font-size:11px;padding:6px}
+.fb{background:#fef3c7;border-left:4px solid #f59e0b;border-radius:10px;padding:10px 12px;margin-top:12px;font-size:13px;color:#92400e}
+.fb div{white-space:pre-line}
+.qa{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.note{color:var(--mu);font-size:12px}
+.b{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:10px;padding:9px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;color:#fff}
+.b.g{background:var(--g)}.b.p{background:#2563eb}.b.r{background:#fee2e2;color:#b91c1c}.b.o{background:#f1f5f3;color:#334155}
+.cp{border:1px dashed #94a3b8;background:#f8fafc;border-radius:8px;padding:0 8px;font-size:11px;cursor:pointer;margin-left:6px}
+.pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.approved,.active-b{background:#dcfce7;color:#166534}.pending{background:#fef3c7;color:#92400e}.rejected{background:#fee2e2;color:#991b1b}.paid,.disbursed{background:#dbeafe;color:#1e40af}.grey{background:#e2e8f0;color:#475569}
+.empty{text-align:center;color:var(--mu);padding:34px 10px;background:#fff;border:1px dashed var(--ln);border-radius:var(--r)}
+.empty i{display:block;font-size:26px;margin-bottom:8px;opacity:.45}
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.cg .q{margin:0}
+.bd2{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.panel{background:#fff;border:1px solid var(--ln);border-radius:var(--r);padding:18px;margin-bottom:14px}
+.panel h3{font-size:16px;margin:0 0 10px}
+.form label{display:block;font-weight:700;margin:12px 0 6px}
+.form select,.form textarea{width:100%;border:1px solid var(--ln);border-radius:12px;padding:11px;font:inherit}
+.form textarea{min-height:140px;resize:vertical}
+.sub{font-weight:800;margin:18px 0 8px}
+.tw{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
+.t th{text-align:left;color:var(--mu);font-size:12px;padding:8px;border-bottom:1px solid var(--ln);white-space:nowrap}
+.t td{padding:10px 8px;border-bottom:1px solid var(--ln);vertical-align:middle}
+.t img{width:44px;height:44px;object-fit:cover;border-radius:8px}
+details.cl{background:#fff;border:1px solid var(--ln);border-radius:var(--r);margin-bottom:10px}
+details.cl summary{display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer;list-style:none}
+details.cl summary::-webkit-details-marker{display:none}
+details.cl .in{padding:0 14px 14px}
+.act{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:10px}
+.nt{background:#fff;border:1px solid var(--ln);border-left:4px solid #2563eb;border-radius:var(--r);padding:14px;margin-bottom:10px}
+.nt.read{border-left-color:var(--ln);opacity:.8}
+.rp{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.rp a{background:#fff;border:1px solid var(--ln);border-radius:var(--r);padding:18px;color:var(--tx);font-weight:700;display:flex;align-items:center;gap:12px}
+.rp a i{width:38px;height:38px;border-radius:12px;background:var(--gl);color:var(--gd);display:grid;place-items:center}
 @media(max-width:900px){
-
-    .sidebar{
-        transform:translateX(-100%);
-        transition:.25s;
-    }
-
-    .sidebar.open{ transform:translateX(0); }
-
-    .main{ margin-left:0; }
-
-    .mobile-menu{ display:block; }
-
-    .topbar{ padding:15px; }
-
-    .page-section{ padding:15px; }
-
-    .flash-wrap{ padding:12px 15px 0; }
-
+.side{transform:translateX(-100%)}.side.open{transform:none}.main{margin-left:0}
+.burger{display:grid;place-items:center}.top{padding:12px 14px}.wrap{padding:6px 14px 40px}.fl{margin:4px 14px 0}
 }
-
-@media(max-width:600px){
-
-    .topbar h1{ font-size:18px; }
-
-    .stats-grid{ grid-template-columns:repeat(2,1fr); }
-
-    .client-grid{ grid-template-columns:1fr; }
-
-    .actions,
-    .client-buttons{ flex-direction:column; }
-
-    .btn{
-        width:100%;
-        text-align:center;
-    }
-
-    .sav-receipt,
-    .sav-receipt img,
-    .no-receipt{ width:100%; }
-
-    .sav-receipt img{ height:220px; }
-
-}
+@media(max-width:520px){.qa .b{flex:1;justify-content:center}.stats{grid-template-columns:1fr 1fr}.st b{font-size:17px}}
 </style>
 </head>
-
 <body>
 
-
-<!-- =====================================================
-     SIDEBAR
-===================================================== -->
-
-<aside class="sidebar" id="sidebar">
-
-    <div class="brand">
-        <h2>👑 Owner Panel</h2>
-        <small>Management Dashboard</small>
-    </div>
-
-    <div class="menu">
-
-        <button class="menu-btn active" onclick="showSection('statistics', this)">
-            <span class="menu-icon">📊</span>
-            Statistics
-        </button>
-
-        <button class="menu-btn" onclick="showSection('savings', this)">
-            <span class="menu-icon">💰</span>
-            Savings Approvals
-            <span class="menu-badge" id="savingsBadge" style="display:none;">0</span>
-        </button>
-
-        <button class="menu-btn" onclick="showSection('withdrawals', this)">
-            <span class="menu-icon">💸</span>
-            Withdrawals
-            {% if pending_withdrawals_count or approved_withdrawals_count %}
-                <span class="menu-badge">{{ pending_withdrawals_count|add:approved_withdrawals_count }}</span>
-            {% endif %}
-        </button>
-
-        <button class="menu-btn" onclick="showSection('loans', this)">
-            <span class="menu-icon">🏦</span>
-            Loans
-            {% if pending_loans_count or approved_loans_count %}
-                <span class="menu-badge">{{ pending_loans_count|add:approved_loans_count }}</span>
-            {% endif %}
-        </button>
-
-        <button class="menu-btn" onclick="showSection('clients', this)">
-            <span class="menu-icon">👥</span>
-            Client Records
-        </button>
-
-        <button class="menu-btn" onclick="showSection('admins', this)">
-            <span class="menu-icon">🛡️</span>
-            Admin Records
-        </button>
-
-        <button class="menu-btn" onclick="showSection('create-admin', this)">
-            <span class="menu-icon">➕</span>
-            Create Admin
-        </button>
-
-        <button class="menu-btn" onclick="showSection('pending', this)">
-            <span class="menu-icon">🚨</span>
-            Pending Admins
-            {% if pending_admins %}
-                <span class="menu-badge">!</span>
-            {% endif %}
-        </button>
-
-        <button class="menu-btn" onclick="showSection('resets', this)">
-            <span class="menu-icon">🔑</span>
-            Password Resets
-            {% if reset_requests %}
-                <span class="menu-badge">{{ reset_requests|length }}</span>
-            {% endif %}
-        </button>
-
-        <button class="menu-btn" onclick="showSection('notifications', this)">
-            <span class="menu-icon">📢</span>
-            Notifications
-        </button>
-
-        <div class="menu-divider"></div>
-
-        <a href="{% url 'owner_logout' %}" class="menu-btn logout-menu">
-            <span class="menu-icon">🚪</span>
-            Logout
-        </a>
-
-    </div>
-
+<aside class="side" id="side">
+  <div class="brand"><i class="fa-solid fa-crown"></i><div><b>RescueJah</b><small>Owner panel</small></div></div>
+  <button type="button" class="nb" data-s="stats" data-t="Overview" onclick="show('stats',this)"><i class="fa-solid fa-chart-pie"></i>Overview</button>
+  <button type="button" class="nb" data-s="savings" data-t="Savings" onclick="show('savings',this)"><i class="fa-solid fa-piggy-bank"></i>Savings<span class="bd" id="bdSav" style="display:none">0</span></button>
+  <button type="button" class="nb" data-s="withdrawals" data-t="Withdrawals" onclick="show('withdrawals',this)"><i class="fa-solid fa-money-bill-transfer"></i>Withdrawals{% if pending_withdrawals_count or approved_withdrawals_count %}<span class="bd">{{ pending_withdrawals_count|add:approved_withdrawals_count }}</span>{% endif %}</button>
+  <button type="button" class="nb" data-s="loans" data-t="Loans" onclick="show('loans',this)"><i class="fa-solid fa-building-columns"></i>Loans{% if pending_loans_count or approved_loans_count %}<span class="bd">{{ pending_loans_count|add:approved_loans_count }}</span>{% endif %}</button>
+  <button type="button" class="nb" data-s="clients" data-t="Clients" onclick="show('clients',this)"><i class="fa-solid fa-users"></i>Clients</button>
+  <button type="button" class="nb" data-s="admins" data-t="Admins" onclick="show('admins',this)"><i class="fa-solid fa-user-shield"></i>Admins{% if pending_admins %}<span class="bd">{{ pending_admins|length }}</span>{% endif %}</button>
+  <button type="button" class="nb" data-s="notify" data-t="Notifications" onclick="show('notify',this)"><i class="fa-solid fa-bullhorn"></i>Notifications</button>
+  <a href="{% url 'owner_logout' %}" class="nb out"><i class="fa-solid fa-right-from-bracket"></i>Log out</a>
 </aside>
-
-
-<!-- =====================================================
-     MAIN CONTENT
-===================================================== -->
+<div class="ov" id="ov" onclick="closeSide()"></div>
 
 <main class="main">
+  <header class="top">
+    <button type="button" class="burger" onclick="toggleSide()" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
+    <div><h1 id="ttl">Overview</h1><small>Manage clients, admins and activity</small></div>
+  </header>
+  {% for message in messages %}<div class="fl fl-{{ message.tags }}">{{ message }}</div>{% endfor %}
+  <div class="wrap">
 
-    <!-- TOP BAR -->
+<section class="sec" id="stats">
+  <div class="stats">
+    <div class="st hero"><div class="ic"><i class="fa-solid fa-wallet"></i></div><small>Total balance</small><b>₦{{ total_balance|default:0|floatformat:'2g' }}</b></div>
+    <div class="st"><div class="ic"><i class="fa-solid fa-piggy-bank"></i></div><small>Total savings</small><b>₦{{ total_savings|default:0|floatformat:'2g' }}</b></div>
+    <div class="st"><div class="ic"><i class="fa-solid fa-money-bill-transfer"></i></div><small>Withdrawals</small><b>₦{{ total_withdrawals|default:0|floatformat:'2g' }}</b></div>
+    <div class="st"><div class="ic"><i class="fa-solid fa-building-columns"></i></div><small>Loans</small><b>₦{{ total_loans|default:0|floatformat:'2g' }}</b></div>
+    <div class="st"><div class="ic"><i class="fa-solid fa-percent"></i></div><small>Commission</small><b>₦{{ total_commission|default:0|floatformat:'2g' }}</b></div>
+    <div class="st"><div class="ic"><i class="fa-solid fa-users"></i></div><small>Clients</small><b>{{ total_clients }}</b></div>
+    <div class="st"><div class="ic"><i class="fa-solid fa-user-shield"></i></div><small>Admins</small><b>{{ total_admins }}</b></div>
+  </div>
+</section>
 
-    <header class="topbar">
-
-        <div>
-            <h1>Owner Dashboard</h1>
-            <p>Manage clients, administrators and system activity</p>
-        </div>
-
-        <button class="mobile-menu" onclick="toggleSidebar()">☰</button>
-
-    </header>
-
-
-    <!-- FLASH MESSAGES -->
-
-    {% if messages %}
-    <div class="flash-wrap">
-        {% for message in messages %}
-        <div class="flash flash-{{ message.tags }}">{{ message }}</div>
-        {% endfor %}
+<section class="sec" id="savings">
+  <div class="hd"><p>Check your bank alerts before approving. Flagged receipts need extra care.</p></div>
+  <div class="bar"><div class="chips" data-group="savings"><button type="button" class="chip" data-mode="pending" onclick="setMode('savings','pending',this)">Needs review</button><button type="button" class="chip" data-mode="flagged" onclick="setMode('savings','flagged',this)">Flagged</button><button type="button" class="chip" data-mode="all" onclick="setMode('savings','all',this)">All</button></div><input class="srch" data-group="savings" type="search" placeholder="Search by name"></div>
+  {% for s in savings %}
+  <article class="q {% if s.receipt_flagged and s.status == 'pending' %}flag{% endif %}" data-group="savings" data-status="{{ s.status }}" data-flagged="{% if s.receipt_flagged %}1{% else %}0{% endif %}" data-search="{{ s.user.username|lower }} {{ s.bank_reference|default:'' }}">
+    <header class="qh"><span class="av">{{ s.user.username|slice:":1"|upper }}</span><div class="who"><b>{{ s.user.username }}</b><small>{{ s.created_at|date:"M d, Y g:i A" }}</small></div><div class="amt">₦{{ s.amount|floatformat:'2g' }}{% if s.status == "approved" %}<span class="pill approved">Approved</span>{% elif s.status == "paid" %}<span class="pill paid">Paid</span>{% elif s.status == "disbursed" %}<span class="pill disbursed">Disbursed</span>{% elif s.status == "rejected" %}<span class="pill rejected">Rejected</span>{% else %}<span class="pill pending">{{ s.status|title }}</span>{% endif %}</div></header>
+    <div class="qb">
+      <div class="kv">
+        <span>Plan</span><b>{% if s.plan_type %}{{ s.plan_type|title }}{% else %}Saving{% endif %} · {{ s.duration_display|default:"-" }}</b>
+        <span>Commission</span><b>₦{{ s.commission|default:0|floatformat:'2g' }}</b>
+        <span>Phone</span><b>{{ s.user.phone_number|default:"No phone" }}</b>
+        <span>Reference</span><b>{{ s.bank_reference|default:"Not provided" }}{% if s.bank_reference %}<button type="button" class="cp" onclick="copyText('{{ s.bank_reference }}',this)">Copy</button>{% endif %}</b>
+      </div>
+      <div class="rc">{% if s.screenshot %}<a href="{{ s.screenshot.url }}" target="_blank"><img src="{{ s.screenshot.url }}" alt="Receipt"></a>{% else %}<div class="nr">No receipt</div>{% endif %}</div>
     </div>
-    {% endif %}
-
-
-    <!-- ================= STATISTICS ================= -->
-
-    <section class="page-section active" id="statistics">
-
-        <div class="section-title">
-            <h2>📊 Statistics</h2>
-            <p>Overview of your platform</p>
-        </div>
-
-        <div class="stats-grid">
-
-            <div class="stat-card">
-                <h4>Total Clients</h4>
-                <h2>{{ total_clients }}</h2>
-            </div>
-
-            <div class="stat-card">
-                <h4>Total Admins</h4>
-                <h2>{{ total_admins }}</h2>
-            </div>
-
-            <div class="stat-card">
-                <h4>Total Savings</h4>
-                <h2>₦{{ total_savings }}</h2>
-            </div>
-
-            <div class="stat-card">
-                <h4>Total Loans</h4>
-                <h2>₦{{ total_loans }}</h2>
-            </div>
-
-            <div class="stat-card">
-                <h4>Total Withdrawals</h4>
-                <h2>₦{{ total_withdrawals }}</h2>
-            </div>
-
-            <div class="stat-card">
-                <h4>Total Balance</h4>
-                <h2>₦{{ total_balance }}</h2>
-            </div>
-
-            <div class="stat-card">
-                <h4>Total Commission</h4>
-                <h2>₦{{ total_commission }}</h2>
-            </div>
-
-        </div>
-
-    </section>
-
-
-    <!-- ================= SAVINGS APPROVALS ================= -->
-
-    <section class="page-section" id="savings">
-
-        <div class="section-title">
-            <h2>💰 Savings Approvals</h2>
-            <p>Check the money in your bank before approving. Flagged receipts need extra care.</p>
-        </div>
-
-        <div class="chips">
-            <button type="button" class="chip active" onclick="filterSavings('pending', this)">Needs Review</button>
-            <button type="button" class="chip" onclick="filterSavings('flagged', this)">⚠️ Flagged</button>
-            <button type="button" class="chip" onclick="filterSavings('all', this)">All</button>
-        </div>
-
-        {% for s in savings %}
-
-        <div class="sav-card {% if s.receipt_flagged and s.status == 'pending' %}sav-flagged{% endif %}"
-             data-status="{{ s.status }}"
-             data-flagged="{% if s.receipt_flagged %}1{% else %}0{% endif %}">
-
-            <div class="sav-head">
-
-                <div>
-                    <h3>{{ s.user.username }}</h3>
-                    <small>
-                        {{ s.user.phone_number|default:"No phone" }}
-                        • {{ s.created_at|date:"M d, Y g:i A" }}
-                    </small>
-                </div>
-
-                <div>
-                    {% if s.status == "approved" %}
-                        <span class="approved-badge">Approved</span>
-                    {% elif s.status == "rejected" %}
-                        <span class="rejected-badge">Rejected</span>
-                    {% else %}
-                        <span class="pending-badge">Pending</span>
-                    {% endif %}
-
-                    {% if s.receipt_flagged %}
-                        <span class="pending-badge">⚠️ Flagged</span>
-                    {% endif %}
-                </div>
-
-            </div>
-
-            <div class="sav-body">
-
-                <div class="sav-info">
-
-                    <div><strong>Amount:</strong> ₦{{ s.amount|floatformat:2 }}</div>
-
-                    <div>
-                        <strong>Plan:</strong>
-                        {% if s.plan_type %}{{ s.plan_type|title }}{% else %}Saving{% endif %}
-                        •
-                        {% if s.plan_type == "weekly" %}
-                            {{ s.weeks|default:1 }} week(s)
-                        {% elif s.plan_type == "monthly" %}
-                            {{ s.months|default:1 }} month(s)
-                        {% else %}
-                            {{ s.days|default:1 }} day(s)
-                        {% endif %}
-                    </div>
-
-                    <div><strong>Commission:</strong> ₦{{ s.commission|floatformat:2 }}</div>
-
-                    <div>
-                        <strong>Bank reference:</strong>
-                        {{ s.bank_reference|default:"Not provided" }}
-                    </div>
-
-                </div>
-
-                <div class="sav-receipt">
-                    {% if s.screenshot %}
-                        <a href="{{ s.screenshot.url }}" target="_blank">
-                            <img src="{{ s.screenshot.url }}" alt="Receipt">
-                        </a>
-                    {% else %}
-                        <div class="no-receipt">No receipt uploaded</div>
-                    {% endif %}
-                </div>
-
-            </div>
-
-            {% if s.receipt_flagged %}
-            <div class="flag-box">
-                <strong>⚠️ Receipt not verified as real</strong>
-                <div style="white-space:pre-line;">{{ s.receipt_flag_reasons }}</div>
-                <small>Approve only if you can see this payment in your bank alerts.</small>
-            </div>
-            {% endif %}
-
-            <div class="actions sav-actions">
-
-                {% if s.status == "pending" %}
-
-                    <a href="{% url 'approve_saving' s.id %}" class="btn green"
-                       {% if s.receipt_flagged %}onclick="return confirm('This receipt is flagged. Approve only if you saw the money in your bank. Continue?');"{% endif %}>
-                        ✓ Approve
-                    </a>
-
-                    <a href="{% url 'reject_saving' s.id %}" class="btn red"
-                       onclick="return confirm('Reject this savings payment?');">
-                        ✕ Reject
-                    </a>
-
-                {% elif s.status == "rejected" %}
-
-                    <a href="{% url 'delete_saving' s.id %}" class="btn red"
-                       onclick="return confirm('Delete this rejected record permanently?');">
-                        🗑 Delete
-                    </a>
-
-                {% endif %}
-
-                {% if s.user.phone_number %}
-                    <a href="tel:{{ s.user.phone_number }}" class="btn yellow">📞 Call Client</a>
-                {% endif %}
-
-            </div>
-
-        </div>
-
-        {% empty %}
-
-        <div class="panel empty-box">No savings payments yet.</div>
-
-        {% endfor %}
-
-        <div class="panel empty-box" id="savingsEmpty" style="display:none;">
-            Nothing to show for this filter.
-        </div>
-
-    </section>
-
-
-    <!-- ================= WITHDRAWALS ================= -->
-
-    <section class="page-section" id="withdrawals">
-    
-        <div class="section-title">
-            <h2>💸 Withdrawals</h2>
-            <p>Approve, send the money, then mark it as paid. Rejecting returns the money to the client's wallet.</p>
-        </div>
-    
-            <div class="chips" data-group="withdraw">
-                <button type="button" class="chip active" onclick="filterQueue('withdraw', 'pending', this)">Pending</button>
-                <button type="button" class="chip" onclick="filterQueue('withdraw', 'approved', this)">Approved (to pay)</button>
-                <button type="button" class="chip" onclick="filterQueue('withdraw', 'paid', this)">Paid</button>
-                <button type="button" class="chip" onclick="filterQueue('withdraw', 'rejected', this)">Rejected</button>
-                <button type="button" class="chip" onclick="filterQueue('withdraw', 'all', this)">All</button>
-            </div>
-    
-            {% for w in withdrawal_queue %}
-    
-            <div class="q-card" data-group="withdraw" data-status="{{ w.status }}">
-    
-                <div class="q-head">
-    
-                    <div>
-                        <h3>{{ w.user.username }}</h3>
-                        <small>{{ w.created_at|date:"M d, Y g:i A" }}</small>
-                    </div>
-    
-                    <div>
-                        {% if w.status == "paid" %}<span class="paid-badge">Paid</span>{% elif w.status == "approved" %}<span class="approved-badge">Approved</span>{% elif w.status == "pending" %}<span class="pending-badge">Pending</span>{% elif w.status == "rejected" %}<span class="rejected-badge">Rejected</span>{% else %}<span class="pending-badge">{{ w.status|title }}</span>{% endif %}
-                    </div>
-    
-                </div>
-    
-                <div class="q-body">
-    
-                    <div class="q-info">
-    
-                        <div class="q-amount">₦{{ w.amount|floatformat:2 }}</div>
-    
-                        <div><strong>From savings:</strong> {{ w.withdrawal_type|title }}</div>
-    
-                        <div><strong>Bank:</strong> {{ w.bank_name|default:"-" }}</div>
-    
-                        <div>
-                            <strong>Account:</strong> {{ w.account_number|default:"-" }}
-                            {% if w.account_number %}<button type="button" class="q-copy" onclick="copyText('{{ w.account_number }}', this)">Copy</button>{% endif %}
-                        </div>
-    
-                        <div>
-                            <strong>Phone:</strong>
-                            {% firstof w.phone_number w.user.phone_number "-" %}
-                        </div>
-    
-                    </div>
-    
-                </div>
-    
-                <div class="q-actions">
-    
-                    {% if w.status == "pending" %}
-    
-                        <a href="{% url 'withdraw_approve' w.id %}" class="btn green">✓ Approve</a>
-    
-                        <a href="{% url 'withdraw_reject' w.id %}" class="btn red" onclick="return confirm('Reject this withdrawal and return the money to the client wallet?');">✕ Reject</a>
-    
-                    {% elif w.status == "approved" %}
-    
-                        <a href="{% url 'withdraw_mark_paid' w.id %}" class="btn green" onclick="return confirm('Confirm you already sent this money to the account shown?');">💸 Mark as Paid</a>
-                        <a href="{% url 'withdraw_reject' w.id %}" class="btn red" onclick="return confirm('Reject this withdrawal and return the money to the client wallet?');">✕ Reject</a>
-    
-                    {% elif w.status == "rejected" %}
-    
-                        <a href="{% url 'withdraw_delete' w.id %}" class="btn red" onclick="return confirm('Delete this rejected record permanently?');">🗑 Delete</a>
-    
-                    {% endif %}
-    
-                    {% if w.phone_number or w.user.phone_number %}
-                        <a href="tel:{% firstof w.phone_number w.user.phone_number %}" class="btn yellow">📞 Call Client</a>
-                    {% endif %}
-    
-                </div>
-    
-            </div>
-    
-            {% empty %}
-    
-            <div class="panel empty-box">No withdrawal requests yet.</div>
-    
-            {% endfor %}
-    
-            <div class="panel empty-box" id="withdrawEmpty" style="display:none;">Nothing to show for this filter.</div>
-    
-        </section>
-
-
-    <!-- ================= LOANS ================= -->
-
-    <section class="page-section" id="loans">
-    
-        <div class="section-title">
-            <h2>🏦 Loans</h2>
-            <p>Approve a loan, then disburse it to pay it into the client's wallet.</p>
-        </div>
-    
-            <div class="chips" data-group="loan">
-                <button type="button" class="chip active" onclick="filterQueue('loan', 'pending', this)">Pending</button>
-                <button type="button" class="chip" onclick="filterQueue('loan', 'approved', this)">Approved (to disburse)</button>
-                <button type="button" class="chip" onclick="filterQueue('loan', 'disbursed', this)">Disbursed</button>
-                <button type="button" class="chip" onclick="filterQueue('loan', 'rejected', this)">Rejected</button>
-                <button type="button" class="chip" onclick="filterQueue('loan', 'all', this)">All</button>
-            </div>
-    
-            {% for l in loan_queue %}
-    
-            <div class="q-card" data-group="loan" data-status="{{ l.status }}">
-    
-                <div class="q-head">
-    
-                    <div>
-                        <h3>{{ l.user.username }}</h3>
-                        <small>{{ l.created_at|date:"M d, Y g:i A" }}</small>
-                    </div>
-    
-                    <div>
-                        {% if l.status == "disbursed" %}<span class="paid-badge">Disbursed</span>{% elif l.status == "approved" %}<span class="approved-badge">Approved</span>{% elif l.status == "pending" %}<span class="pending-badge">Pending</span>{% elif l.status == "rejected" %}<span class="rejected-badge">Rejected</span>{% else %}<span class="pending-badge">{{ l.status|title }}</span>{% endif %}
-                    </div>
-    
-                </div>
-    
-                <div class="q-body">
-    
-                    <div class="q-info">
-    
-                        <div class="q-amount">₦{{ l.amount|floatformat:2 }}</div>
-    
-                        <div><strong>Reason:</strong> {{ l.reason|default:"No reason given" }}</div>
-    
-                        <div>
-                            <strong>Duration:</strong>
-                            {% if l.duration %}{{ l.duration }} days{% else %}-{% endif %}
-                        </div>
-    
-                        <div>
-                            <strong>Phone:</strong>
-                            {{ l.user.phone_number|default:"-" }}
-                        </div>
-    
-                    </div>
-    
-                </div>
-    
-                <div class="q-actions">
-    
-                    {% if l.status == "pending" %}
-    
-                        <a href="{% url 'approve_loan' l.id %}" class="btn green">✓ Approve</a>
-    
-                        <a href="{% url 'reject_loan' l.id %}" class="btn red" onclick="return confirm('Reject this loan request?');">✕ Reject</a>
-    
-                    {% elif l.status == "approved" %}
-    
-                        <a href="{% url 'disburse_loan' l.id %}" class="btn green" onclick="return confirm('Pay this loan into the client wallet now?');">💸 Disburse</a>
-    
-                        <a href="{% url 'reject_loan' l.id %}" class="btn red" onclick="return confirm('Reject this approved loan?');">✕ Reject</a>
-    
-                    {% elif l.status == "rejected" %}
-    
-                        <a href="{% url 'delete_loan' l.id %}" class="btn red" onclick="return confirm('Delete this rejected record permanently?');">🗑 Delete</a>
-    
-                    {% endif %}
-    
-                    {% if l.user.phone_number %}
-                        <a href="tel:{{ l.user.phone_number }}" class="btn yellow">📞 Call Client</a>
-                    {% endif %}
-    
-                </div>
-    
-            </div>
-    
-            {% empty %}
-    
-            <div class="panel empty-box">No loan requests yet.</div>
-    
-            {% endfor %}
-    
-            <div class="panel empty-box" id="loanEmpty" style="display:none;">Nothing to show for this filter.</div>
-    
-        </section>
-
-
-    <!-- ================= CLIENT RECORDS ================= -->
-
-    <section class="page-section" id="clients">
-
-        <div class="section-title">
-            <h2>👥 Client Records</h2>
-            <p>{{ total_clients }} Clients • {{ active_clients_today }} Active Today</p>
-        </div>
-
-        <div class="client-grid">
-
-        {% for user in users %}
-        {% if not user.is_staff and not user.is_superuser %}
-
-            <div class="client-card">
-
-                <div class="client-header">
-
-                    <div class="client-avatar">👤</div>
-
-                    <div>
-                        <h3>{{ user.username }}</h3>
-                        <small>{{ user.email|default:"No Email" }}</small>
-                    </div>
-
-                </div>
-
-                <div class="client-details">
-
-                    <p>
-                        <strong>📞 Phone:</strong>
-                        {{ user.phone_number|default:"-" }}
-                    </p>
-
-                    <p>
-                        <strong>📅 Joined:</strong>
-                        {{ user.date_joined|date:"M d, Y" }}
-                    </p>
-
-                    <p>
-                        <strong>⚡ Latest Activity:</strong>
-                        {% if user.latest_activity %}
-                            {{ user.latest_activity }}
-                        {% else %}
-                            No activity
-                        {% endif %}
-                    </p>
-
-                    <p>
-                        <strong>🕒 Activity Time:</strong>
-                        {% if user.latest_activity_time %}
-                            {{ user.latest_activity_time|date:"M d, Y g:i A" }}
-                        {% else %}
-                            No activity yet
-                        {% endif %}
-                    </p>
-
-                </div>
-
-                <div class="client-status">
-
-                    {% if user.active_today %}
-                        <span class="approved-badge">🟢 Active Today</span>
-                    {% endif %}
-
-                    {% if user.pending_actions %}
-                        <span class="pending-badge">🔔 {{ user.pending_actions }} Pending</span>
-                    {% endif %}
-
-                </div>
-
-                <div class="client-buttons">
-
-                    <a href="{% url 'admin_view_user' user.id %}" class="btn blue">👤 View</a>
-
-                    <a href="{% url 'admin_block_user' user.id %}" class="btn yellow">
-                        {% if user.is_active %}Block{% else %}Unblock{% endif %}
-                    </a>
-
-                    <a href="{% url 'admin_delete_user' user.id %}" class="btn red"
-                       onclick="return confirm('Delete this client permanently?');">
-                        Delete
-                    </a>
-
-                </div>
-
-            </div>
-
-        {% endif %}
-        {% empty %}
-
-            <div class="panel empty-box">No client accounts found.</div>
-
-        {% endfor %}
-
-        </div>
-
-    </section>
-
-
-    <!-- ================= ADMIN RECORDS ================= -->
-
-    <section class="page-section" id="admins">
-
-        <div class="section-title">
-            <h2>🛡️ Admin Records</h2>
-            <p>Manage administrator accounts</p>
-        </div>
-
-        {% for user in users %}
-        {% if user.role == "admin" %}
-
-            <div class="admin-card">
-
-                <div class="admin-top">
-
-                    <div class="admin-avatar">👤</div>
-
-                    <div>
-                        <h3>{{ user.username }}</h3>
-
-                        {% if user.is_active %}
-                            <span class="approved-badge">Active</span>
-                        {% else %}
-                            <span class="pending-badge">Pending Approval</span>
-                        {% endif %}
-                    </div>
-
-                </div>
-
-                <div class="admin-info">
-                    <p><strong>Email:</strong> {{ user.email|default:"-" }}</p>
-                    <p><strong>Phone:</strong> {{ user.phone_number|default:"-" }}</p>
-                    <p><strong>Role:</strong> Admin</p>
-                    <p><strong>Joined:</strong> {{ user.date_joined|date:"M d, Y" }}</p>
-                </div>
-
-                <div class="actions">
-
-                    <a href="{% url 'admin_view_user' user.id %}" class="btn blue">View</a>
-
-                    <a href="{% url 'admin_block_user' user.id %}" class="btn yellow">
-                        {% if user.is_active %}Block{% else %}Unblock{% endif %}
-                    </a>
-
-                    <a href="{% url 'admin_delete_user' user.id %}" class="btn red"
-                       onclick="return confirm('Delete this admin permanently?');">
-                        Delete
-                    </a>
-
-                </div>
-
-            </div>
-
-        {% endif %}
-        {% empty %}
-
-            <div class="panel empty-box">No admin accounts found.</div>
-
-        {% endfor %}
-
-    </section>
-
-
-    <!-- ================= CREATE ADMIN ================= -->
-
-    <section class="page-section" id="create-admin">
-
-        <div class="section-title">
-            <h2>➕ Create Admin</h2>
-            <p>Create a new administrator account</p>
-        </div>
-
-        <div class="panel create-admin-card">
-
-            <h3>🛡️ Administrator Management</h3>
-
-            <p>
-                Use the button below to create a new admin
-                account for your platform.
-            </p>
-
-            <a href="{% url 'admin_signup' %}" class="create-admin-link">
-                ➕ Create New Admin
-            </a>
-
-        </div>
-
-    </section>
-
-
-    <!-- ================= PENDING ADMINS ================= -->
-
-    <section class="page-section" id="pending">
-
-        <div class="section-title">
-            <h2>🚨 Pending Admin Verification</h2>
-            <p>Review and approve administrator requests</p>
-        </div>
-
-        {% for admin in pending_admins %}
-
-            <div class="admin-card">
-
-                <div class="admin-top">
-
-                    <div class="admin-avatar">👤</div>
-
-                    <div>
-                        <h3>{{ admin.username }}</h3>
-                        <span class="pending-badge">Awaiting Approval</span>
-                    </div>
-
-                </div>
-
-                <div class="admin-info">
-                    <p><strong>Email:</strong> {{ admin.email|default:"-" }}</p>
-                    <p><strong>Phone:</strong> {{ admin.phone_number|default:"-" }}</p>
-                    <p><strong>Role:</strong> Admin</p>
-                    <p><strong>Date Joined:</strong> {{ admin.date_joined|date:"M d, Y" }}</p>
-                </div>
-
-                <div class="actions">
-
-                    <a href="{% url 'approve_admin' admin.id %}" class="btn green">✓ Approve</a>
-
-                    {% if admin.phone_number %}
-
-                        <a href="https://wa.me/{{ admin.phone_number }}" target="_blank" class="btn blue">WhatsApp</a>
-
-                        <a href="tel:{{ admin.phone_number }}" class="btn yellow">Call</a>
-
-                    {% endif %}
-
-                </div>
-
-            </div>
-
-        {% empty %}
-
-            <div class="panel empty-box">No pending admin requests.</div>
-
-        {% endfor %}
-
-    </section>
-
-
-    <!-- ================= PASSWORD RESET CODES ================= -->
-
-    <section class="page-section" id="resets">
-
-        <div class="section-title">
-            <h2>🔑 Password Reset Codes</h2>
-            <p>Call or WhatsApp the client, then give them the code.</p>
-        </div>
-
-        {% for r in reset_requests %}
-
-            <div class="admin-card">
-
-                <div class="admin-top">
-
-                    <div class="admin-avatar">🔑</div>
-
-                    <div>
-                        <h3 class="reset-code">{{ r.code|default:"-" }}</h3>
-
-                        {% if r.expired %}
-                            <span class="pending-badge">Expired</span>
-                        {% else %}
-                            <span class="approved-badge">Active</span>
-                        {% endif %}
-                    </div>
-
-                </div>
-
-                <div class="admin-info">
-                    <p>{{ r.message }}</p>
-                    <p><strong>Requested:</strong> {{ r.created_at|date:"M d, Y g:i A" }}</p>
-                </div>
-
-            </div>
-
-        {% empty %}
-
-            <div class="panel empty-box">No password reset requests.</div>
-
-        {% endfor %}
-
-    </section>
-
-
-    <!-- ================= NOTIFICATIONS ================= -->
-
-    <section class="page-section" id="notifications">
-
-        <div class="section-title">
-            <h2>📢 Notifications</h2>
-            <p>Send notifications to admins, clients or everyone</p>
-        </div>
-
-        <div class="panel notification-box">
-
-            <form method="POST" action="{% url 'owner_send_notification' %}">
-
-                {% csrf_token %}
-
-                <label>Send Notification To</label>
-
-                <select name="recipient" required>
-                    <option value="">-- Select Recipient --</option>
-                    <option value="admin">🛡 Admins Only</option>
-                    <option value="client">👥 Clients Only</option>
-                    <option value="all">📢 Everyone</option>
-                </select>
-
-                <label>Message</label>
-
-                <textarea name="message" required placeholder="Write notification message..."></textarea>
-
-                <button type="submit" class="send-btn">📤 Send Notification</button>
-
-            </form>
-
-        </div>
-
-    </section>
-
+    {% if s.receipt_flagged %}<div class="fb"><strong><i class="fa-solid fa-triangle-exclamation"></i> Receipt not verified as real</strong><div>{{ s.receipt_flag_reasons }}</div><small>Approve only if you can see this payment in your bank alerts.</small></div>{% endif %}
+    <footer class="qa">
+      {% if s.status == "pending" %}
+      <a href="{% url 'approve_saving' s.id %}" class="b g" {% if s.receipt_flagged %}onclick="return confirm('This receipt is flagged. Approve only if you saw the money in your bank. Continue?');"{% endif %}><i class="fa-solid fa-check"></i> Approve</a>
+      <a href="{% url 'reject_saving' s.id %}" class="b r" onclick="return confirm('Reject this savings payment?');"><i class="fa-solid fa-xmark"></i> Reject</a>
+      {% elif s.status == "rejected" %}
+      <a href="{% url 'delete_saving' s.id %}" class="b r" onclick="return confirm('Delete this rejected record permanently?');"><i class="fa-solid fa-trash"></i> Delete</a>
+      {% endif %}
+      {% if s.user.phone_number %}<a href="tel:{{ s.user.phone_number }}" class="b o"><i class="fa-solid fa-phone"></i> Call</a>{% endif %}
+    </footer>
+  </article>
+  {% empty %}<div class="empty"><i class="fa-solid fa-piggy-bank"></i>No savings payments yet.</div>
+  {% endfor %}
+  <div class="empty" id="savingsEmpty" style="display:none"><i class="fa-solid fa-piggy-bank"></i>Nothing matches this filter.</div>
+</section>
+<section class="sec" id="withdrawals">
+  <div class="hd"><p>Approve, send the money, then mark it as paid. Rejecting returns the money to the client's wallet.</p></div>
+  <div class="bar"><div class="chips" data-group="withdraw"><button type="button" class="chip" data-mode="pending" onclick="setMode('withdraw','pending',this)">Pending</button><button type="button" class="chip" data-mode="approved" onclick="setMode('withdraw','approved',this)">Approved · to pay</button><button type="button" class="chip" data-mode="paid" onclick="setMode('withdraw','paid',this)">Paid</button><button type="button" class="chip" data-mode="rejected" onclick="setMode('withdraw','rejected',this)">Rejected</button><button type="button" class="chip" data-mode="all" onclick="setMode('withdraw','all',this)">All</button></div><input class="srch" data-group="withdraw" type="search" placeholder="Search by name"></div>
+  {% for w in withdrawal_queue %}
+  <article class="q" data-group="withdraw" data-status="{{ w.status }}" data-search="{{ w.user.username|lower }} {{ w.account_number|default:'' }}">
+    <header class="qh"><span class="av">{{ w.user.username|slice:":1"|upper }}</span><div class="who"><b>{{ w.user.username }}</b><small>{{ w.created_at|date:"M d, Y g:i A" }}</small></div><div class="amt">₦{{ w.amount|floatformat:'2g' }}{% if w.status == "approved" %}<span class="pill approved">Approved</span>{% elif w.status == "paid" %}<span class="pill paid">Paid</span>{% elif w.status == "disbursed" %}<span class="pill disbursed">Disbursed</span>{% elif w.status == "rejected" %}<span class="pill rejected">Rejected</span>{% else %}<span class="pill pending">{{ w.status|title }}</span>{% endif %}</div></header>
+    <div class="qb"><div class="kv">
+      <span>From savings</span><b>{{ w.withdrawal_type|title }}</b>
+      <span>Bank</span><b>{{ w.bank_name|default:"-" }}</b>
+      <span>Account</span><b>{{ w.account_number|default:"-" }}{% if w.account_number %}<button type="button" class="cp" onclick="copyText('{{ w.account_number }}',this)">Copy</button>{% endif %}</b>
+      <span>Phone</span><b>{% firstof w.phone_number w.user.phone_number "-" %}</b>
+    </div></div>
+    <footer class="qa">
+      {% if w.status == "pending" %}
+      <a href="{% url 'withdraw_approve' w.id %}" class="b g"><i class="fa-solid fa-check"></i> Approve</a>
+      <a href="{% url 'withdraw_reject' w.id %}" class="b r" onclick="return confirm('Reject this withdrawal and return the money to the client wallet?');"><i class="fa-solid fa-xmark"></i> Reject</a>
+      {% elif w.status == "approved" %}
+      <a href="{% url 'withdraw_mark_paid' w.id %}" class="b g" onclick="return confirm('Confirm you already sent this money to the account shown?');"><i class="fa-solid fa-money-bill-transfer"></i> Mark as paid</a>
+      <a href="{% url 'withdraw_reject' w.id %}" class="b r" onclick="return confirm('Reject this withdrawal and return the money to the client wallet?');"><i class="fa-solid fa-xmark"></i> Reject</a>
+      {% elif w.status == "rejected" %}
+      <a href="{% url 'withdraw_delete' w.id %}" class="b r" onclick="return confirm('Delete this rejected record permanently?');"><i class="fa-solid fa-trash"></i> Delete</a>
+      {% endif %}
+      {% if w.phone_number or w.user.phone_number %}<a href="tel:{% firstof w.phone_number w.user.phone_number %}" class="b o"><i class="fa-solid fa-phone"></i> Call</a>{% endif %}
+    </footer>
+  </article>
+  {% empty %}<div class="empty"><i class="fa-solid fa-money-bill-transfer"></i>No withdrawal requests yet.</div>
+  {% endfor %}
+  <div class="empty" id="withdrawEmpty" style="display:none"><i class="fa-solid fa-money-bill-transfer"></i>Nothing matches this filter.</div>
+</section>
+<section class="sec" id="loans">
+  <div class="hd"><p>Approve a loan, then disburse it to pay it into the client's wallet.</p></div>
+  <div class="bar"><div class="chips" data-group="loan"><button type="button" class="chip" data-mode="pending" onclick="setMode('loan','pending',this)">Pending</button><button type="button" class="chip" data-mode="approved" onclick="setMode('loan','approved',this)">Approved · to disburse</button><button type="button" class="chip" data-mode="disbursed" onclick="setMode('loan','disbursed',this)">Disbursed</button><button type="button" class="chip" data-mode="rejected" onclick="setMode('loan','rejected',this)">Rejected</button><button type="button" class="chip" data-mode="all" onclick="setMode('loan','all',this)">All</button></div><input class="srch" data-group="loan" type="search" placeholder="Search by name"></div>
+  {% for l in loan_queue %}
+  <article class="q" data-group="loan" data-status="{{ l.status }}" data-search="{{ l.user.username|lower }}">
+    <header class="qh"><span class="av">{{ l.user.username|slice:":1"|upper }}</span><div class="who"><b>{{ l.user.username }}</b><small>{{ l.created_at|date:"M d, Y g:i A" }}</small></div><div class="amt">₦{{ l.amount|floatformat:'2g' }}{% if l.status == "approved" %}<span class="pill approved">Approved</span>{% elif l.status == "paid" %}<span class="pill paid">Paid</span>{% elif l.status == "disbursed" %}<span class="pill disbursed">Disbursed</span>{% elif l.status == "rejected" %}<span class="pill rejected">Rejected</span>{% else %}<span class="pill pending">{{ l.status|title }}</span>{% endif %}</div></header>
+    <div class="qb"><div class="kv">
+      <span>Reason</span><b>{{ l.reason|default:"No reason given" }}</b>
+      <span>Duration</span><b>{% if l.duration %}{{ l.duration }} days{% else %}-{% endif %}</b>
+      <span>Phone</span><b>{{ l.user.phone_number|default:"-" }}</b>
+    </div></div>
+    <footer class="qa">
+      {% if l.status == "pending" %}
+      <a href="{% url 'approve_loan' l.id %}" class="b g"><i class="fa-solid fa-check"></i> Approve</a>
+      <a href="{% url 'reject_loan' l.id %}" class="b r" onclick="return confirm('Reject this loan request?');"><i class="fa-solid fa-xmark"></i> Reject</a>
+      {% elif l.status == "approved" %}
+      <a href="{% url 'disburse_loan' l.id %}" class="b g" onclick="return confirm('Pay this loan into the client wallet now?');"><i class="fa-solid fa-money-bill-transfer"></i> Disburse</a>
+      <a href="{% url 'reject_loan' l.id %}" class="b r" onclick="return confirm('Reject this approved loan?');"><i class="fa-solid fa-xmark"></i> Reject</a>
+      {% elif l.status == "rejected" %}
+      <a href="{% url 'delete_loan' l.id %}" class="b r" onclick="return confirm('Delete this rejected record permanently?');"><i class="fa-solid fa-trash"></i> Delete</a>
+      {% endif %}
+      {% if l.user.phone_number %}<a href="tel:{{ l.user.phone_number }}" class="b o"><i class="fa-solid fa-phone"></i> Call</a>{% endif %}
+    </footer>
+  </article>
+  {% empty %}<div class="empty"><i class="fa-solid fa-building-columns"></i>No loan requests yet.</div>
+  {% endfor %}
+  <div class="empty" id="loanEmpty" style="display:none"><i class="fa-solid fa-building-columns"></i>Nothing matches this filter.</div>
+</section>
+<section class="sec" id="clients">
+  <div class="hd"><p>{{ total_clients }} clients · {{ active_clients_today }} active today</p></div>
+  <div class="bar"><input class="srch" data-live=".cc" type="search" placeholder="Search name, email or phone"></div>
+  <div class="cg">
+  {% for user in users %}{% if not user.is_staff and not user.is_superuser %}
+    <article class="q cc" data-client="{{ user.username|lower }} {{ user.email|lower }} {{ user.phone_number|default:'' }}">
+      <div class="qh"><span class="av">{{ user.username|slice:":1"|upper }}</span><div class="who"><b>{{ user.username }}</b><small>{{ user.email|default:"No email" }}</small></div></div>
+      <div class="kv" style="margin-top:12px">
+        <span>Phone</span><b>{{ user.phone_number|default:"-" }}</b>
+        <span>Joined</span><b>{{ user.date_joined|date:"M d, Y" }}</b>
+        <span>Last activity</span><b>{% if user.latest_activity %}{{ user.latest_activity }}{% else %}None{% endif %}{% if user.latest_activity_time %}<br><small class="note">{{ user.latest_activity_time|date:"M d, Y g:i A" }}</small>{% endif %}</b>
+      </div>
+      <div class="bd2">
+        {% if user.active_today %}<span class="pill approved">Active today</span>{% endif %}
+        {% if user.pending_actions %}<span class="pill pending">{{ user.pending_actions }} pending</span>{% endif %}
+        {% if not user.is_active %}<span class="pill rejected">Blocked</span>{% endif %}
+      </div>
+      <footer class="qa">
+        <a href="{% url 'admin_view_user' user.id %}" class="b p"><i class="fa-solid fa-eye"></i> View</a>
+        <a href="{% url 'admin_block_user' user.id %}" class="b o">{% if user.is_active %}Block{% else %}Unblock{% endif %}</a>
+        <a href="{% url 'admin_delete_user' user.id %}" class="b r" onclick="return confirm('Delete this client permanently?');"><i class="fa-solid fa-trash"></i></a>
+      </footer>
+    </article>
+  {% endif %}{% empty %}<div class="empty"><i class="fa-solid fa-users"></i>No client accounts found.</div>{% endfor %}
+  </div>
+</section>
+
+<section class="sec" id="admins">
+  <div class="hd"><a href="{% url 'admin_signup' %}" class="b g"><i class="fa-solid fa-plus"></i> Create new admin</a></div>
+
+  {% if pending_admins %}<div class="sub">Waiting for approval</div>{% endif %}
+  {% for admin in pending_admins %}
+  <article class="q flag">
+    <div class="qh"><span class="av">{{ admin.username|slice:":1"|upper }}</span><div class="who"><b>{{ admin.username }}</b><small>{{ admin.email|default:"-" }} · {{ admin.phone_number|default:"-" }}</small></div><span class="pill pending">Pending</span></div>
+    <footer class="qa">
+      <a href="{% url 'approve_admin' admin.id %}" class="b g"><i class="fa-solid fa-check"></i> Approve</a>
+      {% if admin.phone_number %}<a href="https://wa.me/{{ admin.phone_number }}" target="_blank" class="b p"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a><a href="tel:{{ admin.phone_number }}" class="b o"><i class="fa-solid fa-phone"></i> Call</a>{% endif %}
+    </footer>
+  </article>
+  {% endfor %}
+
+  <div class="sub">Admin accounts</div>
+  {% for user in users %}{% if user.role == "admin" %}
+  <article class="q">
+    <div class="qh"><span class="av">{{ user.username|slice:":1"|upper }}</span><div class="who"><b>{{ user.username }}</b><small>{{ user.email|default:"-" }} · {{ user.phone_number|default:"-" }}</small></div>
+      {% if user.is_active %}<span class="pill approved">Active</span>{% else %}<span class="pill pending">Pending</span>{% endif %}</div>
+    <footer class="qa">
+      <a href="{% url 'admin_view_user' user.id %}" class="b p"><i class="fa-solid fa-eye"></i> View</a>
+      <a href="{% url 'admin_block_user' user.id %}" class="b o">{% if user.is_active %}Block{% else %}Unblock{% endif %}</a>
+      <a href="{% url 'admin_delete_user' user.id %}" class="b r" onclick="return confirm('Delete this admin permanently?');"><i class="fa-solid fa-trash"></i></a>
+    </footer>
+  </article>
+  {% endif %}{% empty %}<div class="empty"><i class="fa-solid fa-user-shield"></i>No admin accounts found.</div>{% endfor %}
+</section>
+
+<section class="sec" id="notify">
+  <div class="hd"><p>Send a message to admins, clients or everyone.</p></div>
+  <div class="panel form" style="max-width:640px">
+    <form method="POST" action="{% url 'owner_send_notification' %}">
+      {% csrf_token %}
+      <label for="rcp">Send to</label>
+      <select name="recipient" id="rcp" required>
+        <option value="">Select recipient</option>
+        <option value="admin">Admins only</option>
+        <option value="client">Clients only</option>
+        <option value="all">Everyone</option>
+      </select>
+      <label for="msg">Message</label>
+      <textarea name="message" id="msg" required placeholder="Write your message"></textarea>
+      <button type="submit" class="b g" style="margin-top:14px"><i class="fa-solid fa-paper-plane"></i> Send notification</button>
+    </form>
+  </div>
+</section>
+
+  </div>
 </main>
-
-
 <script>
-
-/* ================= SECTION NAVIGATION ================= */
-
-function showSection(sectionId, button){
-
-    document.querySelectorAll('.page-section').forEach(function(section){
-        section.classList.remove('active');
-    });
-
-    var selected = document.getElementById(sectionId);
-
-    if(selected){
-        selected.classList.add('active');
-    }
-
-    document.querySelectorAll('.menu-btn').forEach(function(btn){
-        btn.classList.remove('active');
-    });
-
-    if(button){
-        button.classList.add('active');
-    }
-
-    if(window.innerWidth <= 900){
-        document.getElementById('sidebar').classList.remove('open');
-    }
-
-    window.scrollTo({ top:0, behavior:'smooth' });
-
+var KEY="rjOwnerSec";
+function show(id,btn){
+  document.querySelectorAll(".sec").forEach(function(s){s.classList.toggle("on",s.id===id)});
+  document.querySelectorAll(".nb[data-s]").forEach(function(b){b.classList.toggle("on",b.dataset.s===id)});
+  var b=btn||document.querySelector('.nb[data-s="'+id+'"]');
+  if(b){document.getElementById("ttl").textContent=b.dataset.t}
+  try{sessionStorage.setItem(KEY,id)}catch(e){}
+  closeSide();window.scrollTo({top:0})
 }
-
-
-/* ================= MOBILE SIDEBAR ================= */
-
-function toggleSidebar(){
-    document.getElementById('sidebar').classList.toggle('open');
+function toggleSide(){document.getElementById("side").classList.toggle("open");document.getElementById("ov").classList.toggle("on")}
+function closeSide(){document.getElementById("side").classList.remove("open");document.getElementById("ov").classList.remove("on")}
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSide()});
+var F={};
+function match(c,m){var s=c.dataset.status,fl=c.dataset.flagged==="1";return m==="all"||(m==="flagged"?fl&&s==="pending":s===m)}
+function apply(g){
+  var f=F[g]||{m:"all",q:""},vis=0,tot=0;
+  document.querySelectorAll('.q[data-group="'+g+'"]').forEach(function(c){
+    tot++;var ok=match(c,f.m);
+    if(ok&&f.q){ok=(c.dataset.search||"").indexOf(f.q)>-1}
+    c.style.display=ok?"":"none";if(ok){vis++}
+  });
+  var e=document.getElementById(g+"Empty");if(e){e.style.display=(vis===0&&tot>0)?"":"none"}
 }
-
-
-/* ============ CLOSE SIDEBAR WHEN TAPPING OUTSIDE ============ */
-
-document.addEventListener('click', function(event){
-
-    if(window.innerWidth > 900){
-        return;
-    }
-
-    var sidebar = document.getElementById('sidebar');
-    var menuButton = document.querySelector('.mobile-menu');
-
-    if(
-        sidebar.classList.contains('open') &&
-        !sidebar.contains(event.target) &&
-        !menuButton.contains(event.target)
-    ){
-        sidebar.classList.remove('open');
-    }
-
+function setMode(g,m,btn){
+  F[g]=F[g]||{m:"all",q:""};F[g].m=m;
+  btn.parentNode.querySelectorAll(".chip").forEach(function(c){c.classList.remove("on")});
+  btn.classList.add("on");apply(g)
+}
+function copyText(t,el){
+  function done(){var o=el.textContent;el.textContent="Copied";setTimeout(function(){el.textContent=o},1200)}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done);return}
+  var x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();
+  try{document.execCommand("copy")}catch(e){}document.body.removeChild(x);done()
+}
+document.addEventListener("DOMContentLoaded",function(){
+  document.querySelectorAll(".chips[data-group]").forEach(function(box){
+    var g=box.dataset.group;F[g]={m:"all",q:""};
+    box.querySelectorAll(".chip").forEach(function(c){
+      var n=0;document.querySelectorAll('.q[data-group="'+g+'"]').forEach(function(card){if(match(card,c.dataset.mode)){n++}});
+      c.insertAdjacentHTML("beforeend",'<span class="n">'+n+'</span>')
+    });
+    var first=box.querySelector(".chip");if(first){setMode(g,first.dataset.mode,first)}
+  });
+  document.querySelectorAll(".srch[data-group]").forEach(function(i){
+    i.addEventListener("input",function(){var g=i.dataset.group;F[g]=F[g]||{m:"all",q:""};F[g].q=i.value.toLowerCase().trim();apply(g)})
+  });
+  document.querySelectorAll(".srch[data-live]").forEach(function(i){
+    i.addEventListener("input",function(){var v=i.value.toLowerCase().trim();
+      document.querySelectorAll(i.dataset.live).forEach(function(c){c.style.display=(c.dataset.client||"").indexOf(v)>-1?"":"none"})})
+  });
+  document.querySelectorAll(".fl").forEach(function(f){f.addEventListener("click",function(){f.remove()})});
+  var last=null;try{last=sessionStorage.getItem(KEY)}catch(e){}
+  if(last&&document.getElementById(last)){show(last)}else{show("stats")}
 });
 
-
-/* ================= SAVINGS FILTER ================= */
-
-function filterSavings(mode, button){
-
-    (button ? button.parentNode : document).querySelectorAll('.chip').forEach(function(chip){
-        chip.classList.remove('active');
-    });
-
-    if(button){
-        button.classList.add('active');
-    }
-
-    var visible = 0;
-
-    document.querySelectorAll('.sav-card').forEach(function(card){
-
-        var status = card.getAttribute('data-status');
-        var flagged = card.getAttribute('data-flagged') === '1';
-        var show = false;
-
-        if(mode === 'all'){
-            show = true;
-        }else if(mode === 'pending'){
-            show = (status === 'pending');
-        }else if(mode === 'flagged'){
-            show = flagged;
-        }
-
-        card.style.display = show ? '' : 'none';
-
-        if(show){
-            visible++;
-        }
-
-    });
-
-    var empty = document.getElementById('savingsEmpty');
-
-    if(empty){
-        empty.style.display = (visible === 0 && document.querySelector('.sav-card')) ? '' : 'none';
-    }
-
-}
-
-
-/* ================= SAVINGS BADGE + DEFAULT FILTER ================= */
-
-document.addEventListener('DOMContentLoaded', function(){
-
-    var pending = document.querySelectorAll('.sav-card[data-status="pending"]').length;
-    var badge = document.getElementById('savingsBadge');
-
-    if(badge && pending > 0){
-        badge.textContent = pending;
-        badge.style.display = '';
-    }
-
-    filterSavings('pending', document.querySelector('.chip'));
-
-});
-
-
-/* ================= APPROVAL QUEUE FILTERS ================= */
-
-function filterQueue(group, mode, button){
-
-    if(button){
-
-        button.parentNode.querySelectorAll('.chip').forEach(function(chip){
-            chip.classList.remove('active');
-        });
-
-        button.classList.add('active');
-    }
-
-    var visible = 0;
-    var total = 0;
-
-    document.querySelectorAll('.q-card[data-group="' + group + '"]').forEach(function(card){
-
-        total++;
-
-        var status = card.getAttribute('data-status');
-        var flagged = card.getAttribute('data-flagged') === '1';
-        var show;
-
-        if(mode === 'all'){
-            show = true;
-        }else if(mode === 'flagged'){
-            show = flagged && status === 'pending';
-        }else{
-            show = (status === mode);
-        }
-
-        card.style.display = show ? '' : 'none';
-
-        if(show){
-            visible++;
-        }
-
-    });
-
-    var empty = document.getElementById(group + 'Empty');
-
-    if(empty){
-        empty.style.display = (visible === 0 && total > 0) ? '' : 'none';
-    }
-
-}
-
-
-/* ================= COPY TO CLIPBOARD ================= */
-
-function copyText(text, el){
-
-    function done(){
-        if(el){
-            var old = el.textContent;
-            el.textContent = 'Copied';
-            setTimeout(function(){ el.textContent = old; }, 1200);
-        }
-    }
-
-    if(navigator.clipboard && navigator.clipboard.writeText){
-        navigator.clipboard.writeText(text).then(done);
-        return;
-    }
-
-    var box = document.createElement('textarea');
-    box.value = text;
-    document.body.appendChild(box);
-    box.select();
-
-    try{ document.execCommand('copy'); }catch(e){}
-
-    document.body.removeChild(box);
-    done();
-
-}
-
-
-/* ============ START EACH QUEUE ON ITS FIRST FILTER ============ */
-
-document.addEventListener('DOMContentLoaded', function(){
-
-    document.querySelectorAll('.chips[data-group]').forEach(function(box){
-
-        var first = box.querySelector('.chip');
-
-        if(first){
-            first.click();
-        }
-
-    });
-
-});
-
-</script>
-
+document.addEventListener("DOMContentLoaded",function(){
+  var n=document.querySelectorAll('.q[data-group="savings"][data-status="pending"]').length,b=document.getElementById("bdSav");
+  if(b&&n>0){b.textContent=n;b.style.display=""}
+});</script>
 </body>
 </html>
