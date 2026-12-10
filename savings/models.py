@@ -296,6 +296,16 @@ class Transaction(models.Model):
         blank=True
     )
 
+    # ================= SAVINGS LOCK =================
+    # The day this saving can be withdrawn. It is set when the admin
+    # approves the saving (approval day + the days / weeks / months chosen).
+    # Empty means the saving is not locked.
+
+    unlock_date = models.DateField(
+        null=True,
+        blank=True
+    )
+
     commission = models.DecimalField(
         max_digits=12,
         decimal_places=2,
