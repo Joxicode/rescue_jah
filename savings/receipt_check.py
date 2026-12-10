@@ -6,12 +6,15 @@ No OCR, no APIs, no extra libraries.
 
 WHAT IT CAN AND CANNOT DO
   The server cannot read the words printed on a receipt image without OCR.
+  It therefore CANNOT tell whether the bank reference the client typed is the
+  same as the one printed on the picture. Staff must compare them by eye.
   What it CAN do is check the image and the bank reference the client typed:
 
   Refuse the upload (hard)
     - not a JPG / PNG / WEBP image, too big, or not a real image
     - exact same receipt file already submitted
-    - bank reference already used
+    - bank reference already used (spaces, dashes and capital letters are
+      ignored, so "1234 5678" and "12345678" count as the same reference)
 
   Accept but FLAG for staff (soft)
     - near-identical image to one already submitted
@@ -30,6 +33,11 @@ WHAT IT CAN AND CANNOT DO
       6 digits bank code + 12 digits date/time (yyMMddHHmmss) + 12 digits number
   so a made-up 30-digit number usually fails the date/time test.
 
+TIME
+  Bank session IDs and phone photo dates use Nigerian time (UTC+1, no daylight
+  saving). All date checks here use Nigerian time whatever TIME_ZONE is set to
+  in settings. Change with RECEIPT_UTC_OFFSET_HOURS if ever needed.
+
 IMPORTANT: this cannot PROVE a receipt is real. Only your bank credit alert
 can. Staff must still match the amount and sender against the bank alert.
 """
@@ -37,10 +45,11 @@ import hashlib
 import io
 import os
 import re
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone as dt_timezone
 
 from django.conf import settings
-from django.utils import timezone
+from django.db.models import Value
+from django.db.models.functions import Length, Replace, Upper
 from PIL import Image
 
 from .models import Transaction
@@ -48,6 +57,9 @@ from .models import Transaction
 ALLOWED_EXT = (".jpg", ".jpeg", ".png", ".webp")
 MAX_BYTES = 5 * 1024 * 1024
 MIN_WIDTH, MIN_HEIGHT = 300, 400
+
+# how many earlier references of the same length are compared for "almost identical"
+SIMILAR_REFERENCE_LIMIT = 500
 
 EDITOR_WORDS = (
     "photoshop", "canva", "picsart", "snapseed", "lightroom", "gimp",
@@ -69,11 +81,18 @@ def _max_age_days():
 
 
 def _now():
-    """Current time as a plain (naive) local datetime."""
-    now = timezone.now()
-    if timezone.is_aware(now):
-        now = timezone.make_naive(now)
-    return now
+    """
+    Current Nigerian time (UTC+1) as a plain datetime.
+
+    Bank session IDs and phone photo dates are written in Nigerian time, so
+    they are compared with Nigerian time, not with the server's TIME_ZONE.
+    """
+    hours = int(getattr(settings, "RECEIPT_UTC_OFFSET_HOURS", 1))
+
+    return (
+        datetime.now(dt_timezone.utc).replace(tzinfo=None)
+        + timedelta(hours=hours)
+    )
 
 
 def _dhash(img, size=8):
@@ -95,6 +114,20 @@ def _distance(a, b):
 def clean_reference(ref):
     """Remove spaces and dashes, upper-case: '1000 04-26..' -> '10000426..'"""
     return re.sub(r"[\s\-_]", "", ref or "").upper()
+
+
+def _with_clean_reference(queryset):
+    """
+    Adds ref_clean to each saved record: its bank reference without spaces,
+    dashes and underscores, in capitals. This lets a new reference be compared
+    with old ones even when they were typed with spaces or dashes.
+    """
+    cleaned = Upper("bank_reference")
+
+    for char in (" ", "-", "_"):
+        cleaned = Replace(cleaned, Value(char), Value(""))
+
+    return queryset.annotate(ref_clean=cleaned)
 
 
 def text_line_count(img):
@@ -302,13 +335,16 @@ def analyze_receipt(upload, bank_reference="", exclude_id=None):
         others = others.exclude(pk=exclude_id)
 
     ref = (bank_reference or "").strip()
+    cleaned = clean_reference(ref)
 
     # 1. Exact same file already used
     if others.filter(receipt_hash=sha).exists():
         hard.append("This receipt was already submitted.")
 
-    # 2. Same bank reference / session ID already used
-    if ref and others.filter(bank_reference__iexact=ref).exists():
+    # 2. Same bank reference / session ID already used.
+    #    Spaces, dashes and capitals are ignored, so adding a space to an
+    #    old reference does not get past this check.
+    if cleaned and _with_clean_reference(others).filter(ref_clean=cleaned).exists():
         hard.append("This bank reference was already used.")
 
     # 3. Near-identical image (re-saved, recompressed, tiny crop)
@@ -350,26 +386,25 @@ def analyze_receipt(upload, bank_reference="", exclude_id=None):
     soft.extend(reference_flags(ref))
 
     # 8. Reference almost identical to one already used
-    #    (someone changing a digit or two to dodge the duplicate check)
-    cleaned = clean_reference(ref)
-
+    #    (someone changing a digit or two to dodge the duplicate check).
+    #    Compares with the latest references of the same length, wherever
+    #    in the reference the digits were changed.
     if len(cleaned) >= 12 and not hard:
         similar = (
-            others.filter(bank_reference__istartswith=ref[:12])
-            .exclude(bank_reference__iexact=ref)
-            .values_list("bank_reference", flat=True)[:200]
+            _with_clean_reference(others)
+            .annotate(ref_len=Length("ref_clean"))
+            .filter(ref_len=len(cleaned))
+            .order_by("-id")
+            .values_list("ref_clean", flat=True)[:SIMILAR_REFERENCE_LIMIT]
         )
 
-        for old in similar:
-            old_clean = clean_reference(old)
+        for old_clean in similar:
+            differences = sum(1 for a, b in zip(old_clean, cleaned) if a != b)
 
-            if len(old_clean) == len(cleaned):
-                differences = sum(1 for a, b in zip(old_clean, cleaned) if a != b)
-
-                if differences <= 2:
-                    soft.append(
-                        "The bank reference is almost identical to one already used."
-                    )
-                    break
+            if differences <= 2:
+                soft.append(
+                    "The bank reference is almost identical to one already used."
+                )
+                break
 
     return {"sha": sha, "phash": phash, "hard": hard, "soft": soft}
