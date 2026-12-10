@@ -222,7 +222,7 @@ button,a{font-family:inherit}
     <span class="chip c3"><i class="fa-solid fa-money-bill-transfer"></i></span>
     <div><b>Withdrawals</b><small>Send savings to your bank</small></div><i class="fa-solid fa-chevron-right"></i>
   </button>
-  <a href="{% url 'contact_whatsapp' %}" class="svc">
+  <a href="{% url 'contact_whatsapp' %}?topic=advisor" class="svc">
     <span class="chip c4"><i class="fa-solid fa-user-tie"></i></span>
     <div><b>Financial advisor</b><small>Get savings and money guidance on WhatsApp</small></div><i class="fa-solid fa-chevron-right"></i>
   </a>
@@ -308,7 +308,7 @@ button,a{font-family:inherit}
   <div class="menu">
     <button type="button" class="it" data-bs-toggle="modal" data-bs-target="#rewardsModal"><i class="fa-solid fa-gift"></i>Refer &amp; earn<span>Coming soon</span></button>
     <a href="{% url 'contact_whatsapp' %}" class="it"><i class="fa-solid fa-headset"></i>Help &amp; support</a>
-    <a href="{% url 'contact_whatsapp' %}" class="it"><i class="fa-solid fa-star"></i>Send a review<span>via WhatsApp</span></a>
+    <a href="{% url 'contact_whatsapp' %}?topic=review" class="it"><i class="fa-solid fa-star"></i>Send a review<span>via WhatsApp</span></a>
     <a href="{% url 'about' %}#about" class="it"><i class="fa-solid fa-circle-info"></i>About RescueJah</a>
   </div>
 
