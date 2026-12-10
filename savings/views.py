@@ -155,6 +155,88 @@ def duration_text(tx, empty="-"):
     return f"{count} {word}{'s' if count != 1 else ''}"
 
 
+# ---------- savings lock ----------
+
+def add_months(start, months):
+    """
+    The same day of the month, `months` later.
+    Month ends are handled safely (Jan 31 + 1 month = Feb 28).
+    """
+    index = start.month - 1 + months
+
+    year = start.year + index // 12
+    month = index % 12 + 1
+    day = min(start.day, monthrange(year, month)[1])
+
+    return start.replace(year=year, month=month, day=day)
+
+
+def unlock_date_for(tx, start):
+    """
+    The date a savings payment unlocks, counted from the day it is approved.
+    3 days / 2 weeks / 6 months, whatever the client chose.
+    """
+    plan = plan_of(tx)
+
+    if plan == "daily":
+        return start + timedelta(days=tx.days or 1)
+
+    if plan == "weekly":
+        return start + timedelta(weeks=tx.weeks or 1)
+
+    if plan == "monthly":
+        return add_months(start, tx.months or 1)
+
+    return None
+
+
+def savings_position(user, plan, today):
+    """
+    One plan's savings balance split into locked money and money that can
+    be withdrawn today.
+
+    A saving is locked while its unlock_date is still in the future.
+    Savings with no unlock_date (older ones) are not locked.
+    """
+    approved = Transaction.objects.filter(
+        user=user,
+        txn_type="saving",
+        plan_type=plan,
+        status="approved",
+    )
+
+    saved = total_of(approved)
+
+    withdrawn = total_of(
+        Transaction.objects.filter(
+            user=user,
+            txn_type="withdraw",
+            plan_type=plan,
+            status="approved",
+        )
+    )
+
+    balance = max(saved - withdrawn, Decimal("0.00"))
+
+    still_locked = approved.filter(unlock_date__gt=today)
+
+    locked = min(total_of(still_locked), balance)
+
+    next_unlock = (
+        still_locked
+        .order_by("unlock_date")
+        .values_list("unlock_date", flat=True)
+        .first()
+    )
+
+    return {
+        "balance": balance,
+        "locked": locked,
+        "available": balance - locked,
+        "next_unlock": next_unlock,
+    }
+
+
 def to_amount(value):
     """Money from form text (2 decimals), or None when it is not a valid number."""
     try:
@@ -476,7 +558,8 @@ def queue_data():
 def approve_saving_payment(tx_id, approver, title):
     """
     Approves a pending savings payment: sets commission, credits the wallet,
-    notifies the client. The row is locked so it can only be credited once.
+    starts the savings lock and notifies the client. The row is locked so it
+    can only be credited once.
     Returns (True, text) or (False, text).
     """
     with transaction.atomic():
@@ -497,14 +580,26 @@ def approve_saving_payment(tx_id, approver, title):
         commission = commission_for(plan_of(tx), tx.amount)
         net_amount = tx.amount - commission
 
+        # the lock starts today, the day the admin approves
+        unlock_on = unlock_date_for(tx, today_date())
+
         tx.commission = commission
         tx.status = "approved"
         tx.is_verified = True
         tx.approved_by = approver
         tx.approved_at = timezone.now()
+        tx.unlock_date = unlock_on
         tx.save()
 
         adjust_wallet(tx.user_id, net_amount)
+
+        lock_note = ""
+
+        if unlock_on:
+            lock_note = (
+                f"\n\n🔒 Locked until: {unlock_on:%b %d, %Y}\n"
+                f"You can withdraw this saving from that date."
+            )
 
         Notification.objects.create(
             user_id=tx.user_id,
@@ -513,6 +608,7 @@ def approve_saving_payment(tx_id, approver, title):
                 f"Your savings payment of ₦{tx.amount:,.2f} has been approved.\n\n"
                 f"Commission Deducted: ₦{commission:,.2f}\n"
                 f"Wallet Credited: ₦{net_amount:,.2f}"
+                f"{lock_note}"
             ),
         )
 
@@ -979,7 +1075,17 @@ def dashboard(request):
     loan_transactions = list(loan_qs[:HISTORY_LIMIT])
 
     for tx in savings_transactions:
+
         tx.duration_display = duration_text(tx)
+
+        # an approved saving is locked until its unlock date
+        tx.is_locked = (
+            tx.status == "approved"
+            and tx.unlock_date is not None
+            and tx.unlock_date > today
+        )
+
+        tx.days_left = (tx.unlock_date - today).days if tx.is_locked else 0
 
     # ---------- notifications ----------
 
@@ -1000,20 +1106,13 @@ def dashboard(request):
 
     approved_savings = all_savings.filter(status="approved")
 
-    withdrawn_records = Transaction.objects.filter(
-        user=user,
-        txn_type="withdraw",
-        status="approved",
-    )
+    # each plan's balance, split into locked money and money that can be withdrawn
+    positions = {plan: savings_position(user, plan, today) for plan in PLAN_RULES}
 
-    plan_balances = {}
+    plan_balances = {plan: positions[plan]["balance"] for plan in PLAN_RULES}
 
-    for plan in PLAN_RULES:
-
-        saved = total_of(approved_savings.filter(plan_type=plan))
-        withdrawn = total_of(withdrawn_records.filter(plan_type=plan))
-
-        plan_balances[plan] = max(saved - withdrawn, Decimal("0.00"))
+    locked_total = sum((p["locked"] for p in positions.values()), Decimal("0.00"))
+    available_total = sum((p["available"] for p in positions.values()), Decimal("0.00"))
 
     total_savings = total_of(approved_savings)
 
@@ -1078,6 +1177,13 @@ def dashboard(request):
         "daily_savings": plan_balances["daily"],
         "weekly_savings": plan_balances["weekly"],
         "monthly_savings": plan_balances["monthly"],
+
+        # savings lock
+        "daily_pos": positions["daily"],
+        "weekly_pos": positions["weekly"],
+        "monthly_pos": positions["monthly"],
+        "locked_total": locked_total,
+        "available_total": available_total,
 
         "total_withdrawn": total_withdrawn,
         "total_borrowed": total_borrowed,
@@ -1538,34 +1644,36 @@ def withdraw_view(request):
         return redirect("dashboard")
 
     error = None
+    today = today_date()
+    plan_name = withdrawal_type.title()
 
     with transaction.atomic():
 
         # lock the wallet so two requests cannot both spend the same money
         person = User.objects.select_for_update().get(pk=user.pk)
 
-        total_saved = total_of(
-            Transaction.objects.filter(
-                user=person,
-                txn_type="saving",
-                plan_type=withdrawal_type,
-                status="approved",
-            )
-        )
-
-        total_withdrawn = total_of(
-            Transaction.objects.filter(
-                user=person,
-                txn_type="withdraw",
-                plan_type=withdrawal_type,
-                status="approved",
-            )
-        )
+        # this plan's balance, split into locked money and money that can be withdrawn
+        position = savings_position(person, withdrawal_type, today)
 
         wallet = person.wallet_balance or Decimal("0.00")
 
-        if amount > total_saved - total_withdrawn:
-            error = f"Insufficient {withdrawal_type.title()} savings balance."
+        if amount > position["balance"]:
+            error = f"Insufficient {plan_name} savings balance."
+
+        elif amount > position["available"]:
+
+            unlock = position["next_unlock"]
+
+            if position["available"] > 0:
+                error = (
+                    f"Only ₦{position['available']:,.2f} of your {plan_name} savings "
+                    f"can be withdrawn now. The rest unlocks from {unlock:%b %d, %Y}."
+                )
+            else:
+                error = (
+                    f"Your {plan_name} savings are locked until {unlock:%b %d, %Y}. "
+                    f"You cannot withdraw before then."
+                )
 
         elif amount > wallet:
             error = "Insufficient available wallet balance."
