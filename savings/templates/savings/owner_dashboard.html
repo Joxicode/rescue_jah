@@ -64,6 +64,7 @@ a{text-decoration:none}
 .note{color:var(--mu);font-size:12px}
 .b{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:10px;padding:9px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;color:#fff}
 .b.g{background:var(--g)}.b.p{background:#2563eb}.b.r{background:#fee2e2;color:#b91c1c}.b.o{background:#f1f5f3;color:#334155}
+.af{display:contents}
 .cp{border:1px dashed #94a3b8;background:#f8fafc;border-radius:8px;padding:0 8px;font-size:11px;cursor:pointer;margin-left:6px}
 .pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
 .approved,.active-b{background:#dcfce7;color:#166534}.pending{background:#fef3c7;color:#92400e}.rejected{background:#fee2e2;color:#991b1b}.paid,.disbursed{background:#dbeafe;color:#1e40af}.grey{background:#e2e8f0;color:#475569}
@@ -138,7 +139,7 @@ details.cl .in{padding:0 14px 14px}
 <section class="sec" id="savings">
   <div class="hd"><p>Check your bank alerts before approving. Flagged receipts need extra care.</p></div>
   <div class="bar"><div class="chips" data-group="savings"><button type="button" class="chip" data-mode="pending" onclick="setMode('savings','pending',this)">Needs review</button><button type="button" class="chip" data-mode="flagged" onclick="setMode('savings','flagged',this)">Flagged</button><button type="button" class="chip" data-mode="all" onclick="setMode('savings','all',this)">All</button></div><input class="srch" data-group="savings" type="search" placeholder="Search by name"></div>
-  {% for s in savings %}
+  {% for s in savings_queue %}
   <article class="q {% if s.receipt_flagged and s.status == 'pending' %}flag{% endif %}" data-group="savings" data-status="{{ s.status }}" data-flagged="{% if s.receipt_flagged %}1{% else %}0{% endif %}" data-search="{{ s.user.username|lower }} {{ s.bank_reference|default:'' }}">
     <header class="qh"><span class="av">{{ s.user.username|slice:":1"|upper }}</span><div class="who"><b>{{ s.user.username }}</b><small>{{ s.created_at|date:"M d, Y g:i A" }}</small></div><div class="amt">₦{{ s.amount|floatformat:'2g' }}{% if s.status == "approved" %}<span class="pill approved">Approved</span>{% elif s.status == "paid" %}<span class="pill paid">Paid</span>{% elif s.status == "disbursed" %}<span class="pill disbursed">Disbursed</span>{% elif s.status == "rejected" %}<span class="pill rejected">Rejected</span>{% else %}<span class="pill pending">{{ s.status|title }}</span>{% endif %}</div></header>
     <div class="qb">
@@ -153,10 +154,10 @@ details.cl .in{padding:0 14px 14px}
     {% if s.receipt_flagged %}<div class="fb"><strong><i class="fa-solid fa-triangle-exclamation"></i> Receipt not verified as real</strong><div>{{ s.receipt_flag_reasons }}</div><small>Approve only if you can see this payment in your bank alerts.</small></div>{% endif %}
     <footer class="qa">
       {% if s.status == "pending" %}
-      <a href="{% url 'approve_saving' s.id %}" class="b g" {% if s.receipt_flagged %}onclick="return confirm('This receipt is flagged. Approve only if you saw the money in your bank. Continue?');"{% endif %}><i class="fa-solid fa-check"></i> Approve</a>
-      <a href="{% url 'reject_saving' s.id %}" class="b r" onclick="return confirm('Reject this savings payment?');"><i class="fa-solid fa-xmark"></i> Reject</a>
+      <form method="post" action="{% url 'approve_saving' s.id %}" class="af" {% if s.receipt_flagged %}onsubmit="return confirm('This receipt is flagged. Approve only if you saw the money in your bank. Continue?');"{% endif %}>{% csrf_token %}<button type="submit" class="b g"><i class="fa-solid fa-check"></i> Approve</button></form>
+      <form method="post" action="{% url 'reject_saving' s.id %}" class="af" onsubmit="return confirm('Reject this savings payment?');">{% csrf_token %}<button type="submit" class="b r"><i class="fa-solid fa-xmark"></i> Reject</button></form>
       {% elif s.status == "rejected" %}
-      <a href="{% url 'delete_saving' s.id %}" class="b r" onclick="return confirm('Delete this rejected record permanently?');"><i class="fa-solid fa-trash"></i> Delete</a>
+      <form method="post" action="{% url 'delete_saving' s.id %}" class="af" onsubmit="return confirm('Delete this rejected record permanently?');">{% csrf_token %}<button type="submit" class="b r"><i class="fa-solid fa-trash"></i> Delete</button></form>
       {% endif %}
       {% if s.user.phone_number %}<a href="tel:{{ s.user.phone_number }}" class="b o"><i class="fa-solid fa-phone"></i> Call</a>{% endif %}
     </footer>
@@ -179,13 +180,13 @@ details.cl .in{padding:0 14px 14px}
     </div></div>
     <footer class="qa">
       {% if w.status == "pending" %}
-      <a href="{% url 'withdraw_approve' w.id %}" class="b g"><i class="fa-solid fa-check"></i> Approve</a>
-      <a href="{% url 'withdraw_reject' w.id %}" class="b r" onclick="return confirm('Reject this withdrawal and return the money to the client wallet?');"><i class="fa-solid fa-xmark"></i> Reject</a>
+      <form method="post" action="{% url 'withdraw_approve' w.id %}" class="af">{% csrf_token %}<button type="submit" class="b g"><i class="fa-solid fa-check"></i> Approve</button></form>
+      <form method="post" action="{% url 'withdraw_reject' w.id %}" class="af" onsubmit="return confirm('Reject this withdrawal and return the money to the client wallet?');">{% csrf_token %}<button type="submit" class="b r"><i class="fa-solid fa-xmark"></i> Reject</button></form>
       {% elif w.status == "approved" %}
-      <a href="{% url 'withdraw_mark_paid' w.id %}" class="b g" onclick="return confirm('Confirm you already sent this money to the account shown?');"><i class="fa-solid fa-money-bill-transfer"></i> Mark as paid</a>
-      <a href="{% url 'withdraw_reject' w.id %}" class="b r" onclick="return confirm('Reject this withdrawal and return the money to the client wallet?');"><i class="fa-solid fa-xmark"></i> Reject</a>
+      <form method="post" action="{% url 'withdraw_mark_paid' w.id %}" class="af" onsubmit="return confirm('Confirm you already sent this money to the account shown?');">{% csrf_token %}<button type="submit" class="b g"><i class="fa-solid fa-money-bill-transfer"></i> Mark as paid</button></form>
+      <form method="post" action="{% url 'withdraw_reject' w.id %}" class="af" onsubmit="return confirm('Reject this withdrawal and return the money to the client wallet?');">{% csrf_token %}<button type="submit" class="b r"><i class="fa-solid fa-xmark"></i> Reject</button></form>
       {% elif w.status == "rejected" %}
-      <a href="{% url 'withdraw_delete' w.id %}" class="b r" onclick="return confirm('Delete this rejected record permanently?');"><i class="fa-solid fa-trash"></i> Delete</a>
+      <form method="post" action="{% url 'withdraw_delete' w.id %}" class="af" onsubmit="return confirm('Delete this rejected record permanently?');">{% csrf_token %}<button type="submit" class="b r"><i class="fa-solid fa-trash"></i> Delete</button></form>
       {% endif %}
       {% if w.phone_number or w.user.phone_number %}<a href="tel:{% firstof w.phone_number w.user.phone_number %}" class="b o"><i class="fa-solid fa-phone"></i> Call</a>{% endif %}
     </footer>
@@ -207,13 +208,13 @@ details.cl .in{padding:0 14px 14px}
     </div></div>
     <footer class="qa">
       {% if l.status == "pending" %}
-      <a href="{% url 'approve_loan' l.id %}" class="b g"><i class="fa-solid fa-check"></i> Approve</a>
-      <a href="{% url 'reject_loan' l.id %}" class="b r" onclick="return confirm('Reject this loan request?');"><i class="fa-solid fa-xmark"></i> Reject</a>
+      <form method="post" action="{% url 'approve_loan' l.id %}" class="af">{% csrf_token %}<button type="submit" class="b g"><i class="fa-solid fa-check"></i> Approve</button></form>
+      <form method="post" action="{% url 'reject_loan' l.id %}" class="af" onsubmit="return confirm('Reject this loan request?');">{% csrf_token %}<button type="submit" class="b r"><i class="fa-solid fa-xmark"></i> Reject</button></form>
       {% elif l.status == "approved" %}
-      <a href="{% url 'disburse_loan' l.id %}" class="b g" onclick="return confirm('Pay this loan into the client wallet now?');"><i class="fa-solid fa-money-bill-transfer"></i> Disburse</a>
-      <a href="{% url 'reject_loan' l.id %}" class="b r" onclick="return confirm('Reject this approved loan?');"><i class="fa-solid fa-xmark"></i> Reject</a>
+      <form method="post" action="{% url 'disburse_loan' l.id %}" class="af" onsubmit="return confirm('Pay this loan into the client wallet now?');">{% csrf_token %}<button type="submit" class="b g"><i class="fa-solid fa-money-bill-transfer"></i> Disburse</button></form>
+      <form method="post" action="{% url 'reject_loan' l.id %}" class="af" onsubmit="return confirm('Reject this approved loan?');">{% csrf_token %}<button type="submit" class="b r"><i class="fa-solid fa-xmark"></i> Reject</button></form>
       {% elif l.status == "rejected" %}
-      <a href="{% url 'delete_loan' l.id %}" class="b r" onclick="return confirm('Delete this rejected record permanently?');"><i class="fa-solid fa-trash"></i> Delete</a>
+      <form method="post" action="{% url 'delete_loan' l.id %}" class="af" onsubmit="return confirm('Delete this rejected record permanently?');">{% csrf_token %}<button type="submit" class="b r"><i class="fa-solid fa-trash"></i> Delete</button></form>
       {% endif %}
       {% if l.user.phone_number %}<a href="tel:{{ l.user.phone_number }}" class="b o"><i class="fa-solid fa-phone"></i> Call</a>{% endif %}
     </footer>
@@ -226,7 +227,7 @@ details.cl .in{padding:0 14px 14px}
   <div class="hd"><p>{{ total_clients }} clients · {{ active_clients_today }} active today</p></div>
   <div class="bar"><input class="srch" data-live=".cc" type="search" placeholder="Search name, email or phone"></div>
   <div class="cg">
-  {% for user in users %}{% if not user.is_staff and not user.is_superuser %}
+  {% for user in clients %}
     <article class="q cc" data-client="{{ user.username|lower }} {{ user.email|lower }} {{ user.phone_number|default:'' }}">
       <div class="qh"><span class="av">{{ user.username|slice:":1"|upper }}</span><div class="who"><b>{{ user.username }}</b><small>{{ user.email|default:"No email" }}</small></div></div>
       <div class="kv" style="margin-top:12px">
@@ -241,11 +242,11 @@ details.cl .in{padding:0 14px 14px}
       </div>
       <footer class="qa">
         <a href="{% url 'admin_view_user' user.id %}" class="b p"><i class="fa-solid fa-eye"></i> View</a>
-        <a href="{% url 'admin_block_user' user.id %}" class="b o">{% if user.is_active %}Block{% else %}Unblock{% endif %}</a>
-        <a href="{% url 'admin_delete_user' user.id %}" class="b r" onclick="return confirm('Delete this client permanently?');"><i class="fa-solid fa-trash"></i></a>
+        <form method="post" action="{% url 'admin_block_user' user.id %}" class="af">{% csrf_token %}<button type="submit" class="b o">{% if user.is_active %}Block{% else %}Unblock{% endif %}</button></form>
+        <form method="post" action="{% url 'admin_delete_user' user.id %}" class="af" onsubmit="return confirm('Delete this client permanently?');">{% csrf_token %}<button type="submit" class="b r"><i class="fa-solid fa-trash"></i></button></form>
       </footer>
     </article>
-  {% endif %}{% empty %}<div class="empty"><i class="fa-solid fa-users"></i>No client accounts found.</div>{% endfor %}
+  {% empty %}<div class="empty"><i class="fa-solid fa-users"></i>No client accounts found.</div>{% endfor %}
   </div>
 </section>
 
@@ -257,24 +258,24 @@ details.cl .in{padding:0 14px 14px}
   <article class="q flag">
     <div class="qh"><span class="av">{{ admin.username|slice:":1"|upper }}</span><div class="who"><b>{{ admin.username }}</b><small>{{ admin.email|default:"-" }} · {{ admin.phone_number|default:"-" }}</small></div><span class="pill pending">Pending</span></div>
     <footer class="qa">
-      <a href="{% url 'approve_admin' admin.id %}" class="b g"><i class="fa-solid fa-check"></i> Approve</a>
+      <form method="post" action="{% url 'approve_admin' admin.id %}" class="af">{% csrf_token %}<button type="submit" class="b g"><i class="fa-solid fa-check"></i> Approve</button></form>
       {% if admin.phone_number %}<a href="https://wa.me/{{ admin.phone_number }}" target="_blank" class="b p"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a><a href="tel:{{ admin.phone_number }}" class="b o"><i class="fa-solid fa-phone"></i> Call</a>{% endif %}
     </footer>
   </article>
   {% endfor %}
 
   <div class="sub">Admin accounts</div>
-  {% for user in users %}{% if user.role == "admin" %}
+  {% for user in admin_users %}
   <article class="q">
     <div class="qh"><span class="av">{{ user.username|slice:":1"|upper }}</span><div class="who"><b>{{ user.username }}</b><small>{{ user.email|default:"-" }} · {{ user.phone_number|default:"-" }}</small></div>
       {% if user.is_active %}<span class="pill approved">Active</span>{% else %}<span class="pill pending">Pending</span>{% endif %}</div>
     <footer class="qa">
       <a href="{% url 'admin_view_user' user.id %}" class="b p"><i class="fa-solid fa-eye"></i> View</a>
-      <a href="{% url 'admin_block_user' user.id %}" class="b o">{% if user.is_active %}Block{% else %}Unblock{% endif %}</a>
-      <a href="{% url 'admin_delete_user' user.id %}" class="b r" onclick="return confirm('Delete this admin permanently?');"><i class="fa-solid fa-trash"></i></a>
+      <form method="post" action="{% url 'admin_block_user' user.id %}" class="af">{% csrf_token %}<button type="submit" class="b o">{% if user.is_active %}Block{% else %}Unblock{% endif %}</button></form>
+      <form method="post" action="{% url 'admin_delete_user' user.id %}" class="af" onsubmit="return confirm('Delete this admin permanently?');">{% csrf_token %}<button type="submit" class="b r"><i class="fa-solid fa-trash"></i></button></form>
     </footer>
   </article>
-  {% endif %}{% empty %}<div class="empty"><i class="fa-solid fa-user-shield"></i>No admin accounts found.</div>{% endfor %}
+  {% empty %}<div class="empty"><i class="fa-solid fa-user-shield"></i>No admin accounts found.</div>{% endfor %}
 </section>
 
 <section class="sec" id="notify">
