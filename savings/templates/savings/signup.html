@@ -1,636 +1,680 @@
 {% load static %}
-
 <!DOCTYPE html>
-
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#064e3b">
 
 <title>Client Signup | Rescue Jah Venture</title>
 
 <style>
-
 :root{
     --rj-green:#16a34a;
     --rj-dark:#064e3b;
+    --rj-deep:#022c22;
     --rj-light:#dcfce7;
     --text:#1f2937;
     --muted:#64748b;
     --border:#d1d5db;
+    --danger:#dc2626;
+    --radius:14px;
 }
 
-/* =========================
-   GLOBAL
-========================= */
-
-*{
+*,
+*::before,
+*::after{
     margin:0;
     padding:0;
     box-sizing:border-box;
-    font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+}
+
+html{
+    -webkit-text-size-adjust:100%;
 }
 
 body{
     min-height:100vh;
+    min-height:100dvh;
+    font-family:'Segoe UI',system-ui,-apple-system,Roboto,Tahoma,Verdana,sans-serif;
+    color:var(--text);
+    line-height:1.5;
 
     display:flex;
     justify-content:center;
     align-items:flex-start;
 
-    padding:40px 20px;
+    padding:
+        max(24px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        max(24px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
 
     background:
-        radial-gradient(
-            circle at top left,
-            rgba(255,255,255,0.06),
-            transparent 30%
-        ),
-        radial-gradient(
-            circle at bottom right,
-            rgba(255,255,255,0.06),
-            transparent 30%
-        ),
-        linear-gradient(
-            135deg,
-            #022c22,
-            #16a34a
-        );
-
-    overflow-x:hidden;
+        radial-gradient(circle at top left, rgba(255,255,255,.08), transparent 35%),
+        radial-gradient(circle at bottom right, rgba(255,255,255,.08), transparent 35%),
+        linear-gradient(135deg, var(--rj-deep), var(--rj-green));
+    background-attachment:fixed;
 }
 
-/* =========================
-   FLOATING SHAPES
-========================= */
-
+/* Floating background shapes (never affect layout) */
+.shapes{
+    position:fixed;
+    inset:0;
+    overflow:hidden;
+    pointer-events:none;
+    z-index:0;
+}
 .shape{
     position:absolute;
     border-radius:50%;
-    background:rgba(255,255,255,0.06);
-    animation:float 6s ease-in-out infinite;
+    background:rgba(255,255,255,.06);
+    animation:float 7s ease-in-out infinite;
 }
-
-.shape1{
-    width:180px;
-    height:180px;
-    top:-60px;
-    left:-60px;
-}
-
-.shape2{
-    width:120px;
-    height:120px;
-    bottom:40px;
-    right:40px;
-    animation-delay:2s;
-}
-
-.shape3{
-    width:70px;
-    height:70px;
-    top:50%;
-    right:8%;
-    animation-delay:4s;
-}
+.shape1{ width:180px; height:180px; top:-60px; left:-60px; }
+.shape2{ width:120px; height:120px; bottom:40px; right:40px; animation-delay:2s; }
+.shape3{ width:70px; height:70px; top:50%; right:8%; animation-delay:4s; }
 
 @keyframes float{
-
-    0%,100%{
-        transform:translateY(0);
-    }
-
-    50%{
-        transform:translateY(-15px);
-    }
-
+    0%,100%{ transform:translateY(0); }
+    50%{ transform:translateY(-15px); }
 }
 
-/* =========================
-   CARD
-========================= */
-
+/* Card */
 .card{
-    width:100%;
-    max-width:470px;
-
-    background:rgba(255,255,255,0.97);
-
-    padding:38px 30px;
-
-    border-radius:30px;
-
-    box-shadow:
-        0 20px 45px rgba(0,0,0,0.18);
-
-    margin-top:30px;
-
     position:relative;
+    z-index:1;
+    width:100%;
+    max-width:480px;
+    margin:auto;
+    padding:36px 30px;
+    background:rgba(255,255,255,.98);
+    border-radius:28px;
+    box-shadow:0 20px 45px rgba(0,0,0,.2);
 }
 
-/* =========================
-   LOGO
-========================= */
-
-.logo-wrap{
+/* Header */
+.brand{
     text-align:center;
+    margin-bottom:22px;
+}
+.brand img{
+    width:80px;
+    height:80px;
+    object-fit:cover;
+    border-radius:18px;
+    box-shadow:0 10px 25px rgba(22,163,74,.35);
     margin-bottom:12px;
 }
-
-.logo-wrap img{
-    width:85px;
-    height:85px;
-
-    object-fit:cover;
-
-    border-radius:18px;
-
-    box-shadow:
-        0 10px 25px rgba(22,163,74,0.35);
-}
-
-/* =========================
-   TEXT
-========================= */
-
-h2{
-    text-align:center;
-
-    color:var(--rj-dark);
-
-    font-size:2rem;
+h1{
+    font-size:1.7rem;
+    line-height:1.2;
     font-weight:800;
-
+    color:var(--rj-dark);
     margin-bottom:6px;
 }
-
 .subtitle{
-    text-align:center;
-
     color:var(--muted);
-
-    margin-bottom:18px;
-
-    font-size:14px;
-
-    line-height:1.5;
+    font-size:.9rem;
 }
 
-/* =========================
-   HOME + LOGIN
-========================= */
-
+/* Home / Login tabs */
 .top-links{
-    display:flex;
-
+    display:grid;
+    grid-template-columns:1fr 1fr;
     gap:10px;
-
-    margin-bottom:22px;
+    margin-bottom:20px;
 }
-
 .top-links a{
-    flex:1;
-
     text-align:center;
-
     padding:11px;
-
     border-radius:12px;
-
     text-decoration:none;
-
     font-weight:700;
-
-    font-size:13px;
-
-    transition:0.2s ease;
+    font-size:.85rem;
+    transition:.2s ease;
 }
-
 .home-btn{
     background:#fff;
-
     border:1px solid var(--rj-green);
-
     color:var(--rj-green);
 }
-
-.home-btn:hover{
-    background:var(--rj-light);
-}
-
+.home-btn:hover{ background:var(--rj-light); }
 .start-btn{
-    background:
-        linear-gradient(
-            135deg,
-            var(--rj-dark),
-            var(--rj-green)
-        );
-
+    background:linear-gradient(135deg, var(--rj-dark), var(--rj-green));
     color:#fff;
+    border:1px solid transparent;
 }
+.start-btn:hover{ transform:translateY(-1px); }
 
-.start-btn:hover{
-    transform:translateY(-1px);
-}
-
-/* =========================
-   CLIENT NOTICE
-========================= */
-
+/* Notice */
 .client-notice{
     background:var(--rj-light);
-
-    border:1px solid rgba(22,163,74,0.20);
-
+    border:1px solid rgba(22,163,74,.2);
     color:var(--rj-dark);
-
-    padding:13px 15px;
-
+    padding:12px 14px;
     border-radius:12px;
-
     margin-bottom:22px;
-
-    font-size:13px;
-
-    line-height:1.5;
-
+    font-size:.85rem;
     text-align:center;
 }
 
-/* =========================
-   FORM
-========================= */
-
-form p{
+/* Form */
+.field{
     margin-bottom:16px;
-
+}
+.field label{
+    display:block;
+    margin-bottom:6px;
+    font-size:.9rem;
+    font-weight:600;
+}
+.input-wrap{
     position:relative;
 }
-
-label{
-    display:block;
-
-    margin-bottom:7px;
-
-    font-size:14px;
-
-    font-weight:600;
-
-    color:var(--text);
-}
-
-input{
+.field input:not([type="checkbox"]),
+.field select,
+.field textarea{
     width:100%;
-
-    padding:14px 45px 14px 14px;
-
-    border-radius:14px;
-
+    padding:14px;
     border:1px solid var(--border);
-
-    font-size:15px;
-
+    border-radius:var(--radius);
     background:#fff;
-
-    transition:0.2s ease;
+    color:var(--text);
+    font:inherit;
+    font-size:16px;              /* prevents iOS zoom on focus */
+    transition:border-color .2s, box-shadow .2s;
 }
-
-input:focus{
+.input-wrap.has-toggle input{
+    padding-right:48px;
+}
+.field input:focus,
+.field select:focus,
+.field textarea:focus{
     outline:none;
-
     border-color:var(--rj-green);
-
-    box-shadow:
-        0 0 0 4px rgba(22,163,74,0.12);
+    box-shadow:0 0 0 4px rgba(22,163,74,.14);
 }
-
-/* =========================
-   PASSWORD TOGGLE
-========================= */
 
 .toggle{
     position:absolute;
-
-    right:14px;
-
-    top:42px;
-
+    top:50%;
+    right:6px;
+    transform:translateY(-50%);
+    width:40px;
+    height:40px;
+    display:grid;
+    place-items:center;
+    border:0;
+    background:transparent;
+    border-radius:10px;
+    font-size:1.1rem;
     cursor:pointer;
-
     color:var(--muted);
-
-    user-select:none;
 }
+.toggle:hover{ background:#f1f5f9; }
 
-/* =========================
-   SUBMIT BUTTON
-========================= */
-
-.submit{
-    width:100%;
-
-    padding:15px;
-
-    border:none;
-
-    border-radius:16px;
-
-    background:
-        linear-gradient(
-            135deg,
-            var(--rj-dark),
-            var(--rj-green)
-        );
-
-    color:#fff;
-
-    font-size:16px;
-
-    font-weight:700;
-
-    cursor:pointer;
-
-    transition:0.2s ease;
+.help{
+    margin-top:6px;
+    font-size:.78rem;
+    color:var(--muted);
 }
-
-.submit:hover{
-    transform:translateY(-1px);
-
-    box-shadow:
-        0 10px 20px rgba(6,78,59,0.18);
-}
-
-/* =========================
-   FORM ERRORS
-========================= */
+.help ul{ margin-left:18px; }
 
 .errorlist{
     list-style:none;
-
     margin-top:6px;
-
-    color:#dc2626;
-
-    font-size:13px;
+    color:var(--danger);
+    font-size:.82rem;
 }
-
 .error-message{
     background:#fee2e2;
-
     border:1px solid #fecaca;
-
     color:#991b1b;
-
     padding:12px;
-
     border-radius:12px;
-
     margin-bottom:18px;
-
-    font-size:13px;
+    font-size:.85rem;
 }
+.error-message ul{ list-style:none; }
 
-/* =========================
-   FOOTER
-========================= */
+/* Terms checkbox */
+.agree{
+    margin:6px 0 20px;
+}
+.agree-row{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    padding:14px;
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    background:#f8fafc;
+}
+.agree-row input{
+    flex:none;
+    width:22px;
+    height:22px;
+    margin-top:1px;
+    accent-color:var(--rj-green);
+    cursor:pointer;
+}
+.agree-row label{
+    font-size:.88rem;
+    line-height:1.55;
+    cursor:pointer;
+}
+.link-btn{
+    display:inline;
+    border:0;
+    background:none;
+    padding:0;
+    font:inherit;
+    font-weight:700;
+    color:var(--rj-green);
+    text-decoration:underline;
+    cursor:pointer;
+}
+.link-btn:hover{ color:var(--rj-dark); }
+.agree.invalid .agree-row{
+    border-color:var(--danger);
+    background:#fef2f2;
+}
+.agree-error{
+    display:none;
+    margin-top:6px;
+    color:var(--danger);
+    font-size:.82rem;
+}
+.agree.invalid .agree-error{ display:block; }
+
+/* Submit */
+.submit{
+    width:100%;
+    padding:15px;
+    border:0;
+    border-radius:16px;
+    background:linear-gradient(135deg, var(--rj-dark), var(--rj-green));
+    color:#fff;
+    font-size:1rem;
+    font-weight:700;
+    cursor:pointer;
+    transition:.2s ease;
+}
+.submit:hover{
+    transform:translateY(-1px);
+    box-shadow:0 10px 20px rgba(6,78,59,.2);
+}
+.submit:disabled{
+    opacity:.6;
+    cursor:not-allowed;
+    transform:none;
+    box-shadow:none;
+}
 
 .footer{
     text-align:center;
-
     margin-top:20px;
-
+    font-size:.9rem;
     color:var(--muted);
-
-    font-size:14px;
 }
-
 .footer a{
     color:var(--rj-green);
-
     font-weight:700;
-
     text-decoration:none;
 }
+.footer a:hover{ text-decoration:underline; }
 
-.footer a:hover{
-    text-decoration:underline;
+:focus-visible{
+    outline:3px solid rgba(22,163,74,.55);
+    outline-offset:2px;
 }
 
-/* =========================
-   MOBILE
-========================= */
+/* Terms / Privacy dialogs */
+dialog{
+    width:min(560px, calc(100% - 24px));
+    max-height:calc(100dvh - 24px);
+    margin:auto;
+    padding:0;
+    border:0;
+    border-radius:22px;
+    color:var(--text);
+    box-shadow:0 25px 60px rgba(0,0,0,.35);
+    overflow:hidden;
+}
+dialog[open]{
+    display:flex;
+    flex-direction:column;
+}
+dialog::backdrop{
+    background:rgba(2,44,34,.65);
+    backdrop-filter:blur(3px);
+}
+.dlg-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:18px 20px;
+    border-bottom:1px solid #e5e7eb;
+}
+.dlg-head h3{
+    font-size:1.1rem;
+    color:var(--rj-dark);
+}
+.dlg-close{
+    width:40px;
+    height:40px;
+    flex:none;
+    border:0;
+    border-radius:10px;
+    background:#f1f5f9;
+    font-size:1.3rem;
+    line-height:1;
+    cursor:pointer;
+}
+.dlg-body{
+    padding:18px 20px;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    font-size:.9rem;
+}
+.dlg-body h4{
+    margin:16px 0 4px;
+    font-size:.95rem;
+    color:var(--rj-dark);
+}
+.dlg-body h4:first-child{ margin-top:0; }
+.dlg-body p,
+.dlg-body li{
+    color:#374151;
+}
+.dlg-body ul{ margin:6px 0 0 20px; }
+.dlg-foot{
+    padding:14px 20px calc(14px + env(safe-area-inset-bottom));
+    border-top:1px solid #e5e7eb;
+    display:flex;
+    gap:10px;
+}
+.dlg-foot button{
+    flex:1;
+    padding:12px;
+    border-radius:12px;
+    font-size:.95rem;
+    font-weight:700;
+    cursor:pointer;
+}
+.btn-ghost{
+    background:#fff;
+    border:1px solid var(--border);
+    color:var(--text);
+}
+.btn-primary{
+    background:linear-gradient(135deg, var(--rj-dark), var(--rj-green));
+    border:0;
+    color:#fff;
+}
 
-@media(max-width:480px){
-
+/* Responsive */
+@media (min-width:768px){
     body{
-        padding:20px 14px;
+        align-items:center;
+        padding-top:40px;
+        padding-bottom:40px;
     }
-
-    .card{
-        padding:30px 22px;
-        margin-top:15px;
-    }
-
-    h2{
-        font-size:1.7rem;
-    }
-
-    .top-links{
-        gap:8px;
-    }
-
+    .card{ padding:42px 38px; }
 }
 
-</style>
+@media (max-width:480px){
+    body{
+        padding-left:12px;
+        padding-right:12px;
+    }
+    .card{
+        padding:26px 18px;
+        border-radius:24px;
+    }
+    h1{ font-size:1.5rem; }
+    .brand img{ width:70px; height:70px; }
+}
 
+@media (max-height:520px) and (orientation:landscape){
+    body{ align-items:flex-start; }
+}
+
+@media (prefers-reduced-motion:reduce){
+    .shape{ animation:none; }
+    *{ transition:none !important; }
+}
+</style>
 </head>
 
 <body>
 
-<!-- =========================
-     FLOATING BACKGROUND
-========================= -->
-
-<div class="shape shape1"></div>
-<div class="shape shape2"></div>
-<div class="shape shape3"></div>
-
-<!-- =========================
-     SIGNUP CARD
-========================= -->
-
-<div class="card">
-
-<!-- LOGO -->
-
-<div class="logo-wrap">
-
-    <img
-        src="{% static 'images/rescue-jah-logo.jpg' %}"
-        alt="Rescue Jah Venture Logo"
-    >
-
+<div class="shapes" aria-hidden="true">
+    <div class="shape shape1"></div>
+    <div class="shape shape2"></div>
+    <div class="shape shape3"></div>
 </div>
 
+<main class="card">
 
-<!-- TITLE -->
+    <header class="brand">
+        <img
+            src="{% static 'images/rescue-jah-logo.jpg' %}"
+            alt="Rescue Jah Venture logo"
+        >
+        <h1>Create client account</h1>
+        <p class="subtitle">Join Rescue Jah Venture and start managing your savings.</p>
+    </header>
 
-<h2>
-    Create Client Account
-</h2>
+    <nav class="top-links" aria-label="Quick links">
+        <a href="/" class="home-btn">Home</a>
+        <a href="{% url 'login' %}" class="start-btn">Login</a>
+    </nav>
 
+    <div class="client-notice">
+        Create your personal Rescue Jah Venture savings account using the form below.
+    </div>
 
-<div class="subtitle">
-    Join Rescue Jah Venture and start managing your savings.
-</div>
+    <form method="POST" id="signupForm" novalidate>
+        {% csrf_token %}
 
-
-<!-- HOME + LOGIN -->
-
-<div class="top-links">
-
-    <a
-        href="/"
-        class="home-btn">
-
-        Home
-
-    </a>
-
-
-    <a
-        href="{% url 'login' %}"
-        class="start-btn">
-
-        Login
-
-    </a>
-
-</div>
-
-
-<!-- CLIENT NOTICE -->
-
-<div class="client-notice">
-
-    Create your personal Rescue Jah Venture
-    savings account using the form below.
-
-</div>
-
-
-<!-- FORM -->
-
-<form method="POST">
-
-    {% csrf_token %}
-
-
-    {% if form.non_field_errors %}
-
-        <div class="error-message">
-
+        {% if form.non_field_errors %}
+        <div class="error-message" role="alert">
             {{ form.non_field_errors }}
+        </div>
+        {% endif %}
 
+        {% for field in form %}
+        <div class="field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+
+            <div class="input-wrap{% if 'password' in field.name %} has-toggle{% endif %}">
+                {{ field }}
+
+                {% if 'password' in field.name %}
+                <button
+                    type="button"
+                    class="toggle"
+                    aria-label="Show or hide password"
+                    onclick="togglePass(this)">👁</button>
+                {% endif %}
+            </div>
+
+            {% if field.help_text %}
+            <div class="help">{{ field.help_text|safe }}</div>
+            {% endif %}
+
+            {% if field.errors %}
+            {{ field.errors }}
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        <!-- Terms & Privacy agreement -->
+        <div class="agree" id="agreeBox">
+            <div class="agree-row">
+                <input
+                    type="checkbox"
+                    id="agree_terms"
+                    name="agree_terms"
+                    value="on"
+                    required>
+
+                <label for="agree_terms">
+                    I agree to the
+                    <button type="button" class="link-btn" data-open="termsDialog">Terms of Use</button>
+                    and
+                    <button type="button" class="link-btn" data-open="privacyDialog">Privacy Policy</button>.
+                </label>
+            </div>
+            <p class="agree-error" id="agreeError" role="alert">
+                Please accept the Terms of Use and Privacy Policy to create your account.
+            </p>
         </div>
 
-    {% endif %}
+        <button type="submit" class="submit" id="submitBtn">Create client account</button>
+    </form>
 
-
-    {% for field in form %}
-
-    <p>
-
-        <label for="{{ field.id_for_label }}">
-
-            {{ field.label }}
-
-        </label>
-
-
-        {{ field }}
-
-
-        {% if "password" in field.name %}
-
-            <span
-                class="toggle"
-                onclick="togglePass(this)">
-
-                👁
-
-            </span>
-
-        {% endif %}
-
-
-        {% if field.errors %}
-
-            {{ field.errors }}
-
-        {% endif %}
-
+    <p class="footer">
+        Already have an account?
+        <a href="{% url 'login' %}">Login</a>
     </p>
 
-    {% endfor %}
+</main>
 
+<!-- Terms of Use -->
+<dialog id="termsDialog" aria-labelledby="termsTitle">
+    <div class="dlg-head">
+        <h3 id="termsTitle">Terms of Use</h3>
+        <button type="button" class="dlg-close" data-close aria-label="Close">&times;</button>
+    </div>
+    <div class="dlg-body">
+        <h4>1. Acceptance of terms</h4>
+        <p>By creating an account with Rescue Jah Venture, you agree to follow these Terms of Use. If you do not agree, please do not use the service.</p>
 
-    <button
-        type="submit"
-        class="submit">
+        <h4>2. Your account</h4>
+        <p>You must provide accurate information and keep your login details private. You are responsible for all activity under your account. Tell us right away if you suspect unauthorised access.</p>
 
-        Create Client Account
+        <h4>3. Savings and records</h4>
+        <p>Deposits, withdrawals and balances shown in your dashboard reflect the records kept by Rescue Jah Venture. If you believe a record is wrong, contact us so we can review it.</p>
 
-    </button>
+        <h4>4. Acceptable use</h4>
+        <ul>
+            <li>Do not use the service for unlawful or fraudulent activity.</li>
+            <li>Do not attempt to access other clients' accounts or interfere with the system.</li>
+            <li>Do not share false or misleading information.</li>
+        </ul>
 
-</form>
+        <h4>5. Suspension</h4>
+        <p>We may suspend or close accounts that break these terms or put other clients or the service at risk.</p>
 
+        <h4>6. Changes</h4>
+        <p>We may update these terms from time to time. Continued use of the service means you accept the updated terms.</p>
 
-<!-- LOGIN -->
+        <h4>7. Contact</h4>
+        <p>Questions about these terms? Contact Rescue Jah Venture through the details on our website.</p>
+    </div>
+    <div class="dlg-foot">
+        <button type="button" class="btn-ghost" data-close>Close</button>
+        <button type="button" class="btn-primary" data-accept>I agree</button>
+    </div>
+</dialog>
 
-<div class="footer">
+<!-- Privacy Policy -->
+<dialog id="privacyDialog" aria-labelledby="privacyTitle">
+    <div class="dlg-head">
+        <h3 id="privacyTitle">Privacy Policy</h3>
+        <button type="button" class="dlg-close" data-close aria-label="Close">&times;</button>
+    </div>
+    <div class="dlg-body">
+        <h4>1. What we collect</h4>
+        <p>We collect the details you give us when you sign up and use the service, such as your name, contact details and savings activity.</p>
 
-    Already have an account?
+        <h4>2. How we use it</h4>
+        <ul>
+            <li>To create and manage your account and savings records.</li>
+            <li>To contact you about your account.</li>
+            <li>To keep the service secure and prevent fraud.</li>
+        </ul>
 
-    <a href="{% url 'login' %}">
-        Login
-    </a>
+        <h4>3. Sharing</h4>
+        <p>We do not sell your personal information. We only share it when the law requires it or when it is needed to run the service securely.</p>
 
-</div>
+        <h4>4. Security</h4>
+        <p>We use reasonable measures to protect your data. Passwords are stored in protected form. Please keep your password private.</p>
 
+        <h4>5. Your choices</h4>
+        <p>You can ask to view, correct or delete your information by contacting us, subject to record-keeping we must do by law.</p>
 
-</div>
-
-<!-- =========================
-     PASSWORD TOGGLE
-========================= -->
+        <h4>6. Updates</h4>
+        <p>We may update this policy from time to time. Changes take effect when posted.</p>
+    </div>
+    <div class="dlg-foot">
+        <button type="button" class="btn-ghost" data-close>Close</button>
+        <button type="button" class="btn-primary" data-accept>I agree</button>
+    </div>
+</dialog>
 
 <script>
+(function(){
+    var checkbox = document.getElementById('agree_terms');
+    var box      = document.getElementById('agreeBox');
+    var form     = document.getElementById('signupForm');
+    var submit   = document.getElementById('submitBtn');
 
-function togglePass(el){
+    /* Show / hide password */
+    window.togglePass = function(btn){
+        var input = btn.parentElement.querySelector('input');
+        if(!input){ return; }
+        var show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.textContent = show ? '🙈' : '👁';
+    };
 
-    const input = el.previousElementSibling;
+    /* Open dialogs */
+    document.querySelectorAll('[data-open]').forEach(function(btn){
+        btn.addEventListener('click', function(){
+            var dlg = document.getElementById(btn.getAttribute('data-open'));
+            if(dlg && dlg.showModal){ dlg.showModal(); }
+        });
+    });
 
-    if(!input){
-        return;
-    }
+    /* Close dialogs (buttons + tap on backdrop) */
+    document.querySelectorAll('dialog').forEach(function(dlg){
+        dlg.addEventListener('click', function(e){
+            if(e.target === dlg){ dlg.close(); }
+        });
+        dlg.querySelectorAll('[data-close]').forEach(function(b){
+            b.addEventListener('click', function(){ dlg.close(); });
+        });
+        dlg.querySelectorAll('[data-accept]').forEach(function(b){
+            b.addEventListener('click', function(){
+                checkbox.checked = true;
+                box.classList.remove('invalid');
+                dlg.close();
+            });
+        });
+    });
 
-    if(input.type === "password"){
+    checkbox.addEventListener('change', function(){
+        if(checkbox.checked){ box.classList.remove('invalid'); }
+    });
 
-        input.type = "text";
-
-        el.textContent = "🙈";
-
-    }else{
-
-        input.type = "password";
-
-        el.textContent = "👁";
-
-    }
-
-}
-
+    /* Require agreement before submitting */
+    form.addEventListener('submit', function(e){
+        if(!checkbox.checked){
+            e.preventDefault();
+            box.classList.add('invalid');
+            box.scrollIntoView({behavior:'smooth', block:'center'});
+            checkbox.focus({preventScroll:true});
+            return;
+        }
+        submit.disabled = true;
+        submit.textContent = 'Creating account…';
+    });
+})();
 </script>
 
 </body>
