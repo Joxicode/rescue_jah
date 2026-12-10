@@ -35,7 +35,9 @@ button,a{font-family:inherit}
 .bal{background:linear-gradient(150deg,#064e3b,#0f7a45);color:#fff;border-radius:26px;padding:22px}
 .bal .lbl{display:flex;align-items:center;gap:8px;font-size:13px;opacity:.85;font-weight:500}
 .eye{background:none;border:0;color:#fff;opacity:.85;padding:2px 4px;cursor:pointer}
-.amt{font-size:2.3rem;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums;margin:6px 0 18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.amt{font-size:2.3rem;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums;margin:6px 0 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lockline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 16px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.lockline span{background:rgba(255,255,255,.14);border-radius:10px;padding:5px 10px}
 .start{width:100%;border:0;border-radius:16px;padding:14px;font-weight:800;font-size:15px;background:#fff;color:var(--gd);cursor:pointer}
 .start:hover{background:var(--gl)}
 
@@ -48,6 +50,7 @@ button,a{font-family:inherit}
 .trow .chip{margin:0;flex:none}
 .trow .tl{flex:1;color:var(--mu);font-size:13px;font-weight:600}
 .trow strong{font-size:16px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lk{display:block;margin-top:2px;color:#b45309;font-size:11px;font-weight:600}
 
 /* shortcuts */
 .short{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:14px 6px}
@@ -65,6 +68,7 @@ button,a{font-family:inherit}
 .tx .chip{margin:0;flex:none}
 .tx .m{flex:1;min-width:0;line-height:1.3}
 .tx .m b{display:block;font-size:14px}.tx .m small{color:var(--mu);font-size:12px}
+.tx .m small.lk{display:block;color:#b45309;font-weight:600}
 .tx .a{text-align:right;font-weight:800;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .st{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700}
 .approved,.paid{background:#dcfce7;color:#166534}.pending{background:#fef3c7;color:#92400e}.rejected{background:#fee2e2;color:#991b1b}
@@ -75,6 +79,9 @@ button,a{font-family:inherit}
 .empty{text-align:center;color:var(--mu);padding:26px 10px;font-size:14px}
 .empty i{font-size:28px;display:block;margin-bottom:8px;opacity:.5}
 .flagbox{background:#fffbeb;border:1px solid #fcd34d;border-radius:14px;padding:12px;margin:8px 0;font-size:13px}
+.lockbox{background:#fffbeb;border:1px solid #fde68a;border-radius:14px;padding:12px;margin-bottom:14px;font-size:12.5px;line-height:1.5}
+.lockbox .lr{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.lockbox .lr span:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 
 /* page titles, services, tabs */
 .ptitle{font-size:22px;font-weight:800;margin:4px 2px 16px}
@@ -149,10 +156,14 @@ button,a{font-family:inherit}
 <main class="view active" id="view-home">
 
   <section class="bal">
-    <div class="lbl">Total available balance
+    <div class="lbl">Wallet balance
       <button type="button" class="eye" id="eyeBtn" aria-label="Show or hide balance"><i class="fa-regular fa-eye"></i></button>
     </div>
     <div class="amt" id="balAmt" data-v="₦{{ wallet_balance|default:0|floatformat:'2g' }}">₦{{ wallet_balance|default:0|floatformat:'2g' }}</div>
+    <div class="lockline" id="lockLine">
+      <span><i class="fa-solid fa-lock"></i> Locked: ₦{{ locked_total|default:0|floatformat:'2g' }}</span>
+      <span><i class="fa-solid fa-lock-open"></i> Can withdraw: ₦{{ available_total|default:0|floatformat:'2g' }}</span>
+    </div>
     <button type="button" class="start" data-bs-toggle="modal" data-bs-target="#choosePlanModal">
       <i class="fa-solid fa-piggy-bank"></i> Start savings
     </button>
@@ -160,9 +171,9 @@ button,a{font-family:inherit}
 
   <div class="sec">My savings</div>
   <div class="panel tot">
-    <div class="trow"><span class="chip c1"><i class="fa-solid fa-calendar-day"></i></span><span class="tl">Daily savings</span><strong>₦{{ daily_savings|default:0|floatformat:'2g' }}</strong></div>
-    <div class="trow"><span class="chip c2"><i class="fa-solid fa-calendar-week"></i></span><span class="tl">Weekly savings</span><strong>₦{{ weekly_savings|default:0|floatformat:'2g' }}</strong></div>
-    <div class="trow"><span class="chip c3"><i class="fa-solid fa-calendar-days"></i></span><span class="tl">Monthly savings</span><strong>₦{{ monthly_savings|default:0|floatformat:'2g' }}</strong></div>
+    <div class="trow"><span class="chip c1"><i class="fa-solid fa-calendar-day"></i></span><span class="tl">Daily savings{% if daily_pos.locked %}<small class="lk"><i class="fa-solid fa-lock"></i> ₦{{ daily_pos.locked|floatformat:'2g' }} locked · next unlock {{ daily_pos.next_unlock|date:"M d, Y" }}</small>{% endif %}</span><strong>₦{{ daily_savings|default:0|floatformat:'2g' }}</strong></div>
+    <div class="trow"><span class="chip c2"><i class="fa-solid fa-calendar-week"></i></span><span class="tl">Weekly savings{% if weekly_pos.locked %}<small class="lk"><i class="fa-solid fa-lock"></i> ₦{{ weekly_pos.locked|floatformat:'2g' }} locked · next unlock {{ weekly_pos.next_unlock|date:"M d, Y" }}</small>{% endif %}</span><strong>₦{{ weekly_savings|default:0|floatformat:'2g' }}</strong></div>
+    <div class="trow"><span class="chip c3"><i class="fa-solid fa-calendar-days"></i></span><span class="tl">Monthly savings{% if monthly_pos.locked %}<small class="lk"><i class="fa-solid fa-lock"></i> ₦{{ monthly_pos.locked|floatformat:'2g' }} locked · next unlock {{ monthly_pos.next_unlock|date:"M d, Y" }}</small>{% endif %}</span><strong>₦{{ monthly_savings|default:0|floatformat:'2g' }}</strong></div>
   </div>
 
   <div class="sec">Quick actions</div>
@@ -191,7 +202,7 @@ button,a{font-family:inherit}
     {% for tx in savings_transactions|slice:":3" %}
     <button type="button" class="tx" data-bs-toggle="modal" data-bs-target="#saving{{ tx.id }}">
       <span class="chip c1"><i class="fa-solid fa-arrow-down"></i></span>
-      <span class="m"><b>{{ tx.plan_type|title }} savings</b><small>{{ tx.created_at|date:"M d, Y" }}</small></span>
+      <span class="m"><b>{{ tx.plan_type|title }} savings</b><small>{{ tx.created_at|date:"M d, Y" }}</small>{% if tx.is_locked %}<small class="lk"><i class="fa-solid fa-lock"></i> Locked until {{ tx.unlock_date|date:"M d, Y" }}</small>{% endif %}</span>
       <span class="a">₦{{ tx.amount|floatformat:'2g' }}<br>
         <span class="st {{ tx.status }}">{{ tx.status|title }}</span></span>
     </button>
@@ -212,7 +223,7 @@ button,a{font-family:inherit}
   <div class="ptitle">Services</div>
   <button type="button" class="svc" data-bs-toggle="modal" data-bs-target="#choosePlanModal">
     <span class="chip c1"><i class="fa-solid fa-piggy-bank"></i></span>
-    <div><b>Savings</b><small>Daily, weekly or monthly plans</small></div><i class="fa-solid fa-chevron-right"></i>
+    <div><b>Savings</b><small>Daily, weekly or monthly plans, locked until your chosen period ends</small></div><i class="fa-solid fa-chevron-right"></i>
   </button>
   <a href="{% url 'request_loan' %}" class="svc">
     <span class="chip c2"><i class="fa-solid fa-building-columns"></i></span>
@@ -220,7 +231,7 @@ button,a{font-family:inherit}
   </a>
   <button type="button" class="svc" data-bs-toggle="modal" data-bs-target="#withdrawModal">
     <span class="chip c3"><i class="fa-solid fa-money-bill-transfer"></i></span>
-    <div><b>Withdrawals</b><small>Send savings to your bank</small></div><i class="fa-solid fa-chevron-right"></i>
+    <div><b>Withdrawals</b><small>Send unlocked savings to your bank</small></div><i class="fa-solid fa-chevron-right"></i>
   </button>
   <a href="{% url 'contact_whatsapp' %}?topic=advisor" class="svc">
     <span class="chip c4"><i class="fa-solid fa-user-tie"></i></span>
@@ -246,7 +257,7 @@ button,a{font-family:inherit}
     <div class="{% if tx.receipt_flagged and tx.status == 'pending' %}flagged{% endif %}">
       <button type="button" class="tx" data-bs-toggle="modal" data-bs-target="#saving{{ tx.id }}">
         <span class="chip c1"><i class="fa-solid fa-arrow-down"></i></span>
-        <span class="m"><b>{{ tx.plan_type|title }} · {{ tx.duration_display }}</b><small>{{ tx.created_at|date:"M d, Y h:i A" }}</small></span>
+        <span class="m"><b>{{ tx.plan_type|title }} · {{ tx.duration_display }}</b><small>{{ tx.created_at|date:"M d, Y h:i A" }}</small>{% if tx.is_locked %}<small class="lk"><i class="fa-solid fa-lock"></i> Locked until {{ tx.unlock_date|date:"M d, Y" }}</small>{% elif tx.status == "approved" and tx.unlock_date %}<small class="lk" style="color:#166534"><i class="fa-solid fa-lock-open"></i> Unlocked</small>{% endif %}</span>
         <span class="a">₦{{ tx.amount|floatformat:'2g' }}<br><span class="st {{ tx.status }}">{{ tx.status|title }}</span></span>
       </button>
       {% if tx.receipt_flagged and tx.status == "pending" %}
@@ -351,6 +362,7 @@ button,a{font-family:inherit}
   <div class="modal-body legal">
     <h6>Your account</h6><p>You must give accurate information and keep your login details private. You are responsible for activity on your account.</p>
     <h6>Savings</h6><p>Payments are made to the official account shown in the app and must be backed by a real receipt. Commission rates are shown before you submit. Savings are credited after approval.</p>
+    <h6>Locked savings</h6><p>Each saving is locked for the days, weeks or months you choose. The lock starts on the day your payment is approved. You cannot withdraw a saving before its unlock date.</p>
     <h6>Receipts</h6><p>Fake, edited or reused receipts will be rejected and may lead to account suspension.</p>
     <h6>Withdrawals and loans</h6><p>Requests are reviewed before approval. Approval and timing are at the discretion of RescueJah Ventures.</p>
     <h6>Changes</h6><p>We may update these terms. Continuing to use the app means you accept the updated terms.</p>
@@ -391,6 +403,7 @@ button,a{font-family:inherit}
         <option value="weekly">Weekly plan</option>
         <option value="monthly">Monthly plan</option>
       </select>
+      <div class="form-text mt-2"><i class="fa-solid fa-lock"></i> Your savings stay locked until the days, weeks or months you choose are over.</div>
     </div>
     <div class="modal-footer"><button type="button" class="btn btn-success w-100 fw-bold" onclick="openSelectedPlan()">Continue</button></div>
   </div></div>
@@ -405,9 +418,10 @@ button,a{font-family:inherit}
       <div class="modal-body">
         <div class="alert alert-warning small"><h6 class="fw-bold mb-2"><i class="fa-solid fa-credit-card"></i> Pay before submitting</h6>
           <strong>Account name:</strong> Rescue Jah Ventures<br><strong>Bank:</strong> UBA<br><strong>Account number:</strong> 1030444628<hr class="my-2">After payment, upload your real payment receipt below.</div>
+        <div class="alert alert-secondary small"><i class="fa-solid fa-lock"></i> <strong>Locked savings.</strong> You cannot withdraw this money until the number of days you choose is over. The lock starts when your payment is approved.</div>
         <div class="mb-2"><label>Username</label><input type="text" class="form-control" value="{{ request.user.username }}" readonly></div>
         <div class="mb-2"><label>Date</label><input type="date" name="date" class="form-control" required></div>
-        <div class="mb-2"><label>Days</label><input type="number" name="days" min="1" max="31" class="form-control" required></div>
+        <div class="mb-2"><label>Days locked</label><input type="number" name="days" min="1" max="31" class="form-control" required></div>
         <div class="mb-2"><label class="fw-bold">Amount (minimum ₦500)</label><input type="number" name="amount" id="dailyAmount" min="500" value="500" class="form-control" required oninput="calculateDaily()"></div>
         <div class="alert alert-success py-2 small">3.22% commission: <strong>₦<span id="dailyCommission">0.00</span></strong></div>
         <div class="mb-2"><label class="fw-bold">Upload real payment receipt</label>
@@ -431,9 +445,10 @@ button,a{font-family:inherit}
       <div class="modal-body">
         <div class="alert alert-warning small"><h6 class="fw-bold mb-2"><i class="fa-solid fa-credit-card"></i> Pay before submitting</h6>
           <strong>Account name:</strong> Rescue Jah Ventures<br><strong>Bank:</strong> UBA<br><strong>Account number:</strong> 1030444628<hr class="my-2">After payment, upload your real payment receipt below.</div>
+        <div class="alert alert-secondary small"><i class="fa-solid fa-lock"></i> <strong>Locked savings.</strong> You cannot withdraw this money until the number of weeks you choose is over. The lock starts when your payment is approved.</div>
         <div class="mb-2"><label>Username</label><input type="text" class="form-control" value="{{ request.user.username }}" readonly></div>
         <div class="mb-2"><label>Date</label><input type="date" name="date" class="form-control" required></div>
-        <div class="mb-2"><label>Weeks</label><select name="weeks" class="form-select" required>
+        <div class="mb-2"><label>Weeks locked</label><select name="weeks" class="form-select" required>
           <option value="" selected disabled>Select weeks</option>
           <option value="1">1 week</option><option value="2">2 weeks</option><option value="3">3 weeks</option><option value="4">4 weeks</option><option value="5">5 weeks</option></select></div>
         <div class="mb-2"><label class="fw-bold">Amount (minimum ₦5000)</label><input type="number" name="amount" id="weeklyAmount" min="5000" value="5000" class="form-control" required oninput="calculateWeekly()"></div>
@@ -459,9 +474,10 @@ button,a{font-family:inherit}
       <div class="modal-body">
         <div class="alert alert-warning small"><h6 class="fw-bold mb-2"><i class="fa-solid fa-credit-card"></i> Pay before submitting</h6>
           <strong>Account name:</strong> Rescue Jah Ventures<br><strong>Bank:</strong> UBA<br><strong>Account number:</strong> 1030444628<hr class="my-2">After payment, upload your real payment receipt below.</div>
+        <div class="alert alert-secondary small"><i class="fa-solid fa-lock"></i> <strong>Locked savings.</strong> You cannot withdraw this money until the number of months you choose is over. The lock starts when your payment is approved.</div>
         <div class="mb-2"><label>Username</label><input type="text" class="form-control" value="{{ request.user.username }}" readonly></div>
         <div class="mb-2"><label>Date</label><input type="date" name="date" class="form-control" required></div>
-        <div class="mb-2"><label>Months</label><select name="months" class="form-select" required>
+        <div class="mb-2"><label>Months locked</label><select name="months" class="form-select" required>
           <option value="" selected disabled>Select months</option>
           <option value="1">1 month</option><option value="2">2 months</option><option value="3">3 months</option><option value="4">4 months</option>
           <option value="5">5 months</option><option value="6">6 months</option><option value="7">7 months</option><option value="8">8 months</option>
@@ -488,6 +504,15 @@ button,a{font-family:inherit}
       {% csrf_token %}
       <div class="modal-header bg-warning"><h5 class="fw-bold mb-0"><i class="fa-solid fa-money-bill-transfer"></i> Withdraw funds</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
       <div class="modal-body">
+        <div class="lockbox">
+          <strong><i class="fa-solid fa-lock"></i> Available to withdraw now</strong>
+          <div class="lr"><span>Daily</span><span>₦{{ daily_pos.available|default:0|floatformat:'2g' }}</span></div>
+          {% if daily_pos.locked %}<div class="lr text-muted"><span>🔒 ₦{{ daily_pos.locked|floatformat:'2g' }} locked</span><span>from {{ daily_pos.next_unlock|date:"M d, Y" }}</span></div>{% endif %}
+          <div class="lr"><span>Weekly</span><span>₦{{ weekly_pos.available|default:0|floatformat:'2g' }}</span></div>
+          {% if weekly_pos.locked %}<div class="lr text-muted"><span>🔒 ₦{{ weekly_pos.locked|floatformat:'2g' }} locked</span><span>from {{ weekly_pos.next_unlock|date:"M d, Y" }}</span></div>{% endif %}
+          <div class="lr"><span>Monthly</span><span>₦{{ monthly_pos.available|default:0|floatformat:'2g' }}</span></div>
+          {% if monthly_pos.locked %}<div class="lr text-muted"><span>🔒 ₦{{ monthly_pos.locked|floatformat:'2g' }} locked</span><span>from {{ monthly_pos.next_unlock|date:"M d, Y" }}</span></div>{% endif %}
+        </div>
         <div class="mb-3"><label class="fw-bold mb-1">Username</label><input type="text" class="form-control" value="{{ request.user.username }}" readonly></div>
         <div class="mb-3"><label class="fw-bold mb-1">Phone number</label><input type="text" name="phone_number" class="form-control" value="{{ request.user.phone_number|default_if_none:'' }}" placeholder="Enter phone number" required></div>
         <div class="mb-3"><label class="fw-bold mb-1">Withdrawal amount</label><input type="number" name="amount" class="form-control" min="100" step="0.01" placeholder="Enter amount" required></div>
@@ -586,6 +611,15 @@ button,a{font-family:inherit}
     <p><strong>Amount:</strong> ₦{{ tx.amount|floatformat:'2g' }}</p><p><strong>Plan:</strong> {{ tx.plan_type|title }}</p>
     <p><strong>Duration:</strong> {{ tx.duration_display }}</p><p><strong>Commission:</strong> ₦{{ tx.commission|floatformat:'2g' }}</p>
     <p><strong>Status:</strong> {{ tx.status|title }}</p><p><strong>Date:</strong> {{ tx.created_at|date:"M d, Y H:i" }}</p>
+    {% if tx.status == "approved" and tx.unlock_date %}
+      {% if tx.is_locked %}
+      <p><strong>Lock:</strong> 🔒 Locked until {{ tx.unlock_date|date:"M d, Y" }} ({{ tx.days_left }} day{{ tx.days_left|pluralize }} left)</p>
+      {% else %}
+      <p><strong>Lock:</strong> 🔓 Unlocked since {{ tx.unlock_date|date:"M d, Y" }}</p>
+      {% endif %}
+    {% elif tx.status == "pending" %}
+      <p><strong>Lock:</strong> Starts when approved ({{ tx.duration_display }})</p>
+    {% endif %}
     {% if tx.bank_reference %}<p><strong>Session ID / Transaction No.:</strong> {{ tx.bank_reference }}</p>{% endif %}
     {% if tx.receipt_flagged and tx.status == "pending" %}<div class="alert alert-warning small" style="white-space:pre-line">⚠️ {{ tx.receipt_flag_reasons }}</div>{% endif %}
     {% if tx.screenshot %}<img src="{{ tx.screenshot.url }}" class="img-fluid rounded mt-2" alt="Receipt">{% endif %}
@@ -615,9 +649,10 @@ document.querySelectorAll(".pills button").forEach(function(p){
 });
 
 /* hide / show balance (remembered on this device) */
-var balEl = document.getElementById("balAmt"), eyeBtn = document.getElementById("eyeBtn");
+var balEl = document.getElementById("balAmt"), eyeBtn = document.getElementById("eyeBtn"), lockEl = document.getElementById("lockLine");
 function applyBalance(hidden){
   balEl.textContent = hidden ? "₦ ••••••" : balEl.dataset.v;
+  lockEl.style.visibility = hidden ? "hidden" : "visible";
   eyeBtn.innerHTML = '<i class="fa-regular ' + (hidden ? "fa-eye-slash" : "fa-eye") + '"></i>';
 }
 var hideBal = false;
