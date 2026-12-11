@@ -6,15 +6,15 @@ No OCR, no APIs, no extra libraries.
 
 WHAT IT CAN AND CANNOT DO
   The server cannot read the words printed on a receipt image without OCR.
-  It therefore CANNOT tell whether the bank reference the client typed is the
-  same as the one printed on the picture. Staff must compare them by eye.
-  What it CAN do is check the image and the bank reference the client typed:
+  So it can NOT check that the bank reference the client typed is the one
+  printed on the picture. What it CAN do is check the image and the bank
+  reference the client typed:
 
   Refuse the upload (hard)
     - not a JPG / PNG / WEBP image, too big, or not a real image
     - exact same receipt file already submitted
-    - bank reference already used (spaces, dashes and capital letters are
-      ignored, so "1234 5678" and "12345678" count as the same reference)
+    - bank reference already used (spaces, dashes and capitals are ignored,
+      so "1000 04-26" and "100004 26" count as the same reference)
 
   Accept but FLAG for staff (soft)
     - near-identical image to one already submitted
@@ -25,7 +25,7 @@ WHAT IT CAN AND CANNOT DO
     - image file created too long ago (when the metadata says so)
     - bank reference shorter than 12 characters, or obviously made up
       (1111111111, 123456789...)  [change with RECEIPT_MIN_REFERENCE_LENGTH]
-    - bank reference almost identical to one already used
+    - bank reference almost identical to ANY reference already used
     - 30-digit bank session ID whose built-in date/time is impossible,
       in the future, or too old
 
@@ -33,13 +33,12 @@ WHAT IT CAN AND CANNOT DO
       6 digits bank code + 12 digits date/time (yyMMddHHmmss) + 12 digits number
   so a made-up 30-digit number usually fails the date/time test.
 
-TIME
-  Bank session IDs and phone photo dates use Nigerian time (UTC+1, no daylight
-  saving). All date checks here use Nigerian time whatever TIME_ZONE is set to
-  in settings. Change with RECEIPT_UTC_OFFSET_HOURS if ever needed.
+  The date/time inside a session ID is Nigerian time (UTC+1). Change the
+  offset with RECEIPT_UTC_OFFSET_HOURS in settings if you ever need to.
 
 IMPORTANT: this cannot PROVE a receipt is real. Only your bank credit alert
-can. Staff must still match the amount and sender against the bank alert.
+can. Staff must still match the reference, amount and sender against the
+bank alert.
 """
 import hashlib
 import io
@@ -49,17 +48,18 @@ from datetime import datetime, timedelta, timezone as dt_timezone
 
 from django.conf import settings
 from django.db.models import Value
-from django.db.models.functions import Length, Replace, Upper
+from django.db.models.functions import Replace, Upper
 from PIL import Image
 
 from .models import Transaction
 
 ALLOWED_EXT = (".jpg", ".jpeg", ".png", ".webp")
+ALLOWED_FORMATS = ("JPEG", "PNG", "WEBP")
 MAX_BYTES = 5 * 1024 * 1024
 MIN_WIDTH, MIN_HEIGHT = 300, 400
 
-# how many earlier references of the same length are compared for "almost identical"
-SIMILAR_REFERENCE_LIMIT = 500
+# how many earlier references are compared for near-duplicates
+NEAR_DUPLICATE_SCAN = 2000
 
 EDITOR_WORDS = (
     "photoshop", "canva", "picsart", "snapseed", "lightroom", "gimp",
@@ -84,14 +84,15 @@ def _now():
     """
     Current Nigerian time (UTC+1) as a plain datetime.
 
-    Bank session IDs and phone photo dates are written in Nigerian time, so
-    they are compared with Nigerian time, not with the server's TIME_ZONE.
+    Bank session IDs and phone photo dates use Nigerian time. This does not
+    depend on the TIME_ZONE in settings, so a server set to UTC does not make
+    a real payment look like it is "in the future".
     """
-    hours = int(getattr(settings, "RECEIPT_UTC_OFFSET_HOURS", 1))
+    offset = int(getattr(settings, "RECEIPT_UTC_OFFSET_HOURS", 1))
 
     return (
         datetime.now(dt_timezone.utc).replace(tzinfo=None)
-        + timedelta(hours=hours)
+        + timedelta(hours=offset)
     )
 
 
@@ -114,20 +115,6 @@ def _distance(a, b):
 def clean_reference(ref):
     """Remove spaces and dashes, upper-case: '1000 04-26..' -> '10000426..'"""
     return re.sub(r"[\s\-_]", "", ref or "").upper()
-
-
-def _with_clean_reference(queryset):
-    """
-    Adds ref_clean to each saved record: its bank reference without spaces,
-    dashes and underscores, in capitals. This lets a new reference be compared
-    with old ones even when they were typed with spaces or dashes.
-    """
-    cleaned = Upper("bank_reference")
-
-    for char in (" ", "-", "_"):
-        cleaned = Replace(cleaned, Value(char), Value(""))
-
-    return queryset.annotate(ref_clean=cleaned)
 
 
 def text_line_count(img):
@@ -265,6 +252,26 @@ def reference_flags(ref, now=None):
     return flags
 
 
+def near_duplicate_reference(cleaned, existing):
+    """
+    True when `cleaned` is the same length as an earlier reference and
+    differs from it in only one or two characters (someone changing a digit
+    to dodge the duplicate check). `existing` holds cleaned references.
+    An identical reference is not "near", it is caught as already used.
+    """
+    for old in existing:
+
+        if not old or old == cleaned or len(old) != len(cleaned):
+            continue
+
+        differences = sum(1 for a, b in zip(old, cleaned) if a != b)
+
+        if differences <= 2:
+            return True
+
+    return False
+
+
 def image_age_flags(img, now=None):
     """Flags an image whose own metadata says it was created long ago."""
     now = now or _now()
@@ -324,12 +331,16 @@ def analyze_receipt(upload, bank_reference="", exclude_id=None):
     except Exception:
         raise ReceiptError("That file is not a valid image.")
 
+    # the file content must really be a JPG / PNG / WEBP, whatever its name says
+    if img.format not in ALLOWED_FORMATS:
+        raise ReceiptError("Only image receipts (JPG, PNG, WEBP) are allowed.")
+
     sha = hashlib.sha256(raw).hexdigest()
     phash = _dhash(img)
     hard, soft = [], []
 
-    # Only compare with receipts that were not rejected
-    others = Transaction.objects.exclude(status="rejected")
+    # Only compare with savings receipts that were not rejected
+    others = Transaction.objects.filter(txn_type="saving").exclude(status="rejected")
 
     if exclude_id:
         others = others.exclude(pk=exclude_id)
@@ -337,14 +348,31 @@ def analyze_receipt(upload, bank_reference="", exclude_id=None):
     ref = (bank_reference or "").strip()
     cleaned = clean_reference(ref)
 
+    # earlier references with spaces / dashes removed and capitals, so
+    # "1000 04-26" and "100004 26" cannot be used to dodge the check
+    used_refs = (
+        others
+        .exclude(bank_reference__isnull=True)
+        .exclude(bank_reference="")
+        .annotate(
+            ref_clean=Upper(
+                Replace(
+                    Replace(
+                        Replace("bank_reference", Value(" ")),
+                        Value("-"),
+                    ),
+                    Value("_"),
+                )
+            )
+        )
+    )
+
     # 1. Exact same file already used
     if others.filter(receipt_hash=sha).exists():
         hard.append("This receipt was already submitted.")
 
-    # 2. Same bank reference / session ID already used.
-    #    Spaces, dashes and capitals are ignored, so adding a space to an
-    #    old reference does not get past this check.
-    if cleaned and _with_clean_reference(others).filter(ref_clean=cleaned).exists():
+    # 2. Same bank reference / session ID already used
+    if cleaned and used_refs.filter(ref_clean=cleaned).exists():
         hard.append("This bank reference was already used.")
 
     # 3. Near-identical image (re-saved, recompressed, tiny crop)
@@ -385,26 +413,19 @@ def analyze_receipt(upload, bank_reference="", exclude_id=None):
     # 7. Bank reference sanity and built-in date/time
     soft.extend(reference_flags(ref))
 
-    # 8. Reference almost identical to one already used
-    #    (someone changing a digit or two to dodge the duplicate check).
-    #    Compares with the latest references of the same length, wherever
-    #    in the reference the digits were changed.
+    # 8. Reference almost identical to ANY earlier reference
+    #    (someone changing a digit or two to dodge the duplicate check)
     if len(cleaned) >= 12 and not hard:
-        similar = (
-            _with_clean_reference(others)
-            .annotate(ref_len=Length("ref_clean"))
-            .filter(ref_len=len(cleaned))
+
+        earlier = list(
+            used_refs
             .order_by("-id")
-            .values_list("ref_clean", flat=True)[:SIMILAR_REFERENCE_LIMIT]
+            .values_list("ref_clean", flat=True)[:NEAR_DUPLICATE_SCAN]
         )
 
-        for old_clean in similar:
-            differences = sum(1 for a, b in zip(old_clean, cleaned) if a != b)
-
-            if differences <= 2:
-                soft.append(
-                    "The bank reference is almost identical to one already used."
-                )
-                break
+        if near_duplicate_reference(cleaned, earlier):
+            soft.append(
+                "The bank reference is almost identical to one already used."
+            )
 
     return {"sha": sha, "phash": phash, "hard": hard, "soft": soft}
