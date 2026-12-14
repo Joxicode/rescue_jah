@@ -51,6 +51,7 @@ if ("serviceWorker" in navigator) {
             --rj-text: #1f2937;
 
             --rj-header-height: 99px;
+            --rj-footer-height: 64px;
         }
 
         /* =========================
@@ -68,13 +69,21 @@ if ("serviceWorker" in navigator) {
             min-height: 100%;
             overflow-x: clip;
             scroll-behavior: smooth;
+
+            /* If the phone's address bar ever leaves a gap under the
+               footer, it shows the footer colour instead of white. */
+            background: var(--rj-dark);
         }
 
         body {
             width: 100%;
-            min-height: 100vh;
-            min-height: 100dvh;
             margin: 0;
+
+            /* svh = the visible height with the address bar showing.
+               Unlike dvh it never changes while you scroll, so the
+               page stops resizing and the footer stops shaking. */
+            min-height: 100vh;
+            min-height: 100svh;
 
             font-family: 'Poppins', sans-serif;
             background: var(--rj-bg);
@@ -200,22 +209,19 @@ if ("serviceWorker" in navigator) {
         ========================= */
 
         .wrapper {
-            flex: 1 1 auto;
+            flex: 1 0 auto;
             width: 100%;
             min-width: 0;
 
             display: flex;
             flex-direction: column;
 
-            /*
-             * Reserve space for the fixed header.
-             * This replaces the old .page-space element.
-             */
+            /* Reserve space for the fixed header. */
             padding-top: var(--rj-header-height);
         }
 
         main {
-            flex: 1 1 auto;
+            flex: 1 0 auto;
             width: 100%;
             min-width: 0;
             position: relative;
@@ -227,24 +233,24 @@ if ("serviceWorker" in navigator) {
             min-width: 0;
         }
 
-        /*
-         * Homepage fills the available main area.
-         * Other pages can retain their normal document height.
-         */
-        .main-inner > .home-page {
-            width: 100%;
-        }
-
         /* =========================
            GLOBAL FOOTER
+           Fixed height, never stretches.
+           Pages can use --rj-footer-height to fill the
+           screen exactly (the homepage does).
         ========================= */
 
         footer {
             position: relative;
-            flex: 2 2 auto;
+            flex: 0 0 auto;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
 
             width: 100%;
-            margin-top: 5 auto;
+            min-height: var(--rj-footer-height);
+            margin: 0;
 
             background: linear-gradient(
                 135deg,
@@ -260,8 +266,8 @@ if ("serviceWorker" in navigator) {
         .footer-wrapper {
             width: 100%;
             max-width: 1520px;
-            margin: 1 auto;
-            padding: 18px 20px;
+            margin: 0 auto;
+            padding: 12px 20px;
             text-align: center;
         }
 
@@ -317,6 +323,7 @@ if ("serviceWorker" in navigator) {
         @media (max-width: 768px) {
             :root {
                 --rj-header-height: 78px;
+                --rj-footer-height: 54px;
             }
 
             .navbar {
@@ -349,7 +356,7 @@ if ("serviceWorker" in navigator) {
             }
 
             .footer-wrapper {
-                padding: 14px 12px;
+                padding: 10px 12px;
             }
 
             .copyright {
