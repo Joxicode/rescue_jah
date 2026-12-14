@@ -3,291 +3,393 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#053a2c">
 
 <title>Login | Rescue Jah Venture</title>
 
-<style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 
+<style>
 :root{
-    --rj-green:#16a34a;
-    --rj-dark:#064e3b;
-    --rj-light:#dcfce7;
-    --text:#1f2937;
-    --muted:#64748b;
-    --border:#d1d5db;
+    --rj-green:#0a7a52;
+    --rj-dark:#053a2c;
+    --rj-deep:#022c22;
+    --rj-gold:#facc15;
+    --rj-light:#e6f4ec;
+    --text:#14231d;
+    --muted:#5b6f66;
+    --border:#cdd9d2;
+    --danger:#c62828;
+    --radius:12px;
 }
 
-/* RESET */
-*{
+*,
+*::before,
+*::after{
     margin:0;
     padding:0;
     box-sizing:border-box;
-    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
+html{
+    -webkit-text-size-adjust:100%;
+    background:var(--rj-deep);
+}
+
+/* The page scrolls normally and the card is centered with
+   margin:auto, so nothing is ever cut off on small screens. */
 body{
     min-height:100vh;
+    min-height:100dvh;
     display:flex;
-    justify-content:center;
-    align-items:center;
-    padding:20px;
+    flex-direction:column;
+
+    font-family:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    color:var(--text);
+    line-height:1.5;
+
+    padding:
+        max(20px, env(safe-area-inset-top))
+        max(14px, env(safe-area-inset-right))
+        max(20px, env(safe-area-inset-bottom))
+        max(14px, env(safe-area-inset-left));
 
     background:
-        radial-gradient(circle at top left, rgba(255,255,255,0.06), transparent 30%),
-        radial-gradient(circle at bottom right, rgba(255,255,255,0.06), transparent 30%),
-        linear-gradient(135deg,#022c22,#16a34a);
-
-    overflow:hidden;
-    position:relative;
+        radial-gradient(circle at 8% 6%, rgba(250,204,21,.14), transparent 32%),
+        radial-gradient(circle at 95% 95%, rgba(22,163,74,.35), transparent 40%),
+        linear-gradient(135deg, var(--rj-deep), var(--rj-dark) 55%, #087c46);
 }
 
-/* FLOATS */
-.shape{
-    position:absolute;
-    border-radius:50%;
-    background:rgba(255,255,255,0.06);
-    animation:float 6s ease-in-out infinite;
-}
+/* ---------- Card ---------- */
 
-.shape1{width:180px;height:180px;top:-50px;left:-50px;}
-.shape2{width:120px;height:120px;bottom:40px;right:40px;animation-delay:2s;}
-.shape3{width:70px;height:70px;top:50%;right:10%;animation-delay:4s;}
-
-@keyframes float{
-    0%,100%{transform:translateY(0);}
-    50%{transform:translateY(-15px);}
-}
-
-/* CARD */
 .card{
     width:100%;
-    max-width:420px;
-    background:rgba(255,255,255,0.96);
-    backdrop-filter:blur(14px);
-    border-radius:28px;
-    padding:32px;
-    box-shadow:0 20px 45px rgba(0,0,0,0.18);
-    position:relative;
-    z-index:2;
-}
-
-/* TOP NAV BUTTONS */
-.top-links{
-    display:flex;
-    gap:10px;
-    margin-bottom:18px;
-}
-
-.top-links a{
-    flex:1;
-    text-align:center;
-    padding:10px;
-    border-radius:12px;
-    text-decoration:none;
-    font-weight:700;
-    font-size:13px;
-}
-
-.home-btn{
+    max-width:440px;
+    margin:auto;
+    padding:32px 30px 28px;
     background:#fff;
-    color:var(--rj-green);
-    border:1px solid var(--rj-green);
+    border-radius:24px;
+    box-shadow:0 24px 60px rgba(0,0,0,.28);
 }
 
-.home-btn:hover{
-    background:var(--rj-light);
-}
-
-.start-btn{
-    background:linear-gradient(135deg,var(--rj-dark),var(--rj-green));
-    color:#fff;
-}
-
-/* LOGO */
-.logo-wrap{
-    text-align:center;
-    margin-bottom:10px;
-}
-
-.logo-wrap img{
-    width:80px;
-    height:80px;
-    object-fit:cover;
-    border-radius:18px;
-    box-shadow:0 10px 25px rgba(22,163,74,0.35);
-}
-
-/* TEXT */
-h2{
-    text-align:center;
-    color:var(--rj-dark);
-    font-size:2rem;
-    font-weight:800;
-    margin-bottom:6px;
-}
-
-.subtitle{
-    text-align:center;
+.back{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    margin-bottom:14px;
+    padding:6px 8px 6px 0;
     color:var(--muted);
-    margin-bottom:18px;
-    font-size:14px;
+    font-size:.9rem;
+    font-weight:600;
+    text-decoration:none;
+}
+.back:hover{ color:var(--rj-dark); }
+.back svg{ width:18px; height:18px; }
+
+.brand{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin-bottom:24px;
+}
+.brand img{
+    width:56px;
+    height:56px;
+    flex:none;
+    object-fit:cover;
+    border-radius:14px;
+    border:2px solid var(--rj-gold);
+}
+h1{
+    font-family:"Bricolage Grotesque","Figtree",system-ui,sans-serif;
+    font-size:1.65rem;
+    line-height:1.15;
+    font-weight:800;
+    letter-spacing:-.02em;
+    color:var(--rj-dark);
 }
 
-/* FORM */
-form p{
-    margin-bottom:18px;
-    position:relative;
-}
+/* ---------- Messages ---------- */
 
-label{
-    display:block;
+.msg{
+    margin-bottom:16px;
+    padding:12px 14px;
+    border-radius:var(--radius);
+    font-size:.9rem;
+    font-weight:500;
+    background:var(--rj-light);
+    color:var(--rj-dark);
+    border:1px solid rgba(10,122,82,.2);
+}
+.msg.bad,
+.error-message{
+    background:#fdecec;
+    color:#8e1d1d;
+    border:1px solid #f3c4c4;
+}
+.error-message{
+    margin-bottom:16px;
+    padding:12px 14px;
+    border-radius:var(--radius);
+    font-size:.9rem;
+}
+.error-message ul{ list-style:none; }
+
+/* ---------- Form ---------- */
+
+.field{ margin-bottom:16px; }
+
+.label-row{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
     margin-bottom:6px;
-    font-size:14px;
+}
+.label-row label{
+    font-size:.9rem;
     font-weight:600;
     color:var(--text);
 }
-
-input{
-    width:100%;
-    padding:14px;
-    border-radius:14px;
-    border:1px solid var(--border);
-    font-size:15px;
-    transition:0.3s;
+.forgot{
+    font-size:.85rem;
+    font-weight:700;
+    color:var(--rj-green);
+    text-decoration:none;
 }
+.forgot:hover{ text-decoration:underline; }
 
-input:focus{
+.input-wrap{ position:relative; }
+
+.field input{
+    display:block;
+    width:100%;
+    min-height:52px;
+    padding:13px 14px;
+    border:1.5px solid var(--border);
+    border-radius:var(--radius);
+    background:#fff;
+    color:var(--text);
+    font:inherit;
+    font-size:16px;              /* prevents iOS zoom on focus */
+    transition:border-color .2s, box-shadow .2s;
+}
+.input-wrap.has-toggle input{ padding-right:52px; }
+
+.field input:focus{
     outline:none;
     border-color:var(--rj-green);
-    box-shadow:0 0 0 4px rgba(22,163,74,0.12);
+    box-shadow:0 0 0 4px rgba(10,122,82,.16);
 }
 
-/* PASSWORD TOGGLE */
-.password-wrapper{
-    position:relative;
+.field.has-error input{
+    border-color:var(--danger);
+    background:#fff8f8;
 }
 
-.toggle-password{
+.errorlist{
+    list-style:none;
+    margin-top:6px;
+    color:var(--danger);
+    font-size:.84rem;
+    font-weight:600;
+}
+
+.toggle{
     position:absolute;
-    right:14px;
-    top:42px;
-    cursor:pointer;
+    top:50%;
+    right:4px;
+    transform:translateY(-50%);
+    width:44px;
+    height:44px;
+    display:grid;
+    place-items:center;
+    border:0;
+    border-radius:10px;
+    background:transparent;
     color:var(--muted);
+    cursor:pointer;
 }
+.toggle:hover{ background:#eef3f0; color:var(--rj-dark); }
+.toggle svg{ width:22px; height:22px; }
+.toggle .eye-off{ display:none; }
+.toggle[aria-pressed="true"] .eye{ display:none; }
+.toggle[aria-pressed="true"] .eye-off{ display:block; }
 
-/* BUTTON */
-button{
+/* ---------- Submit ---------- */
+
+.submit{
     width:100%;
-    padding:15px;
-    border:none;
-    border-radius:16px;
-    background:linear-gradient(135deg,var(--rj-dark),var(--rj-green));
+    min-height:54px;
+    margin-top:6px;
+    padding:14px;
+    border:0;
+    border-radius:var(--radius);
+    background:var(--rj-dark);
     color:#fff;
-    font-size:16px;
+    font:inherit;
+    font-size:1.05rem;
     font-weight:700;
     cursor:pointer;
-    margin-top:10px;
+    transition:background .2s ease;
 }
+.submit:hover{ background:#07503c; }
+.submit:disabled{ opacity:.65; cursor:not-allowed; }
 
-/* FOOTER */
 .footer{
-    text-align:center;
     margin-top:20px;
+    text-align:center;
+    font-size:.95rem;
     color:var(--muted);
 }
-
 .footer a{
     color:var(--rj-green);
     font-weight:700;
     text-decoration:none;
 }
+.footer a:hover{ text-decoration:underline; }
 
-/* MOBILE */
-@media(max-width:480px){
-    .card{padding:28px 20px;}
+:focus-visible{
+    outline:3px solid rgba(10,122,82,.55);
+    outline-offset:2px;
 }
 
+/* ---------- Responsive ---------- */
+
+@media (max-width:480px){
+    body{
+        padding-left:10px;
+        padding-right:10px;
+        padding-top:max(10px, env(safe-area-inset-top));
+        padding-bottom:max(10px, env(safe-area-inset-bottom));
+    }
+    .card{
+        padding:22px 18px;
+        border-radius:22px;
+    }
+    .brand{ margin-bottom:20px; }
+    .brand img{ width:48px; height:48px; border-radius:12px; }
+    h1{ font-size:1.45rem; }
+}
+
+@media (prefers-reduced-motion:reduce){
+    *{ transition:none !important; }
+}
 </style>
 </head>
 
 <body>
 
-<!-- FLOATS -->
-<div class="shape shape1"></div>
-<div class="shape shape2"></div>
-<div class="shape shape3"></div>
+<main class="card">
 
-<div class="card">
+    <a href="/" class="back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        Home
+    </a>
 
-
-
-    <!-- LOGO -->
-    <div class="logo-wrap">
-        <img src="{% static 'images/rescue-jah-logo.jpg' %}" alt="logo">
-    </div>
-
-    <h2>Welcome Back</h2>
-    <div class="subtitle">Login to Rescue Jah Venture account</div>
-
-    <!-- HOME + GET STARTED -->
-    <div class="top-links">
-        <a href="/" class="home-btn">Home</a>
-        <a href="{% url 'signup' %}" class="start-btn">Get Started</a>
-    </div>
+    <header class="brand">
+        <img src="{% static 'images/rescue-jah-logo.jpg' %}" alt="Rescue Jah Venture logo">
+        <h1>Welcome back</h1>
+    </header>
 
     {% for m in messages %}
-    <div style="padding:10px 12px;border-radius:12px;font-size:14px;margin-bottom:14px;
-         background:{% if m.tags == 'error' or m.tags == 'warning' %}#fef2f2{% else %}#dcfce7{% endif %};
-         color:{% if m.tags == 'error' or m.tags == 'warning' %}#b91c1c{% else %}#064e3b{% endif %};">
+    <div class="msg{% if m.tags == 'error' or m.tags == 'warning' %} bad{% endif %}" role="alert">
         {{ m }}
     </div>
     {% endfor %}
 
-    <form method="POST">
+    <form method="POST" id="loginForm">
         {% csrf_token %}
 
         {% if form.non_field_errors %}
-        <div style="color:red; margin-bottom:10px;">
+        <div class="error-message" role="alert">
             {{ form.non_field_errors }}
         </div>
         {% endif %}
 
-        <p>
-            <label>Username</label>
-            {{ form.username }}
-        </p>
+        <div class="field{% if form.username.errors %} has-error{% endif %}">
+            <div class="label-row">
+                <label for="{{ form.username.id_for_label }}">Username</label>
+            </div>
+            <div class="input-wrap">
+                {{ form.username }}
+            </div>
+            {% if form.username.errors %}{{ form.username.errors }}{% endif %}
+        </div>
 
-        <p class="password-wrapper">
-            <label>Password</label>
-            {{ form.password }}
+        <div class="field{% if form.password.errors %} has-error{% endif %}">
+            <div class="label-row">
+                <label for="{{ form.password.id_for_label }}">Password</label>
+                <a href="{% url 'forgot_password' %}" class="forgot">Forgot password?</a>
+            </div>
+            <div class="input-wrap has-toggle">
+                {{ form.password }}
+                <button
+                    type="button"
+                    class="toggle"
+                    aria-label="Show password"
+                    aria-pressed="false"
+                    onclick="togglePassword(this)">
+                    <svg class="eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.9 17.9A10.7 10.7 0 0112 19c-6.5 0-10-7-10-7a18.7 18.7 0 014.1-5.2M9.9 5.2A9.9 9.9 0 0112 5c6.5 0 10 7 10 7a18.8 18.8 0 01-2.2 3.2M1 1l22 22M9.9 9.9a3 3 0 004.2 4.2"/></svg>
+                </button>
+            </div>
+            {% if form.password.errors %}{{ form.password.errors }}{% endif %}
+        </div>
 
-            <span class="toggle-password" onclick="togglePassword()">👁</span>
-        </p>
-
-        <button type="submit">Login</button>
-
-        <div style="text-align:right; margin-top:12px;">
-    <a href="{% url 'forgot_password' %}"
-       style="color:#16a34a;font-weight:600;text-decoration:none;">
-        Forgot Password?
-    </a>
-</div>
+        <button type="submit" class="submit" id="submitBtn">Login</button>
     </form>
 
-    <div class="footer">
+    <p class="footer">
         Don't have an account?
         <a href="{% url 'signup' %}">Create one</a>
-    </div>
+    </p>
 
-
-</div>
+</main>
 
 <script>
-function togglePassword(){
-    const input = document.querySelector('input[name="password"]');
-    input.type = input.type === "password" ? "text" : "password";
-}
+(function(){
+    var form   = document.getElementById('loginForm');
+    var submit = document.getElementById('submitBtn');
+    var user   = form.querySelector('input[name="username"]');
+    var pass   = form.querySelector('input[name="password"]');
+
+    /* Help password managers and phone keyboards */
+    if(user){
+        user.setAttribute('autocomplete', 'username');
+        user.setAttribute('autocapitalize', 'none');
+        user.setAttribute('autocorrect', 'off');
+        user.setAttribute('spellcheck', 'false');
+    }
+    if(pass){ pass.setAttribute('autocomplete', 'current-password'); }
+
+    /* Show / hide password */
+    window.togglePassword = function(btn){
+        if(!pass){ return; }
+        var show = pass.type === 'password';
+        pass.type = show ? 'text' : 'password';
+        btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+        btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    };
+
+    /* Prevent double submits; reset if the user comes back to this page */
+    form.addEventListener('submit', function(){
+        submit.disabled = true;
+        submit.textContent = 'Logging in…';
+    });
+    window.addEventListener('pageshow', function(){
+        submit.disabled = false;
+        submit.textContent = 'Login';
+    });
+
+    /* After a failed login, put the cursor where it is needed */
+    var firstError = form.querySelector('.field.has-error input');
+    if(firstError){ firstError.focus(); }
+    else if(form.querySelector('.error-message') && user){ user.focus(); }
+})();
 </script>
 
 </body>
