@@ -11,7 +11,7 @@
 
 <style>
 /* ==========================================
-   RESCUE JAH VENTURES: FULL HEIGHT HOMEPAGE
+   RESCUE JAH VENTURES: HOMEPAGE
    ========================================== */
 
 .home-page {
@@ -25,14 +25,17 @@
     isolation: isolate;
 
     display: flex;
-    flex: 1 0 auto;
     flex-direction: column;
 
     width: 100%;
-    max-width: 100%;
-    min-height: 100%;
     margin: 0;
     padding: 0;
+
+    /* Fills exactly the space between the header and the footer
+       (base.html provides both heights), so there is no white gap
+       and no extra scrolling. */
+    min-height: calc(100vh - var(--rj-header-height, 99px) - var(--rj-footer-height, 64px));
+    min-height: calc(100svh - var(--rj-header-height, 99px) - var(--rj-footer-height, 64px));
 
     overflow: hidden;
 
@@ -112,8 +115,6 @@
 
     width: 100%;
     min-width: 0;
-    min-height: 100%;
-
     margin: 0;
     padding: 0;
 
@@ -159,6 +160,11 @@
 
 /* ==========================================
    CAROUSEL LAYOUT
+   All slides sit on top of each other and
+   always take part in the layout. The section
+   is as tall as the tallest slide, so its
+   height never changes when the slide changes
+   (this was what made the page and footer jump).
    ========================================== */
 
 .home-page .hero-carousel {
@@ -171,30 +177,42 @@
 
     width: 100%;
     min-width: 0;
-    min-height: 100%;
-
     margin: 0;
 }
 
 .home-page .carousel-inner {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr;
     flex: 1 0 auto;
-    align-items: stretch;
 
     width: 100%;
     min-width: 0;
-    min-height: 100%;
+}
+
+/* Bootstrap adds a clearfix pseudo-element that would become a grid cell */
+.home-page .carousel-inner::after {
+    display: none;
 }
 
 .home-page .carousel-item {
+    grid-area: 1 / 1;
+
+    display: flex !important;
+    flex-direction: column;
+
+    float: none;
     min-width: 0;
-    min-height: 100%;
-    margin-right: -100%;
+    margin: 0;
+
+    /* hidden slides cannot be focused or tapped */
+    visibility: hidden;
 }
 
-.home-page .carousel-item.active {
-    display: flex;
-    flex-direction: column;
+.home-page .carousel-item.active,
+.home-page .carousel-item-next,
+.home-page .carousel-item-prev {
+    visibility: visible;
 }
 
 /* ==========================================
@@ -219,7 +237,6 @@
 
     width: 100%;
     max-width: 1180px;
-    min-height: 100%;
 
     margin: 0 auto;
     padding: clamp(32px, 6vh, 64px) 28px 84px;
@@ -556,9 +573,10 @@ try {
 
 <!-- ==========================================
      HOMEPAGE
+     (a div, because base.html already has the page's <main>)
      ========================================== -->
 
-<main class="home-page">
+<div class="home-page">
 
     <section class="hero-section">
 
@@ -645,7 +663,6 @@ try {
                             <img
                                 src="{% static 'images/savings2.jpg' %}"
                                 alt="Loan support from Rescue Jah Ventures"
-                                loading="lazy"
                             >
                         </div>
 
@@ -693,7 +710,6 @@ try {
                             <img
                                 src="{% static 'images/savings3.jpg' %}"
                                 alt="Build your financial future"
-                                loading="lazy"
                             >
                         </div>
 
@@ -762,7 +778,7 @@ try {
 
     </section>
 
-</main>
+</div>
 
 <!-- ==========================================
      JAVASCRIPT
