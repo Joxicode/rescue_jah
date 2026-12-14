@@ -79,11 +79,15 @@ if ("serviceWorker" in navigator) {
             width: 100%;
             margin: 0;
 
-            /* svh = the visible height with the address bar showing.
-               Unlike dvh it never changes while you scroll, so the
-               page stops resizing and the footer stops shaking. */
+            /* dvh = the height you can actually see right now, whether
+               the browser's address bar is showing or hidden. The page
+               always reaches the bottom of the screen, so no gap. */
             min-height: 100vh;
             min-height: 100svh;
+            min-height: 100dvh;
+
+            /* room for the pinned footer, so it never covers content */
+            padding-bottom: var(--rj-footer-height);
 
             font-family: 'Poppins', sans-serif;
             background: var(--rj-bg);
@@ -241,16 +245,22 @@ if ("serviceWorker" in navigator) {
         ========================= */
 
         footer {
-            position: relative;
-            flex: 0 0 auto;
+            /* pinned to the bottom of the screen: it does not move
+               when you scroll or when the address bar shows/hides */
+            position: fixed;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 1000;
 
             display: flex;
             align-items: center;
             justify-content: center;
 
             width: 100%;
-            min-height: var(--rj-footer-height);
+            height: var(--rj-footer-height);
             margin: 0;
+            overflow: hidden;
 
             background: linear-gradient(
                 135deg,
