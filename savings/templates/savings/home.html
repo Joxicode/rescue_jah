@@ -5,12 +5,17 @@
 
 {% block content %}
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@500;600;700&display=swap" rel="stylesheet">
+
 <style>
 /* ==========================================
-   RESCUE JAH VENTURES — FULL HEIGHT HOMEPAGE
+   RESCUE JAH VENTURES: FULL HEIGHT HOMEPAGE
    ========================================== */
 
 .home-page {
+    --rj-forest: #053a2c;
     --rj-primary: #064e3b;
     --rj-green: #16a34a;
     --rj-gold: #facc15;
@@ -31,12 +36,8 @@
 
     overflow: hidden;
 
-    background: linear-gradient(
-        135deg,
-        #064e3b,
-        #087c46 65%,
-        #16a34a
-    );
+    font-family: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--rj-forest);
 }
 
 .home-page *,
@@ -45,8 +46,15 @@
     box-sizing: border-box;
 }
 
+.home-page a:focus-visible,
+.home-page button:focus-visible {
+    outline: 3px solid var(--rj-gold);
+    outline-offset: 3px;
+}
+
 /* ==========================================
    SPLASH SCREEN
+   Fades out by CSS, so it never gets stuck
    ========================================== */
 
 #rescueSplash {
@@ -58,25 +66,9 @@
     align-items: center;
     justify-content: center;
 
-    background: linear-gradient(
-        135deg,
-        #022c22,
-        #064e3b 55%,
-        #16a34a
-    );
+    background: linear-gradient(135deg, #022c22, #064e3b 60%, #0a7a52);
 
-    opacity: 1;
-    visibility: visible;
-
-    transition:
-        opacity .5s ease,
-        visibility .5s ease;
-}
-
-#rescueSplash.hide {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
+    animation: rjSplashOut .5s ease 1.6s forwards;
 }
 
 .splash-logo {
@@ -89,24 +81,21 @@
 
     object-fit: contain;
 
-    border: 3px solid rgba(250, 204, 21, .85);
-    border-radius: 18px;
+    border: 2px solid rgba(250, 204, 21, .85);
+    border-radius: 20px;
 
-    box-shadow: 0 0 30px rgba(250, 204, 21, .2);
+    box-shadow: 0 0 40px rgba(250, 204, 21, .18);
 
-    animation: rjLogoIntro 1s ease both;
+    animation: rjLogoIntro .9s ease both;
 }
 
 @keyframes rjLogoIntro {
-    from {
-        opacity: 0;
-        transform: scale(.88);
-    }
+    from { opacity: 0; transform: scale(.9); }
+    to   { opacity: 1; transform: scale(1); }
+}
 
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
+@keyframes rjSplashOut {
+    to { opacity: 0; visibility: hidden; pointer-events: none; }
 }
 
 /* ==========================================
@@ -132,16 +121,16 @@
 
     background:
         radial-gradient(
-            circle at 5% 5%,
-            rgba(250, 204, 21, .12),
-            transparent 35%
+            circle at 8% 10%,
+            rgba(250, 204, 21, .14),
+            transparent 34%
         ),
-        linear-gradient(
-            135deg,
-            #064e3b,
-            #087c46 65%,
-            #16a34a
-        );
+        radial-gradient(
+            circle at 95% 90%,
+            rgba(22, 163, 74, .35),
+            transparent 40%
+        ),
+        linear-gradient(135deg, #053a2c, #065f46 70%, #087c46);
 }
 
 /* Decorative background logo */
@@ -160,12 +149,12 @@
 }
 
 .home-page .logo-bg img {
-    width: min(500px, 65vw);
+    width: min(520px, 65vw);
     max-width: 80%;
     height: auto;
 
     object-fit: contain;
-    opacity: .045;
+    opacity: .035;
 }
 
 /* ==========================================
@@ -210,38 +199,49 @@
 
 /* ==========================================
    HERO CONTENT
+   Desktop: text and buttons on the left,
+   image on the right.
+   Mobile: title, image, buttons stacked.
    ========================================== */
 
 .home-page .hero-wrapper {
-    display: flex;
+    display: grid;
     flex: 1 0 auto;
-    flex-direction: column;
 
-    align-items: center;
-    justify-content: center;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    grid-template-areas:
+        "title   image"
+        "buttons image";
+    grid-template-rows: auto auto;
+    align-content: center;
+    column-gap: clamp(32px, 6vw, 80px);
+    row-gap: 28px;
 
     width: 100%;
     max-width: 1180px;
     min-height: 100%;
 
     margin: 0 auto;
-    padding: clamp(24px, 4vh, 48px) 24px 76px;
+    padding: clamp(32px, 6vh, 64px) 28px 84px;
 
-    text-align: center;
+    text-align: left;
 }
 
 .home-page .hero-title {
-    width: 100%;
-    max-width: 900px;
+    grid-area: title;
+    align-self: end;
 
-    margin: 0 auto 24px;
+    width: 100%;
+    max-width: 14ch;
+    margin: 0;
 
     color: #ffffff;
 
-    font-size: clamp(1.8rem, 4.2vw, 3.6rem);
+    font-family: "Bricolage Grotesque", "Figtree", system-ui, sans-serif;
+    font-size: clamp(2.2rem, 5vw, 4.1rem);
     font-weight: 800;
-    line-height: 1.15;
-    letter-spacing: -.7px;
+    line-height: 1.08;
+    letter-spacing: -.025em;
 
     text-wrap: balance;
 }
@@ -251,25 +251,40 @@
    ========================================== */
 
 .home-page .hero-image {
-    width: 100%;
-    max-width: 940px;
+    position: relative;
+    grid-area: image;
+    align-self: center;
 
-    margin: 0 auto;
+    width: 100%;
+    margin: 0;
     overflow: hidden;
 
-    border: 1px solid rgba(250, 204, 21, .45);
-    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: 24px;
 
     background: rgba(255, 255, 255, .08);
 
-    box-shadow: 0 14px 35px rgba(0, 0, 0, .22);
+    box-shadow:
+        0 30px 60px rgba(0, 0, 0, .3),
+        0 0 0 8px rgba(255, 255, 255, .05);
+}
+
+/* Soft shade at the bottom keeps the image calm next to the text */
+
+.home-page .hero-image::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 35%;
+    background: linear-gradient(to top, rgba(3, 42, 32, .45), transparent);
+    pointer-events: none;
 }
 
 .home-page .hero-image img {
     display: block;
 
     width: 100%;
-    height: clamp(220px, 37vw, 420px);
+    height: clamp(300px, 40vw, 470px);
 
     object-fit: cover;
     object-position: center;
@@ -280,16 +295,19 @@
    ========================================== */
 
 .home-page .hero-buttons {
+    grid-area: buttons;
+    align-self: start;
+
     display: flex;
     flex-wrap: wrap;
 
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
 
     gap: 12px;
 
     width: 100%;
-    margin-top: 24px;
+    margin: 0;
 }
 
 .home-page .btn-register,
@@ -298,49 +316,47 @@
 
     align-items: center;
     justify-content: center;
-    gap: 9px;
+    gap: 10px;
 
-    min-height: 46px;
-    padding: 12px 25px;
+    min-height: 52px;
+    padding: 12px 28px;
 
-    border-radius: 8px;
+    border-radius: 12px;
 
-    font-size: .95rem;
+    font-size: 1rem;
     font-weight: 700;
     text-decoration: none;
 
     transition:
         background .2s ease,
         color .2s ease,
-        transform .2s ease;
+        border-color .2s ease;
 }
 
 .home-page .btn-register {
-    color: var(--rj-primary);
+    color: var(--rj-forest);
 
     background: var(--rj-gold);
-    border: 1px solid var(--rj-gold);
+    border: 1.5px solid var(--rj-gold);
 }
 
 .home-page .btn-register:hover {
-    color: var(--rj-primary);
+    color: var(--rj-forest);
     background: var(--rj-gold-dark);
-
-    transform: translateY(-2px);
+    border-color: var(--rj-gold-dark);
 }
 
 .home-page .btn-login {
     color: #ffffff;
 
-    border: 1px solid rgba(255, 255, 255, .8);
-    background: rgba(255, 255, 255, .08);
+    border: 1.5px solid rgba(255, 255, 255, .5);
+    background: transparent;
 }
 
 .home-page .btn-login:hover {
-    color: var(--rj-primary);
+    color: var(--rj-forest);
     background: #ffffff;
-
-    transform: translateY(-2px);
+    border-color: #ffffff;
 }
 
 /* ==========================================
@@ -351,7 +367,7 @@
     position: absolute;
 
     right: 0;
-    bottom: 14px;
+    bottom: 22px;
     left: 0;
 
     z-index: 5;
@@ -360,7 +376,7 @@
     align-items: center;
     justify-content: center;
 
-    gap: 7px;
+    gap: 8px;
 
     margin: 0;
     padding: 8px 0;
@@ -369,16 +385,16 @@
 .home-page .carousel-indicators [data-bs-target] {
     flex: 0 0 auto;
 
-    width: 9px;
-    height: 9px;
+    width: 10px;
+    height: 10px;
 
     margin: 0;
     padding: 0;
 
     border: 0;
-    border-radius: 3px;
+    border-radius: 99px;
 
-    background: rgba(255, 255, 255, .55);
+    background: rgba(255, 255, 255, .5);
 
     opacity: 1;
     text-indent: 0;
@@ -388,11 +404,12 @@
         background .25s ease;
 }
 
-.home-page .carousel-indicators .active {
-    width: 25px;
-    height: 9px;
+.home-page .carousel-indicators [data-bs-target]:hover {
+    background: rgba(255, 255, 255, .85);
+}
 
-    border-radius: 3px;
+.home-page .carousel-indicators .active {
+    width: 30px;
     background: var(--rj-gold);
 }
 
@@ -400,32 +417,40 @@
    TABLET RESPONSIVENESS
    ========================================== */
 
-@media (max-width: 768px) {
+@media (max-width: 900px) {
     .home-page .hero-wrapper {
-        padding: 28px 18px 68px;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "title"
+            "image"
+            "buttons";
+        row-gap: 24px;
+        justify-items: center;
+
+        padding: 32px 20px 76px;
+
+        text-align: center;
     }
 
     .home-page .hero-title {
-        margin-bottom: 20px;
-
-        font-size: clamp(1.8rem, 5.5vw, 2.5rem);
+        align-self: auto;
+        max-width: 16ch;
+        font-size: clamp(2rem, 7vw, 2.9rem);
     }
 
     .home-page .hero-image {
-        border-radius: 12px;
+        align-self: auto;
+        max-width: 620px;
+        border-radius: 20px;
     }
 
     .home-page .hero-image img {
-        height: clamp(210px, 48vw, 310px);
+        height: clamp(210px, 50vw, 340px);
     }
 
     .home-page .hero-buttons {
-        margin-top: 20px;
-    }
-
-    .home-page .btn-register,
-    .home-page .btn-login {
-        padding: 11px 21px;
+        align-self: auto;
+        justify-content: center;
     }
 }
 
@@ -440,15 +465,17 @@
     }
 
     .home-page .hero-wrapper {
-        padding: 24px 14px 64px;
+        padding: 24px 16px 70px;
+        row-gap: 20px;
     }
 
     .home-page .hero-title {
-        margin-bottom: 18px;
+        font-size: clamp(1.8rem, 8.5vw, 2.2rem);
+    }
 
-        font-size: clamp(1.55rem, 7vw, 2rem);
-        line-height: 1.2;
-        letter-spacing: -.3px;
+    .home-page .hero-image {
+        border-radius: 16px;
+        box-shadow: 0 18px 36px rgba(0, 0, 0, .28);
     }
 
     .home-page .hero-image img {
@@ -463,12 +490,12 @@
     .home-page .btn-register,
     .home-page .btn-login {
         width: 100%;
-        max-width: 260px;
-        min-height: 44px;
+        max-width: 320px;
+        min-height: 50px;
     }
 
     .home-page .carousel-indicators {
-        bottom: 10px;
+        bottom: 14px;
     }
 }
 
@@ -476,22 +503,14 @@
    SHORT SCREEN ADJUSTMENTS
    ========================================== */
 
-@media (max-height: 650px) {
+@media (max-height: 650px) and (min-width: 901px) {
     .home-page .hero-wrapper {
         padding-top: 20px;
-        padding-bottom: 60px;
-    }
-
-    .home-page .hero-title {
-        margin-bottom: 16px;
+        padding-bottom: 64px;
     }
 
     .home-page .hero-image img {
-        height: clamp(160px, 32vh, 260px);
-    }
-
-    .home-page .hero-buttons {
-        margin-top: 16px;
+        height: clamp(220px, 52vh, 330px);
     }
 }
 
@@ -500,7 +519,10 @@
    ========================================== */
 
 @media (prefers-reduced-motion: reduce) {
-    #rescueSplash,
+    #rescueSplash {
+        display: none;
+    }
+
     .splash-logo,
     .home-page * {
         animation: none !important;
@@ -520,6 +542,17 @@
         alt="Rescue Jah Ventures Logo"
     >
 </div>
+
+<script>
+/* Skip the splash instantly on repeat visits (no flash) */
+try {
+    if (sessionStorage.getItem("rescueJahSplashShown")) {
+        document.getElementById("rescueSplash").style.display = "none";
+    } else {
+        sessionStorage.setItem("rescueJahSplashShown", "true");
+    }
+} catch (error) {}
+</script>
 
 <!-- ==========================================
      HOMEPAGE
@@ -542,10 +575,10 @@
 
         <div
             id="heroCarousel"
-            class="carousel slide hero-carousel"
+            class="carousel slide carousel-fade hero-carousel"
             data-bs-ride="carousel"
-            data-bs-interval="5000"
-            data-bs-pause="false"
+            data-bs-interval="6000"
+            data-bs-pause="hover"
         >
 
             <div class="carousel-inner">
@@ -738,38 +771,6 @@
 <script>
 document.addEventListener("DOMContentLoaded", function () {
 
-    /* Splash Screen */
-
-    const splash = document.getElementById("rescueSplash");
-
-    function hideSplash() {
-        if (splash) {
-            splash.classList.add("hide");
-        }
-    }
-
-    try {
-        if (sessionStorage.getItem("rescueJahSplashShown")) {
-
-            if (splash) {
-                splash.style.display = "none";
-            }
-
-        } else {
-
-            sessionStorage.setItem(
-                "rescueJahSplashShown",
-                "true"
-            );
-
-            window.setTimeout(hideSplash, 1800);
-        }
-
-    } catch (error) {
-
-        window.setTimeout(hideSplash, 1800);
-    }
-
     /* Bootstrap Carousel */
 
     const carouselElement =
@@ -784,10 +785,10 @@ document.addEventListener("DOMContentLoaded", function () {
         window.bootstrap.Carousel.getOrCreateInstance(
             carouselElement,
             {
-                interval: 5000,
+                interval: 6000,
                 wrap: true,
                 touch: true,
-                pause: false
+                pause: "hover"
             }
         );
     }
