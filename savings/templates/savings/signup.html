@@ -1,3 +1,4 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
@@ -39,25 +40,19 @@ html{
     background:var(--rj-deep);
 }
 
-/* The page scrolls normally, so the form is never cut off.
-   Centering uses margin:auto on the card, which stays safe
-   when the content is taller than the screen. */
 body{
     min-height:100vh;
     min-height:100dvh;
     display:flex;
     flex-direction:column;
-
     font-family:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     color:var(--text);
     line-height:1.5;
-
     padding:
         max(20px, env(safe-area-inset-top))
         max(14px, env(safe-area-inset-right))
         max(20px, env(safe-area-inset-bottom))
         max(14px, env(safe-area-inset-left));
-
     background:
         radial-gradient(circle at 8% 6%, rgba(250,204,21,.14), transparent 32%),
         radial-gradient(circle at 95% 95%, rgba(22,163,74,.35), transparent 40%),
@@ -139,7 +134,7 @@ h1{
     background:#fff;
     color:var(--text);
     font:inherit;
-    font-size:16px;              /* prevents iOS zoom on focus */
+    font-size:16px;
     transition:border-color .2s, box-shadow .2s;
 }
 .field textarea{ min-height:96px; resize:vertical; }
@@ -463,7 +458,7 @@ dialog::backdrop{
                 {% endif %}
             </div>
 
-            {% if field.help_text %}
+            {% if field.help_text and field.name != 'username' %}
             <div class="help">{{ field.help_text|safe }}</div>
             {% endif %}
 
