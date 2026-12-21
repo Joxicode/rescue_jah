@@ -168,6 +168,7 @@ class Transaction(models.Model):
         ('withdraw', 'Withdraw'),
         ('expense', 'Expense'),
         ('salary', 'Salary'),
+        ('unlock_fee', 'Unlock fee'),
     )
 
     STATUS_CHOICES = (
@@ -297,9 +298,17 @@ class Transaction(models.Model):
     )
 
     # ================= SAVINGS LOCK =================
-    # The day this saving can be withdrawn. It is set when the admin
-    # approves the saving (approval day + the days / weeks / months chosen).
-    # Empty means the saving is not locked.
+    # Locking is optional. The client picks a number of months (1 to 12).
+    # The day this saving can be withdrawn is unlock_date. It is set when
+    # the admin approves the saving (approval day + lock_months), or when
+    # the client locks an approved saving later.
+    # Empty unlock_date means the saving is not locked.
+    # (days / weeks / months above are only used by older records.)
+
+    lock_months = models.PositiveSmallIntegerField(
+        null=True,
+        blank=True
+    )
 
     unlock_date = models.DateField(
         null=True,
@@ -509,6 +518,13 @@ class Expense(models.Model):
 
     description = models.CharField(
         max_length=255
+    )
+
+    # Salaries, Rent, Marketing ... (used by the owner finance statement)
+    category = models.CharField(
+        max_length=50,
+        blank=True,
+        default=""
     )
 
     amount = models.DecimalField(
