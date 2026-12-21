@@ -137,18 +137,18 @@ details.cl .in{padding:0 14px 14px}
 </section>
 
 <section class="sec" id="payments">
-  <div class="hd"><p>Check your bank alerts before approving. Flagged receipts need extra care.</p></div>
+  <div class="hd"><p>Check your bank alerts before approving. Flagged receipts need extra care. The reference is read from the receipt automatically.</p></div>
   <div class="bar"><div class="chips" data-group="savings"><button type="button" class="chip" data-mode="pending" onclick="setMode('savings','pending',this)">Needs review</button><button type="button" class="chip" data-mode="flagged" onclick="setMode('savings','flagged',this)">Flagged</button><button type="button" class="chip" data-mode="all" onclick="setMode('savings','all',this)">All</button></div><input class="srch" data-group="savings" type="search" placeholder="Search by name"></div>
   {% for s in savings_queue %}
   <article class="q {% if s.receipt_flagged and s.status == 'pending' %}flag{% endif %}" data-group="savings" data-status="{{ s.status }}" data-flagged="{% if s.receipt_flagged %}1{% else %}0{% endif %}" data-search="{{ s.user.username|lower }} {{ s.bank_reference|default:'' }}">
     <header class="qh"><span class="av">{{ s.user.username|slice:":1"|upper }}</span><div class="who"><b>{{ s.user.username }}</b><small>{{ s.created_at|date:"M d, Y g:i A" }}</small></div><div class="amt">₦{{ s.amount|floatformat:'2g' }}{% if s.status == "approved" %}<span class="pill approved">Approved</span>{% elif s.status == "paid" %}<span class="pill paid">Paid</span>{% elif s.status == "disbursed" %}<span class="pill disbursed">Disbursed</span>{% elif s.status == "rejected" %}<span class="pill rejected">Rejected</span>{% else %}<span class="pill pending">{{ s.status|title }}</span>{% endif %}</div></header>
     <div class="qb">
       <div class="kv">
-        <span>Plan</span><b>{% if s.plan_type %}{{ s.plan_type|title }}{% else %}Saving{% endif %} · {{ s.duration_display|default:"-" }}</b>
+        <span>Plan</span><b>{% if s.plan_type %}{{ s.plan_type|title }}{% else %}Saving{% endif %} · {% if s.lock_months %}{{ s.lock_months }} mo lock{% else %}No lock{% endif %}</b>
         <span>Commission</span><b>₦{{ s.commission|default:0|floatformat:'2g' }}</b>
-        <span>Unlock date</span><b>{% if s.status == "approved" and s.unlock_date %}{{ s.unlock_date|date:"M d, Y" }}{% elif s.status == "pending" %}Starts when approved{% elif s.status == "approved" %}Not locked{% else %}-{% endif %}</b>
+        <span>Unlock date</span><b>{% if s.status == "approved" and s.unlock_date %}{{ s.unlock_date|date:"M d, Y" }}{% elif s.status == "pending" and s.lock_months %}Starts when approved{% elif s.status == "approved" %}Not locked{% else %}-{% endif %}</b>
         <span>Phone</span><b>{{ s.user.phone_number|default:"No phone" }}</b>
-        <span>Session ID / Txn No.</span><b>{{ s.bank_reference|default:"Not provided" }}{% if s.bank_reference %}<button type="button" class="cp" onclick="copyText('{{ s.bank_reference }}',this)">Copy</button>{% endif %}</b>
+        <span>Reference (read from receipt)</span><b>{{ s.bank_reference|default:"Not read" }}{% if s.bank_reference %}<button type="button" class="cp" onclick="copyText('{{ s.bank_reference }}',this)">Copy</button>{% endif %}</b>
       </div>
       <div class="rc">{% if s.screenshot %}<a href="{{ s.screenshot.url }}" target="_blank"><img src="{{ s.screenshot.url }}" alt="Receipt"></a>{% else %}<div class="nr">No receipt</div>{% endif %}</div>
     </div>
@@ -245,14 +245,14 @@ details.cl .in{padding:0 14px 14px}
       </div>
 
       <div class="sub">Savings</div>
-      <div class="tw"><table class="t"><thead><tr><th>Date</th><th>Plan</th><th>Amount</th><th>Commission</th><th>Unlocks</th><th>Session ID / Txn No.</th><th>Proof</th><th>Status</th><th></th></tr></thead><tbody>
+      <div class="tw"><table class="t"><thead><tr><th>Date</th><th>Plan</th><th>Amount</th><th>Commission</th><th>Unlocks</th><th>Reference (read from receipt)</th><th>Proof</th><th>Status</th><th></th></tr></thead><tbody>
       {% for s in u.savings_records %}
         <tr {% if s.receipt_flagged and s.status == "pending" %}style="background:#fffbeb"{% endif %}>
           <td>{{ s.created_at|date:"M d, Y" }}</td>
-          <td>{% if s.plan_type %}{{ s.plan_type|title }}{% elif s.card %}{{ s.card.frequency|title }}{% else %}Saving{% endif %} · {{ s.duration_display|default:"-" }}</td>
+          <td>{% if s.plan_type %}{{ s.plan_type|title }}{% elif s.card %}{{ s.card.frequency|title }}{% else %}Saving{% endif %} · {% if s.lock_months %}{{ s.lock_months }} mo lock{% else %}No lock{% endif %}</td>
           <td>₦{{ s.amount|floatformat:'2g' }}</td>
           <td>₦{{ s.commission|default:0|floatformat:'2g' }}</td>
-          <td>{% if s.status == "approved" and s.unlock_date %}{{ s.unlock_date|date:"M d, Y" }}{% elif s.status == "pending" %}On approval{% else %}-{% endif %}</td>
+          <td>{% if s.status == "approved" and s.unlock_date %}{{ s.unlock_date|date:"M d, Y" }}{% elif s.status == "pending" and s.lock_months %}On approval{% else %}-{% endif %}</td>
           <td>{{ s.bank_reference|default:"-" }}</td>
           <td>{% if s.screenshot %}<a href="{{ s.screenshot.url }}" target="_blank"><img src="{{ s.screenshot.url }}" alt="Receipt"></a>{% else %}<span class="note">None</span>{% endif %}</td>
           <td>{{ s.status|title }}{% if s.receipt_flagged and s.status == "pending" %}<br><span class="pill pending">Flagged</span><div class="note" style="white-space:pre-line">{{ s.receipt_flag_reasons }}</div>{% endif %}</td>
@@ -307,7 +307,21 @@ details.cl .in{padding:0 14px 14px}
 </section>
 
 <section class="sec" id="reports">
-  <div class="hd"><p>Savings, withdrawals, loans and commissions for a period.</p></div>
+  <div class="hd"><p>Savings, withdrawals, loans, commissions and unlock fees for a period.</p></div>
+  <form method="get" class="bar">
+    <input class="srch" type="date" name="from" value="{{ fin_from }}" style="flex:0 1 160px" aria-label="From">
+    <input class="srch" type="date" name="to" value="{{ fin_to }}" style="flex:0 1 160px" aria-label="To">
+    <button type="submit" class="b g">Apply</button>
+    <a class="b o" href="{% url 'download_financial_statement' %}?format=pdf&amp;from={{ fin_from }}&amp;to={{ fin_to }}"><i class="fa-solid fa-file-pdf"></i> PDF</a>
+    <a class="b o" href="{% url 'download_financial_statement' %}?format=csv&amp;from={{ fin_from }}&amp;to={{ fin_to }}"><i class="fa-solid fa-file-excel"></i> Excel (CSV)</a>
+  </form>
+  <div class="stats" style="margin-bottom:16px">
+    <div class="st hero"><div class="ic"><i class="fa-solid fa-arrow-down"></i></div><small>Money in</small><b>₦{{ fin.money_in|default:0|floatformat:'2g' }}</b></div>
+    <div class="st"><div class="ic"><i class="fa-solid fa-arrow-up"></i></div><small>Money out</small><b>₦{{ fin.money_out|default:0|floatformat:'2g' }}</b></div>
+    <div class="st"><div class="ic"><i class="fa-solid fa-wallet"></i></div><small>Cash position</small><b>₦{{ fin.net_cash|default:0|floatformat:'2g' }}</b></div>
+    <div class="st"><div class="ic"><i class="fa-solid fa-percent"></i></div><small>Commission</small><b>₦{{ fin.commission|default:0|floatformat:'2g' }}</b></div>
+    <div class="st"><div class="ic"><i class="fa-solid fa-lock-open"></i></div><small>Unlock fees</small><b>₦{{ fin.unlock_fees|default:0|floatformat:'2g' }}</b></div>
+  </div>
   <div class="rp">
     <a href="{% url 'generate_monthly_report' %}?type=daily"><i class="fa-solid fa-calendar-day"></i>Daily report</a>
     <a href="{% url 'generate_monthly_report' %}?type=monthly"><i class="fa-solid fa-calendar-days"></i>Monthly report</a>
