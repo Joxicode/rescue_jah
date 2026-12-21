@@ -57,6 +57,25 @@ def normalize_phone(phone):
     return digits
 
 
+def known_username(request):
+    """
+    The username to fill in on the Forgot Password page, so the person does
+    not have to type it. In order: the client who is logged in, the username
+    from the last reset attempt, the username from the last login on this
+    device (set by login_view). Only the username is filled in, never the
+    phone number.
+    """
+    user = request.user
+
+    if user.is_authenticated and getattr(user, "role", "") == "client":
+        return user.username
+
+    return (
+        request.session.get(SESSION_KEY, "")
+        or request.COOKIES.get("rj_last_user", "")
+    )[:150]
+
+
 def reset_page(request):
     """The reset page, showing the username that was typed on the previous page."""
     return render(
@@ -143,7 +162,11 @@ def forgot_password(request):
 
         return redirect("reset_with_code")
 
-    return render(request, "savings/forgot_password.html")
+    return render(
+        request,
+        "savings/forgot_password.html",
+        {"prefill_username": known_username(request)},
+    )
 
 
 def reset_with_code(request):
