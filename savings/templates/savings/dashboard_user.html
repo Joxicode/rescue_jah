@@ -583,7 +583,7 @@ button,a{font-family:inherit;touch-action:manipulation}
 <!-- ============ WITHDRAW ============ -->
 <div class="modal fade" id="withdrawModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-sm"><div class="modal-content">
-    <form method="POST" action="{% url 'withdraw' %}">
+    <form method="POST" action="{% url 'withdraw' %}" id="wdForm">
       {% csrf_token %}
       <div class="modal-header bg-warning"><h5 class="fw-bold mb-0"><i class="fa-solid fa-money-bill-transfer"></i> Withdraw funds</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
       <div class="modal-body">
@@ -598,13 +598,17 @@ button,a{font-family:inherit;touch-action:manipulation}
         </div>
         <div class="mb-3"><label class="fw-bold mb-1">Username</label><input type="text" class="form-control" value="{{ request.user.username }}" readonly></div>
         <div class="mb-3"><label class="fw-bold mb-1">Phone number</label><input type="text" name="phone_number" class="form-control" value="{{ request.user.phone_number|default_if_none:'' }}" placeholder="Enter phone number" required></div>
-        <div class="mb-3"><label class="fw-bold mb-1">Withdrawal amount</label><input type="number" name="amount" class="form-control" min="100" step="0.01" placeholder="Enter amount" required></div>
+        <div class="mb-3"><label class="fw-bold mb-1">Withdrawal amount</label><input type="number" name="amount" id="wdAmount" class="form-control" min="100" step="0.01" placeholder="Enter amount" required></div>
         <div class="mb-3"><label class="fw-bold mb-1">Bank name</label><input type="text" name="bank" class="form-control" placeholder="Enter bank name" required></div>
         <div class="mb-3"><label class="fw-bold mb-1">Account number</label><input type="text" name="account" class="form-control" maxlength="10" inputmode="numeric" placeholder="10-digit account number" required></div>
-        <div class="mb-3"><label class="fw-bold mb-1">Withdraw from</label><select name="withdrawal_type" class="form-select" required>
+        <div class="mb-3"><label class="fw-bold mb-1">Withdraw from</label><select name="withdrawal_type" id="wdType" class="form-select" required>
           <option value="">Select savings type</option><option value="daily">Daily savings</option><option value="weekly">Weekly savings</option><option value="monthly">Monthly savings</option></select></div>
+        <div id="wdUnlockBox" class="lockbox" hidden><strong><i class="fa-solid fa-lock"></i> Part of this is locked</strong><div id="wdUnlockInfo" class="mt-1"></div></div>
       </div>
-      <div class="modal-footer"><button type="submit" class="btn btn-warning w-100 fw-bold">Submit withdrawal request</button></div>
+      <div class="modal-footer">
+        <button type="submit" class="btn btn-warning w-100 fw-bold">Submit withdrawal request</button>
+        <button type="submit" name="unlock_early" value="yes" id="wdUnlockBtn" class="btn btn-outline-danger w-100 fw-bold mt-2" hidden><i class="fa-solid fa-lock-open"></i> Unlock &amp; withdraw ({{ unlock_fee_percent|default:5 }}% fee)</button>
+      </div>
     </form>
   </div></div>
 </div>
@@ -750,6 +754,7 @@ button,a{font-family:inherit;touch-action:manipulation}
 </div></div></div>
 {% endfor %}
 
+{{ locked_savings|json_script:"lockedData" }}
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
 /* ---------- screens + bottom nav ---------- */
@@ -895,6 +900,45 @@ document.addEventListener("click", function(e){
   var open = document.querySelector(".modal.show");
   if(open){ open.addEventListener("hidden.bs.modal", go, {once:true}); bootstrap.Modal.getInstance(open).hide(); } else { go(); }
 });
+
+/* withdraw: unlock locked savings early (fee) */
+(function(){
+  var form = document.getElementById("wdForm");
+  if(!form){ return; }
+  var amt = document.getElementById("wdAmount"), typ = document.getElementById("wdType"),
+      box = document.getElementById("wdUnlockBox"), info = document.getElementById("wdUnlockInfo"),
+      btn = document.getElementById("wdUnlockBtn");
+  var AVAIL = {daily:{{ daily_pos.available|default:0|stringformat:".2f" }}, weekly:{{ weekly_pos.available|default:0|stringformat:".2f" }}, monthly:{{ monthly_pos.available|default:0|stringformat:".2f" }}};
+  var LOCKED = JSON.parse(document.getElementById("lockedData").textContent);
+
+  function refresh(){
+    var plan = typ.value, a = parseFloat(amt.value) || 0;
+    box.hidden = true; btn.hidden = true;
+    if(!plan || a <= AVAIL[plan]){ return; }
+
+    var rows = LOCKED.filter(function(r){ return r.plan === plan; });
+    if(!rows.length){ return; }
+
+    var need = a - AVAIL[plan], covered = 0, count = 0;
+    for(var i = 0; i < rows.length && covered < need; i++){ covered += parseFloat(rows[i].amount); count++; }
+
+    box.hidden = false;
+    if(covered < need){
+      info.textContent = "Your locked savings are not enough for this amount.";
+      return;
+    }
+    var fee = covered * UNLOCK_FEE / 100;
+    info.innerHTML = "You can withdraw " + money(AVAIL[plan]) + " now. To withdraw " + money(a) +
+      ", " + count + " locked saving" + (count > 1 ? "s" : "") + " worth " + money(covered) +
+      " must be unlocked early. Fee (" + UNLOCK_FEE + "%): <strong>" + money(fee) + "</strong>. Total taken: <strong>" + money(a + fee) + "</strong>.";
+    btn.dataset.msg = "Unlock " + count + " saving" + (count > 1 ? "s" : "") + " (" + money(covered) + ") early?\nFee: " + money(fee) + "\nTotal taken: " + money(a + fee);
+    btn.hidden = false;
+  }
+
+  ["input","change"].forEach(function(ev){ amt.addEventListener(ev, refresh); typ.addEventListener(ev, refresh); });
+  btn.addEventListener("click", function(e){ if(!confirm(btn.dataset.msg || "Unlock early and pay the fee?")){ e.preventDefault(); } });
+  document.getElementById("withdrawModal").addEventListener("show.bs.modal", refresh);
+})();
 
 /* inactivity timer (10 min) */
 var inactivityTimer, maxInactiveTime = 600000;
