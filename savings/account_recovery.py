@@ -12,8 +12,10 @@ from datetime import timedelta
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import SetPasswordForm
+from django.core.cache import cache
 from django.db import transaction
 from django.db.models import F
+from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
 
@@ -32,7 +34,7 @@ NOTE_TITLE = "🔑 Password reset code"
 MAX_ATTEMPTS = 5
 MAX_REQUESTS_PER_HOUR = 3
 
-# The username typed on the Forgot Password page is kept in the session so the
+# The account found from the phone number on the Forgot Password page is kept in the session so the
 # reset page can show it by itself. The reset page only asks for the code and
 # the new password.
 SESSION_KEY = "reset_username"
@@ -57,31 +59,73 @@ def normalize_phone(phone):
     return digits
 
 
-def known_username(request):
-    """
-    The username to fill in on the Forgot Password page, so the person does
-    not have to type it. In order: the client who is logged in, the username
-    from the last reset attempt, the username from the last login on this
-    device (set by login_view). Only the username is filled in, never the
-    phone number.
-    """
-    user = request.user
+def find_client_by_phone(phone):
+    """The active client whose registered phone number matches, or None."""
+    number = normalize_phone(phone)
 
-    if user.is_authenticated and getattr(user, "role", "") == "client":
-        return user.username
+    if len(number) != 11 or not number.startswith("0"):
+        return None
 
-    return (
-        request.session.get(SESSION_KEY, "")
-        or request.COOKIES.get("rj_last_user", "")
-    )[:150]
+    # the saved number may be 0803..., 234803... or +234803...
+    for person in User.objects.filter(
+        role="client",
+        is_active=True,
+        phone_number__endswith=number[-10:],
+    )[:5]:
+
+        if normalize_phone(person.phone_number) == number:
+            return person
+
+    return None
+
+
+def mask_username(name):
+    """'mosesedet' -> 'mo\u2022\u2022\u2022\u2022\u2022\u2022t'. Enough to recognise, not to copy."""
+    name = name or ""
+
+    if len(name) <= 3:
+        return name[:1] + "\u2022" * (len(name) - 1)
+
+    return name[:2] + "\u2022" * min(len(name) - 3, 6) + name[-1]
+
+
+LOOKUP_LIMIT = 20          # phone look-ups allowed per minute from one address
+
+
+def lookup_username(request):
+    """
+    Called while the person types their phone number on the Forgot Password
+    page. Answers with the masked username so they can see the account was
+    found. The number of look-ups is limited to stop anyone scanning numbers.
+    """
+    forwarded = request.META.get("HTTP_X_FORWARDED_FOR", "")
+    ip = forwarded.split(",")[0].strip() or request.META.get("REMOTE_ADDR", "")
+    key = "phonelookup:" + ip
+
+    used = cache.get(key, 0)
+
+    if used >= LOOKUP_LIMIT:
+        return JsonResponse({"found": False, "limited": True}, status=429)
+
+    cache.set(key, used + 1, 60)
+
+    person = find_client_by_phone(request.GET.get("phone"))
+
+    return JsonResponse({
+        "found": bool(person),
+        "name": mask_username(person.username) if person else "",
+    })
 
 
 def reset_page(request):
-    """The reset page, showing the username that was typed on the previous page."""
+    """The reset page, showing (masked) the account found from the phone number."""
     return render(
         request,
         "savings/reset_with_code.html",
-        {"reset_username": request.session.get(SESSION_KEY, "")},
+        {
+            "reset_username": request.session.get(SESSION_KEY, ""),
+            "reset_username_masked": mask_username(request.session.get(SESSION_KEY, "")),
+        },
     )
 
 
@@ -89,24 +133,18 @@ def forgot_password(request):
 
     if request.method == "POST":
 
-        username = request.POST.get("username", "").strip()
         phone = normalize_phone(request.POST.get("phone"))
 
-        # Remembered whether or not the account exists, so the next page
-        # looks the same either way and cannot be used to find usernames.
-        request.session[SESSION_KEY] = username
+        # The account is found from the phone number alone.
+        user = find_client_by_phone(phone)
 
-        user = User.objects.filter(
-            username__iexact=username,
-            role="client",
-            is_active=True
-        ).first()
+        # Remember who it is so the reset page can show it by itself.
+        if user:
+            request.session[SESSION_KEY] = user.username
+        else:
+            request.session.pop(SESSION_KEY, None)
 
-        if (
-            user
-            and phone
-            and normalize_phone(user.phone_number) == phone
-        ):
+        if user and phone:
 
             now = timezone.now()
 
@@ -162,11 +200,7 @@ def forgot_password(request):
 
         return redirect("reset_with_code")
 
-    return render(
-        request,
-        "savings/forgot_password.html",
-        {"prefill_username": known_username(request)},
-    )
+    return render(request, "savings/forgot_password.html")
 
 
 def reset_with_code(request):
