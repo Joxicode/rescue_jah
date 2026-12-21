@@ -160,6 +160,10 @@ def find_reference(text):
 
         token = match.group(1).strip("-/")
 
+        # a bare 10-digit number is an account number, not a reference
+        if token.isdigit() and len(token) <= 11:
+            continue
+
         if any(ch.isdigit() for ch in token):
             return token.upper()
 
