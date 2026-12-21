@@ -6,8 +6,9 @@ from django.db import migrations, models
 
 def _previous_migration():
     """
-    Finds the migration that came right before this one in the same folder,
-    so this file works without editing its dependency by hand.
+    The migration right before this one in the same folder (the one whose name
+    sorts just below this file). Newer migrations are ignored, so this can
+    never loop.
     """
     folder = os.path.dirname(os.path.abspath(__file__))
     this_file = os.path.splitext(os.path.basename(__file__))[0]
@@ -15,7 +16,7 @@ def _previous_migration():
     names = sorted(
         name[:-3]
         for name in os.listdir(folder)
-        if re.match(r"^\d{4}_\w+\.py$", name) and name[:-3] != this_file
+        if re.match(r"^\d{4}_\w+\.py$", name) and name[:-3] < this_file
     )
 
     return names[-1]
