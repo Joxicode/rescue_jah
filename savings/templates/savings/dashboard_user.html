@@ -262,7 +262,7 @@ button,a{font-family:inherit;touch-action:manipulation}
   <div class="ptitle">Services</div>
   <button type="button" class="svc" data-bs-toggle="modal" data-bs-target="#choosePlanModal">
     <span class="chip c1"><i class="fa-solid fa-piggy-bank"></i></span>
-    <div><b>Savings</b><small>Daily, weekly or monthly plans, locked until your chosen period ends</small></div><i class="fa-solid fa-chevron-right"></i>
+    <div><b>Savings</b><small>Daily, weekly or monthly plans with optional month locks</small></div><i class="fa-solid fa-chevron-right"></i>
   </button>
   <a href="{% url 'request_loan' %}" class="svc">
     <span class="chip c2"><i class="fa-solid fa-building-columns"></i></span>
@@ -296,7 +296,7 @@ button,a{font-family:inherit;touch-action:manipulation}
     <div class="{% if tx.receipt_flagged and tx.status == 'pending' %}flagged{% endif %}">
       <button type="button" class="tx" data-bs-toggle="modal" data-bs-target="#saving{{ tx.id }}">
         <span class="chip c1"><i class="fa-solid fa-arrow-down"></i></span>
-        <span class="m"><b>{{ tx.plan_type|title }} · {{ tx.duration_display }}</b><small>{{ tx.created_at|date:"M d, Y h:i A" }}</small>{% if tx.is_locked %}<small class="lk"><i class="fa-solid fa-lock"></i> Locked until {{ tx.unlock_date|date:"M d, Y" }}</small>{% elif tx.status == "approved" and tx.unlock_date %}<small class="lk" style="color:#166534"><i class="fa-solid fa-lock-open"></i> Unlocked</small>{% endif %}</span>
+        <span class="m"><b>{{ tx.plan_type|title }} · {% if tx.lock_months %}{{ tx.lock_months }} mo lock{% else %}No lock{% endif %}</b><small>{{ tx.created_at|date:"M d, Y h:i A" }}</small>{% if tx.is_locked %}<small class="lk"><i class="fa-solid fa-lock"></i> Locked until {{ tx.unlock_date|date:"M d, Y" }}</small>{% elif tx.status == "approved" and tx.unlock_date %}<small class="lk" style="color:#166534"><i class="fa-solid fa-lock-open"></i> Unlocked</small>{% endif %}</span>
         <span class="a">₦{{ tx.amount|floatformat:'2g' }}<br><span class="st {{ tx.status }}">{{ tx.status|title }}</span></span>
       </button>
       {% if tx.receipt_flagged and tx.status == "pending" %}
@@ -306,7 +306,7 @@ button,a{font-family:inherit;touch-action:manipulation}
         <form method="POST" action="{% url 'replace_receipt' tx.id %}" enctype="multipart/form-data" class="mt-2">
           {% csrf_token %}
           <input type="file" name="screenshot" class="form-control mb-2" accept="image/png,image/jpeg,image/webp" required>
-          <input type="text" name="bank_reference" class="form-control mb-2" placeholder="Session ID or Transaction No." value="{{ tx.bank_reference|default:'' }}">
+          <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="receipt_confirmed" value="yes" required><label class="form-check-label small">This is my real, unedited receipt.</label></div>
           <button class="btn btn-warning btn-sm w-100">Upload real receipt</button>
         </form>
       </div>
@@ -390,9 +390,9 @@ button,a{font-family:inherit;touch-action:manipulation}
 <div class="modal fade" id="privacyModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content">
   <div class="modal-header"><h5 class="fw-bold mb-0">Privacy policy</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
   <div class="modal-body legal">
-    <h6>What we collect</h6><p>Your username, phone number, email, bank details you enter for withdrawals, payment receipts and references you upload, and your savings, withdrawal and loan activity.</p>
-    <h6>How we use it</h6><p>To verify payments, process savings, withdrawals and loans, send notifications and reminders, prevent fraud, and provide support.</p>
-    <h6>Sharing</h6><p>We do not sell your personal data. We share it only with service providers who help us run RescueJah, or when required by law.</p>
+    <h6>What we collect</h6><p>Your username, phone number, email, bank details you enter for withdrawals, payment receipts you upload, and your savings, withdrawal and loan activity.</p>
+    <h6>How we use it</h6><p>To verify payments, process savings, withdrawals and loans, send notifications and reminders, prevent fraud, and provide support. Receipt images are read automatically to find the payment reference and amount.</p>
+    <h6>Sharing</h6><p>We do not sell your personal data. We share it only with service providers who help us run RescueJah (including the service that reads your receipt image), or when required by law.</p>
     <h6>Security</h6><p>We take reasonable steps to protect your data. Never share your password with anyone, including people claiming to be from RescueJah.</p>
     <h6>Your choices</h6><p>You can ask us to correct or delete your information by contacting support on WhatsApp.</p>
   </div>
@@ -403,8 +403,8 @@ button,a{font-family:inherit;touch-action:manipulation}
   <div class="modal-body legal">
     <h6>Your account</h6><p>You must give accurate information and keep your login details private. You are responsible for activity on your account.</p>
     <h6>Savings</h6><p>Payments are made to the official account shown in the app and must be backed by a real receipt. Commission rates are shown before you submit. Savings are credited after approval.</p>
-    <h6>Locked savings</h6><p>Each saving is locked for the days, weeks or months you choose. The lock starts on the day your payment is approved. You cannot withdraw a saving before its unlock date.</p>
-    <h6>Receipts</h6><p>Fake, edited or reused receipts will be rejected and may lead to account suspension.</p>
+    <h6>Locked savings</h6><p>Locking is optional. If you lock a saving you choose 1 to 12 months and the lock starts when your payment is approved. Unlocking before the lock ends costs a fee of {{ unlock_fee_percent|default:5 }}% of the amount, paid to RescueJah.</p>
+    <h6>Receipts</h6><p>Fake, edited or reused receipts will be rejected and may lead to account suspension. You confirm that every receipt you upload is real.</p>
     <h6>Withdrawals and loans</h6><p>Requests are reviewed before approval. Approval and timing are at the discretion of RescueJah Ventures.</p>
     <h6>Changes</h6><p>We may update these terms. Continuing to use the app means you accept the updated terms.</p>
   </div>
@@ -444,7 +444,7 @@ button,a{font-family:inherit;touch-action:manipulation}
         <option value="weekly">Weekly plan</option>
         <option value="monthly">Monthly plan</option>
       </select>
-      <div class="form-text mt-2"><i class="fa-solid fa-lock"></i> Your savings stay locked until the days, weeks or months you choose are over.</div>
+      <div class="form-text mt-2"><i class="fa-solid fa-lock"></i> Locking is optional. Pick the number of months when you save.</div>
     </div>
     <div class="modal-footer"><button type="button" class="btn btn-success w-100 fw-bold" onclick="openSelectedPlan()">Continue</button></div>
   </div></div>
@@ -459,19 +459,35 @@ button,a{font-family:inherit;touch-action:manipulation}
       <div class="modal-body">
         <div class="alert alert-warning small"><h6 class="fw-bold mb-2"><i class="fa-solid fa-credit-card"></i> Pay before submitting</h6>
           <strong>Account name:</strong> Rescue Jah Ventures<br><strong>Bank:</strong> UBA<br><strong>Account number:</strong> 1030444628<hr class="my-2">After payment, upload your real payment receipt below.</div>
-        <div class="alert alert-secondary small"><i class="fa-solid fa-lock"></i> <strong>Locked savings.</strong> You cannot withdraw this money until the number of days you choose is over. The lock starts when your payment is approved.</div>
         <div class="mb-2"><label>Username</label><input type="text" class="form-control" value="{{ request.user.username }}" readonly></div>
         <div class="mb-2"><label>Date</label><input type="date" name="date" class="form-control" required></div>
-        <div class="mb-2"><label>Days locked</label><input type="number" name="days" min="1" max="31" class="form-control" required></div>
+        <div class="mb-2">
+          <div class="form-check form-switch mb-2">
+            <input class="form-check-input lock-toggle" type="checkbox" name="lock_enabled" value="yes" id="dailyLockOn" data-target="dailyLockBox">
+            <label class="form-check-label fw-bold" for="dailyLockOn">Lock this saving (optional)</label>
+          </div>
+          <div id="dailyLockBox" hidden>
+            <select name="lock_months" class="form-select mb-2">
+              <option value="">Months to lock</option>
+              <option value="1">1 month</option><option value="2">2 months</option><option value="3">3 months</option><option value="4">4 months</option>
+              <option value="5">5 months</option><option value="6">6 months</option><option value="7">7 months</option><option value="8">8 months</option>
+              <option value="9">9 months</option><option value="10">10 months</option><option value="11">11 months</option><option value="12">12 months</option>
+            </select>
+            <div class="alert alert-secondary small mb-2"><i class="fa-solid fa-lock"></i> Locked money cannot be withdrawn until the lock ends. Unlocking early costs a {{ unlock_fee_percent|default:5 }}% fee paid to RescueJah. The lock starts when your payment is approved.</div>
+          </div>
+        </div>
         <div class="mb-2"><label class="fw-bold">Amount (minimum ₦500)</label><input type="number" name="amount" id="dailyAmount" min="500" value="500" class="form-control" required oninput="calculateDaily()"></div>
         <div class="alert alert-success py-2 small">3.22% commission: <strong>₦<span id="dailyCommission">0.00</span></strong></div>
-        <div class="mb-2"><label class="fw-bold">Upload real payment receipt</label>
-          <div class="alert alert-info small mb-2">Upload your actual bank/app receipt. Edited images, chats or fake proofs will be rejected. JPG, PNG or WEBP, max 5MB.</div>
-          <input type="file" name="screenshot" class="form-control" accept="image/png,image/jpeg,image/webp" required></div>
-        <div class="mb-2"><label class="fw-bold">Session ID or Transaction No.</label><input type="text" name="bank_reference" class="form-control" placeholder="Paste it from your receipt" required><div class="form-text">Use whichever your receipt shows.</div></div>
+        <div class="mb-2">
+          <label class="fw-bold">Upload real payment receipt</label>
+          <div class="alert alert-info small mb-2">Upload your original bank/app receipt (JPG, PNG or WEBP, max 5MB). We read the reference, amount, date and account from it automatically. Fake, edited or reused receipts are flagged or rejected.</div>
+          <input type="file" name="screenshot" class="form-control receipt-file" accept="image/png,image/jpeg,image/webp" required>
+          <div class="form-text receipt-info"></div>
+        </div>
       </div>
       <div class="modal-footer">
         <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="payment_confirmed" value="yes" required><label class="form-check-label small">I confirm that I have transferred the money to the account above.</label></div>
+        <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="receipt_confirmed" value="yes" required><label class="form-check-label small">I confirm this is my real, unedited payment receipt.</label></div>
         <button class="btn btn-success w-100 fw-bold">Submit daily savings</button>
       </div>
     </form>
@@ -486,21 +502,35 @@ button,a{font-family:inherit;touch-action:manipulation}
       <div class="modal-body">
         <div class="alert alert-warning small"><h6 class="fw-bold mb-2"><i class="fa-solid fa-credit-card"></i> Pay before submitting</h6>
           <strong>Account name:</strong> Rescue Jah Ventures<br><strong>Bank:</strong> UBA<br><strong>Account number:</strong> 1030444628<hr class="my-2">After payment, upload your real payment receipt below.</div>
-        <div class="alert alert-secondary small"><i class="fa-solid fa-lock"></i> <strong>Locked savings.</strong> You cannot withdraw this money until the number of weeks you choose is over. The lock starts when your payment is approved.</div>
         <div class="mb-2"><label>Username</label><input type="text" class="form-control" value="{{ request.user.username }}" readonly></div>
         <div class="mb-2"><label>Date</label><input type="date" name="date" class="form-control" required></div>
-        <div class="mb-2"><label>Weeks locked</label><select name="weeks" class="form-select" required>
-          <option value="" selected disabled>Select weeks</option>
-          <option value="1">1 week</option><option value="2">2 weeks</option><option value="3">3 weeks</option><option value="4">4 weeks</option><option value="5">5 weeks</option></select></div>
+        <div class="mb-2">
+          <div class="form-check form-switch mb-2">
+            <input class="form-check-input lock-toggle" type="checkbox" name="lock_enabled" value="yes" id="weeklyLockOn" data-target="weeklyLockBox">
+            <label class="form-check-label fw-bold" for="weeklyLockOn">Lock this saving (optional)</label>
+          </div>
+          <div id="weeklyLockBox" hidden>
+            <select name="lock_months" class="form-select mb-2">
+              <option value="">Months to lock</option>
+              <option value="1">1 month</option><option value="2">2 months</option><option value="3">3 months</option><option value="4">4 months</option>
+              <option value="5">5 months</option><option value="6">6 months</option><option value="7">7 months</option><option value="8">8 months</option>
+              <option value="9">9 months</option><option value="10">10 months</option><option value="11">11 months</option><option value="12">12 months</option>
+            </select>
+            <div class="alert alert-secondary small mb-2"><i class="fa-solid fa-lock"></i> Locked money cannot be withdrawn until the lock ends. Unlocking early costs a {{ unlock_fee_percent|default:5 }}% fee paid to RescueJah. The lock starts when your payment is approved.</div>
+          </div>
+        </div>
         <div class="mb-2"><label class="fw-bold">Amount (minimum ₦5000)</label><input type="number" name="amount" id="weeklyAmount" min="5000" value="5000" class="form-control" required oninput="calculateWeekly()"></div>
         <div class="alert alert-primary py-2 small">4% commission: <strong>₦<span id="weeklyCommission">0.00</span></strong></div>
-        <div class="mb-2"><label class="fw-bold">Upload real payment receipt</label>
-          <div class="alert alert-info small mb-2">Upload your actual bank/app receipt. Fake screenshots, edited images or chats will be rejected. JPG, PNG or WEBP, max 5MB.</div>
-          <input type="file" name="screenshot" class="form-control" accept="image/png,image/jpeg,image/webp" required></div>
-        <div class="mb-2"><label class="fw-bold">Session ID or Transaction No.</label><input type="text" name="bank_reference" class="form-control" placeholder="Paste it from your receipt" required><div class="form-text">Use whichever your receipt shows.</div></div>
+        <div class="mb-2">
+          <label class="fw-bold">Upload real payment receipt</label>
+          <div class="alert alert-info small mb-2">Upload your original bank/app receipt (JPG, PNG or WEBP, max 5MB). We read the reference, amount, date and account from it automatically. Fake, edited or reused receipts are flagged or rejected.</div>
+          <input type="file" name="screenshot" class="form-control receipt-file" accept="image/png,image/jpeg,image/webp" required>
+          <div class="form-text receipt-info"></div>
+        </div>
       </div>
       <div class="modal-footer">
         <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="payment_confirmed" value="yes" required><label class="form-check-label small">I confirm that I have transferred the money to the account above.</label></div>
+        <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="receipt_confirmed" value="yes" required><label class="form-check-label small">I confirm this is my real, unedited payment receipt.</label></div>
         <button class="btn btn-primary w-100 fw-bold">Submit weekly savings</button>
       </div>
     </form>
@@ -515,23 +545,35 @@ button,a{font-family:inherit;touch-action:manipulation}
       <div class="modal-body">
         <div class="alert alert-warning small"><h6 class="fw-bold mb-2"><i class="fa-solid fa-credit-card"></i> Pay before submitting</h6>
           <strong>Account name:</strong> Rescue Jah Ventures<br><strong>Bank:</strong> UBA<br><strong>Account number:</strong> 1030444628<hr class="my-2">After payment, upload your real payment receipt below.</div>
-        <div class="alert alert-secondary small"><i class="fa-solid fa-lock"></i> <strong>Locked savings.</strong> You cannot withdraw this money until the number of months you choose is over. The lock starts when your payment is approved.</div>
         <div class="mb-2"><label>Username</label><input type="text" class="form-control" value="{{ request.user.username }}" readonly></div>
         <div class="mb-2"><label>Date</label><input type="date" name="date" class="form-control" required></div>
-        <div class="mb-2"><label>Months locked</label><select name="months" class="form-select" required>
-          <option value="" selected disabled>Select months</option>
-          <option value="1">1 month</option><option value="2">2 months</option><option value="3">3 months</option><option value="4">4 months</option>
-          <option value="5">5 months</option><option value="6">6 months</option><option value="7">7 months</option><option value="8">8 months</option>
-          <option value="9">9 months</option><option value="10">10 months</option><option value="11">11 months</option><option value="12">12 months</option></select></div>
+        <div class="mb-2">
+          <div class="form-check form-switch mb-2">
+            <input class="form-check-input lock-toggle" type="checkbox" name="lock_enabled" value="yes" id="monthlyLockOn" data-target="monthlyLockBox">
+            <label class="form-check-label fw-bold" for="monthlyLockOn">Lock this saving (optional)</label>
+          </div>
+          <div id="monthlyLockBox" hidden>
+            <select name="lock_months" class="form-select mb-2">
+              <option value="">Months to lock</option>
+              <option value="1">1 month</option><option value="2">2 months</option><option value="3">3 months</option><option value="4">4 months</option>
+              <option value="5">5 months</option><option value="6">6 months</option><option value="7">7 months</option><option value="8">8 months</option>
+              <option value="9">9 months</option><option value="10">10 months</option><option value="11">11 months</option><option value="12">12 months</option>
+            </select>
+            <div class="alert alert-secondary small mb-2"><i class="fa-solid fa-lock"></i> Locked money cannot be withdrawn until the lock ends. Unlocking early costs a {{ unlock_fee_percent|default:5 }}% fee paid to RescueJah. The lock starts when your payment is approved.</div>
+          </div>
+        </div>
         <div class="mb-2"><label class="fw-bold">Amount (minimum ₦10000)</label><input type="number" name="amount" id="monthlyAmount" min="10000" value="10000" class="form-control" required oninput="calculateMonthly()"></div>
         <div class="alert alert-warning py-2 small">5% commission: <strong>₦<span id="monthlyCommission">0.00</span></strong></div>
-        <div class="mb-2"><label class="fw-bold">Upload real payment receipt</label>
-          <div class="alert alert-info small mb-2">Upload your original receipt. Edited images, fake proofs and chats will be rejected. JPG, PNG or WEBP, max 5MB.</div>
-          <input type="file" name="screenshot" class="form-control" accept="image/png,image/jpeg,image/webp" required></div>
-        <div class="mb-2"><label class="fw-bold">Session ID or Transaction No.</label><input type="text" name="bank_reference" class="form-control" placeholder="Paste it from your receipt" required><div class="form-text">Use whichever your receipt shows.</div></div>
+        <div class="mb-2">
+          <label class="fw-bold">Upload real payment receipt</label>
+          <div class="alert alert-info small mb-2">Upload your original bank/app receipt (JPG, PNG or WEBP, max 5MB). We read the reference, amount, date and account from it automatically. Fake, edited or reused receipts are flagged or rejected.</div>
+          <input type="file" name="screenshot" class="form-control receipt-file" accept="image/png,image/jpeg,image/webp" required>
+          <div class="form-text receipt-info"></div>
+        </div>
       </div>
       <div class="modal-footer">
         <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="payment_confirmed" value="yes" required><label class="form-check-label small">I confirm that I have transferred the money to the account above.</label></div>
+        <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="receipt_confirmed" value="yes" required><label class="form-check-label small">I confirm this is my real, unedited payment receipt.</label></div>
         <button class="btn btn-warning w-100 fw-bold">Submit monthly savings</button>
       </div>
     </form>
@@ -566,6 +608,39 @@ button,a{font-family:inherit;touch-action:manipulation}
     </form>
   </div></div>
 </div>
+
+<!-- ============ UNLOCK / LOCK A SAVING ============ -->
+<div class="modal fade" id="unlockModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content">
+  <form method="POST" action="">{% csrf_token %}
+    <div class="modal-header bg-warning"><h6 class="fw-bold mb-0"><i class="fa-solid fa-lock-open"></i> Unlock savings</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <p class="small mb-2">Locked until <strong id="ulUntil"></strong>. Unlocking now charges a fee paid to RescueJah.</p>
+      <div class="lockbox mb-0">
+        <div class="lr"><span>Amount</span><span id="ulAmt"></span></div>
+        <div class="lr"><span>Fee (<span id="ulPct"></span>%)</span><span id="ulFee"></span></div>
+        <div class="lr"><span>You can withdraw</span><span id="ulNet"></span></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-warning w-100 fw-bold">Unlock and pay fee</button></div>
+  </form>
+</div></div></div>
+
+<div class="modal fade" id="lockModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content">
+  <form method="POST" action="">{% csrf_token %}
+    <div class="modal-header bg-success text-white"><h6 class="fw-bold mb-0"><i class="fa-solid fa-lock"></i> Lock savings</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <label class="fw-bold mb-1">Months to lock</label>
+      <select name="lock_months" class="form-select" required>
+        <option value="" selected disabled>Select months</option>
+        <option value="1">1 month</option><option value="2">2 months</option><option value="3">3 months</option><option value="4">4 months</option>
+        <option value="5">5 months</option><option value="6">6 months</option><option value="7">7 months</option><option value="8">8 months</option>
+        <option value="9">9 months</option><option value="10">10 months</option><option value="11">11 months</option><option value="12">12 months</option>
+      </select>
+      <div class="form-text mt-2">Unlocking before the lock ends costs a {{ unlock_fee_percent|default:5 }}% fee.</div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-success w-100 fw-bold">Lock now</button></div>
+  </form>
+</div></div></div>
 
 <!-- ============ NOTIFICATIONS ============ -->
 <div class="modal fade" id="notificationModal" tabindex="-1" aria-hidden="true">
@@ -650,7 +725,7 @@ button,a{font-family:inherit;touch-action:manipulation}
   <div class="modal-header bg-success text-white"><h6 class="fw-bold mb-0">Savings details</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
   <div class="modal-body">
     <p><strong>Amount:</strong> ₦{{ tx.amount|floatformat:'2g' }}</p><p><strong>Plan:</strong> {{ tx.plan_type|title }}</p>
-    <p><strong>Duration:</strong> {{ tx.duration_display }}</p><p><strong>Commission:</strong> ₦{{ tx.commission|floatformat:'2g' }}</p>
+    <p><strong>Lock period:</strong> {% if tx.lock_months %}{{ tx.lock_months }} month{{ tx.lock_months|pluralize }}{% else %}No lock{% endif %}</p><p><strong>Commission:</strong> ₦{{ tx.commission|floatformat:'2g' }}</p>
     <p><strong>Status:</strong> {{ tx.status|title }}</p><p><strong>Date:</strong> {{ tx.created_at|date:"M d, Y H:i" }}</p>
     {% if tx.status == "approved" and tx.unlock_date %}
       {% if tx.is_locked %}
@@ -659,9 +734,16 @@ button,a{font-family:inherit;touch-action:manipulation}
       <p><strong>Lock:</strong> 🔓 Unlocked since {{ tx.unlock_date|date:"M d, Y" }}</p>
       {% endif %}
     {% elif tx.status == "pending" %}
-      <p><strong>Lock:</strong> Starts when approved ({{ tx.duration_display }})</p>
+      <p><strong>Lock:</strong> {% if tx.lock_months %}Starts when approved ({{ tx.lock_months }} month{{ tx.lock_months|pluralize }}){% else %}Not locked{% endif %}</p>
     {% endif %}
-    {% if tx.bank_reference %}<p><strong>Session ID / Transaction No.:</strong> {{ tx.bank_reference }}</p>{% endif %}
+    {% if tx.status == "approved" %}
+      {% if tx.is_locked %}
+      <button type="button" class="btn btn-outline-danger btn-sm w-100 mb-2 js-unlock" data-action="{% url 'unlock_saving' tx.id %}" data-amount="{{ tx.amount }}" data-until="{{ tx.unlock_date|date:'M d, Y' }}"><i class="fa-solid fa-lock-open"></i> Unlock now ({{ unlock_fee_percent|default:5 }}% fee)</button>
+      {% elif tx.can_lock %}
+      <button type="button" class="btn btn-outline-success btn-sm w-100 mb-2 js-lock" data-action="{% url 'lock_saving' tx.id %}"><i class="fa-solid fa-lock"></i> Lock this saving</button>
+      {% endif %}
+    {% endif %}
+    {% if tx.bank_reference %}<p><strong>Reference (read from receipt):</strong> {{ tx.bank_reference }}</p>{% endif %}
     {% if tx.receipt_flagged and tx.status == "pending" %}<div class="alert alert-warning small" style="white-space:pre-line">⚠️ {{ tx.receipt_flag_reasons }}</div>{% endif %}
     {% if tx.screenshot %}<img src="{{ tx.screenshot.url }}" class="img-fluid rounded mt-2" alt="Receipt">{% endif %}
   </div>
@@ -767,6 +849,52 @@ function calculateCommission(amountId, outId, rate){
 function calculateDaily(){ calculateCommission("dailyAmount","dailyCommission",0.0322); }
 function calculateWeekly(){ calculateCommission("weeklyAmount","weeklyCommission",0.04); }
 function calculateMonthly(){ calculateCommission("monthlyAmount","monthlyCommission",0.05); }
+
+/* optional lock switch on each savings plan */
+var UNLOCK_FEE = {{ unlock_fee_percent|default:5 }};
+document.querySelectorAll(".lock-toggle").forEach(function(t){
+  t.addEventListener("change", function(){
+    var box = document.getElementById(t.dataset.target), sel = box.querySelector("select");
+    box.hidden = !t.checked; sel.required = t.checked;
+    if(!t.checked){ sel.value = ""; }
+  });
+});
+
+/* receipt upload: size check + "reading" state on submit */
+document.querySelectorAll(".receipt-file").forEach(function(inp){
+  var info = inp.parentNode.querySelector(".receipt-info"), form = inp.closest("form");
+  inp.addEventListener("change", function(){
+    var f = inp.files[0];
+    if(!f){ info.textContent = ""; return; }
+    if(f.size > 5*1024*1024){ alert("Receipt is larger than 5MB."); inp.value = ""; info.textContent = ""; return; }
+    info.textContent = "Selected: " + f.name;
+  });
+  form.addEventListener("submit", function(){
+    var b = form.querySelector('.modal-footer button:not([type="button"])');
+    if(b){ setTimeout(function(){ b.disabled = true; b.textContent = "Reading receipt…"; }, 0); }
+  });
+});
+
+/* lock / unlock popups (opened from the saving detail popup) */
+function money(n){ return "₦" + (parseFloat(n)||0).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+document.addEventListener("click", function(e){
+  var b = e.target.closest(".js-unlock, .js-lock");
+  if(!b){ return; }
+  var unlock = b.classList.contains("js-unlock");
+  var m = document.getElementById(unlock ? "unlockModal" : "lockModal");
+  m.querySelector("form").action = b.dataset.action;
+  if(unlock){
+    var a = parseFloat(b.dataset.amount)||0, fee = a*UNLOCK_FEE/100;
+    document.getElementById("ulUntil").textContent = b.dataset.until;
+    document.getElementById("ulPct").textContent = UNLOCK_FEE;
+    document.getElementById("ulAmt").textContent = money(a);
+    document.getElementById("ulFee").textContent = "-" + money(fee);
+    document.getElementById("ulNet").textContent = money(a - fee);
+  }
+  function go(){ bootstrap.Modal.getOrCreateInstance(m).show(); }
+  var open = document.querySelector(".modal.show");
+  if(open){ open.addEventListener("hidden.bs.modal", go, {once:true}); bootstrap.Modal.getInstance(open).hide(); } else { go(); }
+});
 
 /* inactivity timer (10 min) */
 var inactivityTimer, maxInactiveTime = 600000;
