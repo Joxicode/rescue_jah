@@ -2,12 +2,13 @@
 # IMPORTS
 # =====================================================
 
+import csv
 import secrets
 import traceback
 import uuid
 from calendar import monthrange
 from collections import defaultdict
-from datetime import timedelta
+from datetime import datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from functools import wraps
 from io import BytesIO
@@ -21,7 +22,7 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.core.cache import cache
 from django.db import transaction
 from django.db.models import Case, IntegerField, Q, Sum, Value, When
-from django.http import FileResponse, JsonResponse
+from django.http import FileResponse, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -51,8 +52,10 @@ from .models import (
     News,
     MonthlyReport,
     Notification,
+    Expense,
 )
 from .receipt_check import analyze_receipt, ReceiptError
+from .receipt_reader import read_text, find_reference, reader_flags
 
 User = get_user_model()
 
@@ -82,6 +85,17 @@ MAX_RECEIPT_BYTES = 5 * 1024 * 1024
 HISTORY_LIMIT = 60          # newest records shown per list on the client dashboard
 QUEUE_LIMIT = 150           # newest records shown per queue on owner / admin dashboards
 CLIENT_RECORD_LIMIT = 50    # records shown per client inside the admin dashboard
+LEDGER_LIMIT = 300          # statement rows shown on the owner Finance tab
+
+# Fee charged (as a % of the saving) when a client unlocks a saving early.
+# Change it by adding UNLOCK_FEE_PERCENT = 5 to settings.py, or leave it at 5.
+UNLOCK_FEE_PERCENT = Decimal(str(getattr(settings, "UNLOCK_FEE_PERCENT", 5)))
+
+# Longest lock a client can choose, in months.
+MAX_LOCK_MONTHS = 12
+
+# The account clients pay into. A real receipt should show this number.
+COMPANY_ACCOUNT = "1030444628"
 
 # Old password-reset-code notifications are hidden from every notification list.
 HIDDEN_NOTE_WORD = "password reset"
@@ -174,8 +188,18 @@ def add_months(start, months):
 def unlock_date_for(tx, start):
     """
     The date a savings payment unlocks, counted from the day it is approved.
-    3 days / 2 weeks / 6 months, whatever the client chose.
+
+    New savings: only locked when the client chose a lock, and the lock is
+    counted in months (lock_months).
+    Older savings (made before month locks) still use their days / weeks / months.
     """
+    if tx.lock_months:
+        return add_months(start, tx.lock_months)
+
+    # no lock chosen and no older duration: this saving is not locked
+    if not (tx.days or tx.weeks or tx.months):
+        return None
+
     plan = plan_of(tx)
 
     if plan == "daily":
@@ -196,7 +220,8 @@ def savings_position(user, plan, today):
     be withdrawn today.
 
     A saving is locked while its unlock_date is still in the future.
-    Savings with no unlock_date (older ones) are not locked.
+    Savings with no unlock_date are not locked.
+    Unlock fees paid by the client are taken off the balance like a withdrawal.
     """
     approved = Transaction.objects.filter(
         user=user,
@@ -210,7 +235,7 @@ def savings_position(user, plan, today):
     withdrawn = total_of(
         Transaction.objects.filter(
             user=user,
-            txn_type="withdraw",
+            txn_type__in=["withdraw", "unlock_fee"],
             plan_type=plan,
             status="approved",
         )
@@ -527,6 +552,151 @@ def financial_totals():
     }
 
 
+# ---------- finance statement (owner and admin) ----------
+
+def parse_day(text, fallback):
+    """A date from 'YYYY-MM-DD' text, or the fallback when it is empty / wrong."""
+    try:
+        return datetime.strptime((text or "").strip(), "%Y-%m-%d").date()
+    except ValueError:
+        return fallback
+
+
+def finance_period(request):
+    """The From / To dates picked on the Finance tab (default: this month so far)."""
+    today = today_date()
+
+    start = parse_day(request.GET.get("from"), today.replace(day=1))
+    end = parse_day(request.GET.get("to"), today)
+
+    if end < start:
+        start, end = end, start
+
+    return start, end
+
+
+def finance_summary(start, end, with_expenses):
+    """
+    Money in, money out, income and profit for a period.
+
+    Money in   = approved savings payments.
+    Money out  = withdrawals paid + loans disbursed (+ expenses, owner only).
+    Income     = commission on approved savings + unlock fees kept.
+    Net profit = income - expenses (a negative number is a loss).
+    """
+    span = (start, end)
+
+    savings = Transaction.objects.filter(
+        txn_type="saving", status="approved", created_at__date__range=span
+    )
+
+    savings_in = total_of(savings)
+    commission = total_of(savings, "commission")
+
+    unlock_fees = total_of(
+        Transaction.objects.filter(
+            txn_type="unlock_fee", status="approved", created_at__date__range=span
+        )
+    )
+
+    withdrawals_out = total_of(
+        WithdrawalRequest.objects.filter(status="paid", created_at__date__range=span)
+    )
+
+    loans_out = total_of(
+        LoanRequest.objects.filter(status="disbursed", created_at__date__range=span)
+    )
+
+    expenses = Decimal("0.00")
+
+    if with_expenses:
+        expenses = total_of(Expense.objects.filter(created_at__date__range=span))
+
+    money_in = savings_in
+    money_out = withdrawals_out + loans_out + expenses
+    income = commission + unlock_fees
+
+    return {
+        "savings_in": savings_in,
+        "withdrawals_out": withdrawals_out,
+        "loans_out": loans_out,
+        "expenses": expenses,
+        "money_in": money_in,
+        "money_out": money_out,
+        "net_cash": money_in - money_out,
+        "commission": commission,
+        "unlock_fees": unlock_fees,
+        "income": income,
+        "net_profit": income - expenses,
+    }
+
+
+def finance_ledger(start, end, with_expenses):
+    """Every money movement in the period as statement rows, newest first."""
+    span = (start, end)
+    rows = []
+
+    for tx in (
+        Transaction.objects
+        .filter(txn_type="saving", status="approved", created_at__date__range=span)
+        .select_related("user", "card")
+    ):
+        rows.append({
+            "date": local_date(tx.created_at),
+            "kind": "Savings",
+            "description": f"{tx.user.username} · {(plan_of(tx) or 'saving').title()} savings",
+            "money_in": tx.amount,
+            "money_out": None,
+        })
+
+    for w in WithdrawalRequest.objects.filter(
+        status="paid", created_at__date__range=span
+    ).select_related("user"):
+        rows.append({
+            "date": local_date(w.created_at),
+            "kind": "Withdrawal",
+            "description": f"{w.user.username} · {w.bank_name or '-'}",
+            "money_in": None,
+            "money_out": w.amount,
+        })
+
+    for loan in LoanRequest.objects.filter(
+        status="disbursed", created_at__date__range=span
+    ).select_related("user"):
+        rows.append({
+            "date": local_date(loan.created_at),
+            "kind": "Loan",
+            "description": f"{loan.user.username} · loan paid out",
+            "money_in": None,
+            "money_out": loan.amount,
+        })
+
+    for fee in Transaction.objects.filter(
+        txn_type="unlock_fee", status="approved", created_at__date__range=span
+    ).select_related("user"):
+        rows.append({
+            "date": local_date(fee.created_at),
+            "kind": "Unlock fee",
+            "description": f"{fee.user.username} · fee kept as income: ₦{fee.amount:,.2f}",
+            "money_in": None,
+            "money_out": None,
+        })
+
+    if with_expenses:
+        for e in Expense.objects.filter(created_at__date__range=span):
+            rows.append({
+                "date": local_date(e.created_at),
+                "kind": "Expense",
+                "description": f"{e.category + ' · ' if e.category else ''}{e.description}",
+                "money_in": None,
+                "money_out": e.amount,
+            })
+
+    rows.sort(key=lambda r: r["date"], reverse=True)
+
+    return rows
+
+
 def queue_data():
     """The three approval queues plus the counts shown on the sidebar badges."""
 
@@ -558,8 +728,8 @@ def queue_data():
 def approve_saving_payment(tx_id, approver, title):
     """
     Approves a pending savings payment: sets commission, credits the wallet,
-    starts the savings lock and notifies the client. The row is locked so it
-    can only be credited once.
+    starts the savings lock (if the client chose one) and notifies the client.
+    The row is locked so it can only be credited once.
     Returns (True, text) or (False, text).
     """
     with transaction.atomic():
@@ -652,6 +822,35 @@ def delete_rejected_saving(tx_id):
     tx.delete()
 
     return True, f"Savings record of ₦{amount:,.2f} for {name} was deleted."
+
+
+# ---------- receipt reading ----------
+
+def read_receipt(upload, amount=None, exclude_id=None):
+    """
+    Reads a receipt and returns (check, reference).
+
+    The client no longer types the Session ID / Transaction No. The words on
+    the receipt image are read (receipt_reader.py) and the bank reference found
+    there goes through the usual checks (reused reference, made-up reference,
+    impossible session-ID date).
+
+    The receipt is also flagged for staff when the reader finds no reference,
+    the amount does not match, or the Rescue Jah account number is missing.
+    With no OCR_SPACE_API_KEY set the reader is off and nothing extra is flagged.
+    """
+    text = read_text(upload)
+
+    reference = find_reference(text or "")
+
+    if exclude_id is None:
+        check = analyze_receipt(upload, reference)
+    else:
+        check = analyze_receipt(upload, reference, exclude_id=exclude_id)
+
+    check["soft"].extend(reader_flags(text, amount, reference, COMPANY_ACCOUNT))
+
+    return check, (reference or None)
 
 
 # =====================================================
@@ -1114,6 +1313,19 @@ def dashboard(request):
     locked_total = sum((p["locked"] for p in positions.values()), Decimal("0.00"))
     available_total = sum((p["available"] for p in positions.values()), Decimal("0.00"))
 
+    # an approved saving that is not locked can be locked, as long as that
+    # plan still has this much money available
+    for tx in savings_transactions:
+
+        plan = plan_of(tx)
+
+        tx.can_lock = (
+            tx.status == "approved"
+            and not tx.is_locked
+            and plan in positions
+            and positions[plan]["available"] >= tx.amount
+        )
+
     total_savings = total_of(approved_savings)
 
     total_withdrawn = total_of(withdrawal_qs.filter(status__in=["approved", "paid"]))
@@ -1184,6 +1396,7 @@ def dashboard(request):
         "monthly_pos": positions["monthly"],
         "locked_total": locked_total,
         "available_total": available_total,
+        "unlock_fee_percent": format(UNLOCK_FEE_PERCENT, "f"),
 
         "total_withdrawn": total_withdrawn,
         "total_borrowed": total_borrowed,
@@ -1452,18 +1665,26 @@ def request_deposit(request):
         )
         return redirect("dashboard")
 
-    # ---------- duration ----------
+    # ---------- optional lock (months) ----------
 
-    count = to_int(request.POST.get(rule["unit"]))
+    lock_months = None
 
-    if count is None or not 1 <= count <= rule["max"]:
-        messages.error(request, "Please choose a valid savings duration.")
-        return redirect("dashboard")
+    if request.POST.get("lock_enabled") == "yes":
+
+        lock_months = to_int(request.POST.get("lock_months"))
+
+        if lock_months is None or not 1 <= lock_months <= MAX_LOCK_MONTHS:
+            messages.error(request, "Please choose how many months to lock this saving.")
+            return redirect("dashboard")
 
     # ---------- confirmation ----------
 
     if request.POST.get("payment_confirmed") != "yes":
         messages.error(request, "Please confirm payment before submitting.")
+        return redirect("dashboard")
+
+    if request.POST.get("receipt_confirmed") != "yes":
+        messages.error(request, "Please confirm that your receipt is real.")
         return redirect("dashboard")
 
     # ---------- receipt ----------
@@ -1476,15 +1697,9 @@ def request_deposit(request):
         messages.error(request, "Receipt is too large. Maximum size is 5MB.")
         return redirect("dashboard")
 
-    # Session ID or Transaction No. from the receipt
-    bank_reference = request.POST.get("bank_reference", "").strip()
-
-    if not bank_reference:
-        messages.error(request, "Enter the Session ID or Transaction No. from your receipt.")
-        return redirect("dashboard")
-
+    # the Session ID / Transaction No. is read from the receipt itself
     try:
-        check = analyze_receipt(screenshot, bank_reference)
+        check, bank_reference = read_receipt(screenshot, amount)
     except ReceiptError as e:
         messages.error(request, str(e))
         return redirect("dashboard")
@@ -1505,9 +1720,7 @@ def request_deposit(request):
             amount=amount,
             plan_type=plan_type,
             commission=commission_for(plan_type, amount),
-            days=count if plan_type == "daily" else None,
-            weeks=count if plan_type == "weekly" else None,
-            months=count if plan_type == "monthly" else None,
+            lock_months=lock_months,
             screenshot=screenshot,
             bank_reference=bank_reference,
             receipt_hash=check["sha"],
@@ -1530,15 +1743,183 @@ def request_deposit(request):
 
     flag_note = " ⚠️ Receipt flagged." if check["soft"] else ""
 
+    lock_note = f" Locked for {lock_months} month(s)." if lock_months else ""
+
     notify_staff(
         "💰 New Savings Payment",
         f"{request.user.username} submitted ₦{amount:,.2f} "
-        f"{plan_type} savings payment.{flag_note}",
+        f"{plan_type} savings payment.{lock_note}{flag_note}",
     )
 
     messages.success(
         request,
         "Savings payment submitted and awaiting verification.",
+    )
+
+    return redirect("dashboard")
+
+
+# =====================================================
+# 🔒 LOCK / UNLOCK A SAVING (client)
+# =====================================================
+
+@login_required
+def lock_saving(request, pk):
+    """Locks an approved saving for 1 to 12 months, counted from today."""
+
+    if request.method != "POST":
+        return redirect("dashboard")
+
+    if request.user.is_staff:
+        return back_to_dashboard(request)
+
+    months = to_int(request.POST.get("lock_months"))
+
+    if months is None or not 1 <= months <= MAX_LOCK_MONTHS:
+        messages.error(request, "Please choose how many months to lock.")
+        return redirect("dashboard")
+
+    today = today_date()
+    error = None
+    unlock_on = None
+
+    with transaction.atomic():
+
+        # lock the client row so two requests cannot change the same savings
+        person = User.objects.select_for_update().get(pk=request.user.pk)
+
+        tx = (
+            Transaction.objects
+            .select_for_update(of=("self",))
+            .filter(pk=pk, user=person, txn_type="saving", status="approved")
+            .first()
+        )
+
+        if tx is None:
+            error = "Savings record not found."
+
+        elif tx.unlock_date and tx.unlock_date > today:
+            error = "This saving is already locked."
+
+        else:
+
+            position = savings_position(person, plan_of(tx), today)
+
+            if position["available"] < tx.amount:
+                error = "This money is no longer available to lock."
+            else:
+                unlock_on = add_months(today, months)
+
+                tx.lock_months = months
+                tx.unlock_date = unlock_on
+                tx.save(update_fields=["lock_months", "unlock_date"])
+
+    if error:
+        messages.error(request, error)
+        return redirect("dashboard")
+
+    messages.success(
+        request,
+        f"Saving locked for {months} month{'s' if months != 1 else ''}. "
+        f"It unlocks on {unlock_on:%b %d, %Y}.",
+    )
+
+    return redirect("dashboard")
+
+
+@login_required
+def unlock_saving(request, pk):
+    """
+    Unlocks a locked saving before its unlock date.
+    A fee (UNLOCK_FEE_PERCENT of the saving) is taken from the client's wallet
+    and kept by the company as income.
+    """
+
+    if request.method != "POST":
+        return redirect("dashboard")
+
+    if request.user.is_staff:
+        return back_to_dashboard(request)
+
+    today = today_date()
+    error = None
+    fee = Decimal("0.00")
+    plan = ""
+
+    with transaction.atomic():
+
+        person = User.objects.select_for_update().get(pk=request.user.pk)
+
+        tx = (
+            Transaction.objects
+            .select_for_update(of=("self",))
+            .filter(pk=pk, user=person, txn_type="saving", status="approved")
+            .first()
+        )
+
+        if tx is None:
+            error = "Savings record not found."
+
+        elif not (tx.unlock_date and tx.unlock_date > today):
+            error = "This saving is not locked."
+
+        else:
+
+            plan = plan_of(tx)
+
+            fee = (tx.amount * UNLOCK_FEE_PERCENT / Decimal("100")).quantize(Decimal("0.01"))
+
+            position = savings_position(person, plan, today)
+
+            wallet = person.wallet_balance or Decimal("0.00")
+
+            if fee > wallet or fee > position["balance"]:
+                error = "You do not have enough balance to pay the unlock fee."
+
+            else:
+
+                tx.unlock_date = today
+                tx.save(update_fields=["unlock_date"])
+
+                Transaction.objects.create(
+                    user=person,
+                    txn_type="unlock_fee",
+                    amount=fee,
+                    plan_type=plan,
+                    reference=(
+                        f"UF-{timezone.now().strftime('%Y%m%d%H%M%S')}"
+                        f"-{person.id}-{uuid.uuid4().hex[:6]}"
+                    ),
+                    status="approved",
+                    is_verified=True,
+                    notes=f"Unlock fee for saving #{tx.pk}",
+                )
+
+                person.wallet_balance = wallet - fee
+                person.save(update_fields=["wallet_balance"])
+
+                Notification.objects.create(
+                    user=person,
+                    title="🔓 Savings Unlocked",
+                    message=(
+                        f"Your {plan} saving of ₦{tx.amount:,.2f} is now unlocked.\n\n"
+                        f"Unlock fee ({format(UNLOCK_FEE_PERCENT, 'f')}%): ₦{fee:,.2f}"
+                    ),
+                )
+
+    if error:
+        messages.error(request, error)
+        return redirect("dashboard")
+
+    notify_staff(
+        "🔓 Savings Unlocked Early",
+        f"{request.user.username} unlocked a {plan} saving early. "
+        f"Fee collected: ₦{fee:,.2f}.",
+    )
+
+    messages.success(
+        request,
+        f"Saving unlocked. A fee of ₦{fee:,.2f} was deducted.",
     )
 
     return redirect("dashboard")
@@ -1568,10 +1949,12 @@ def replace_receipt(request, pk):
         messages.error(request, "Receipt is too large. Maximum size is 5MB.")
         return redirect("dashboard")
 
-    ref = request.POST.get("bank_reference", "").strip()
+    if request.POST.get("receipt_confirmed") != "yes":
+        messages.error(request, "Please confirm that your receipt is real.")
+        return redirect("dashboard")
 
     try:
-        check = analyze_receipt(f, ref, exclude_id=tx.pk)
+        check, ref = read_receipt(f, tx.amount, exclude_id=tx.pk)
     except ReceiptError as e:
         messages.error(request, str(e))
         return redirect("dashboard")
@@ -1745,6 +2128,10 @@ def admin_dashboard(request):
 
     notifications = list(notification_qs[:100])
 
+    # ---------- finance summary for the Reports tab (no expenses or profit) ----------
+
+    fin_start, fin_end = finance_period(request)
+
     context = {
         "users": clients,
         "total_users": len(clients),
@@ -1752,6 +2139,10 @@ def admin_dashboard(request):
 
         "notifications": notifications,
         "unread_notifications": unread_notifications,
+
+        "fin": finance_summary(fin_start, fin_end, with_expenses=False),
+        "fin_from": fin_start.isoformat(),
+        "fin_to": fin_end.isoformat(),
     }
 
     context.update(financial_totals())
@@ -1825,6 +2216,10 @@ def owner_dashboard(request):
 
     pending_admins = [a for a in admin_users if not a.is_active]
 
+    # ---------- finance tab ----------
+
+    fin_start, fin_end = finance_period(request)
+
     context = {
         "clients": clients,
         "admin_users": admin_users,
@@ -1833,6 +2228,15 @@ def owner_dashboard(request):
         "total_clients": len(clients),
         "total_admins": len(admin_users),
         "active_clients_today": active_clients_today,
+
+        "total_unlock_fees": total_of(
+            Transaction.objects.filter(txn_type="unlock_fee", status="approved")
+        ),
+
+        "fin": finance_summary(fin_start, fin_end, with_expenses=True),
+        "fin_from": fin_start.isoformat(),
+        "fin_to": fin_end.isoformat(),
+        "ledger": finance_ledger(fin_start, fin_end, with_expenses=True)[:LEDGER_LIMIT],
     }
 
     context.update(financial_totals())
@@ -2011,6 +2415,34 @@ def owner_send_notification(request):
         return redirect("owner_dashboard")
 
     return render(request, "savings/owner_notify.html")
+
+
+@login_required
+@user_passes_test(is_owner)
+@post_only
+def owner_add_expense(request):
+    """Records a business expense so it shows in the owner's finance statement."""
+
+    category = request.POST.get("category", "").strip()[:50]
+    description = request.POST.get("description", "").strip()[:255]
+    amount = to_amount(request.POST.get("amount"))
+    day = parse_day(request.POST.get("date"), today_date())
+
+    if not description or amount is None or amount <= 0:
+        messages.error(request, "Enter a description and a valid amount.")
+        return redirect("owner_dashboard")
+
+    Expense.objects.create(
+        category=category,
+        description=description,
+        amount=amount,
+        recorded_by=request.user,
+        created_at=datetime.combine(day, timezone.now().time()),
+    )
+
+    messages.success(request, f"Expense of ₦{amount:,.2f} saved.")
+
+    return redirect("owner_dashboard")
 
 
 # =====================================================
@@ -2507,6 +2939,141 @@ def generate_monthly_report(request):
     response = FileResponse(buffer, content_type="application/pdf")
 
     response["Content-Disposition"] = f'inline; filename="{filename}"'
+
+    return response
+
+
+# =====================================================
+# 📄 FINANCIAL STATEMENT DOWNLOAD (PDF or Excel CSV)
+# =====================================================
+
+@login_required
+@user_passes_test(is_admin_or_owner)
+def download_financial_statement(request):
+    """
+    Money in, money out, income and a full statement for the chosen dates.
+    The owner's statement also has expenses and profit / loss.
+    An admin's statement has no expenses or profit.
+    """
+
+    start, end = finance_period(request)
+
+    owner = request.user.is_superuser
+
+    fin = finance_summary(start, end, with_expenses=owner)
+    ledger = finance_ledger(start, end, with_expenses=owner)
+
+    summary_rows = [
+        ("Money in (savings)", fin["money_in"]),
+        ("Withdrawals paid", fin["withdrawals_out"]),
+        ("Loans paid out", fin["loans_out"]),
+    ]
+
+    if owner:
+        summary_rows.append(("Expenses", fin["expenses"]))
+
+    summary_rows += [
+        ("Money out", fin["money_out"]),
+        ("Cash position (in - out)", fin["net_cash"]),
+        ("Commission income", fin["commission"]),
+        ("Unlock fee income", fin["unlock_fees"]),
+    ]
+
+    if owner:
+        summary_rows.append(
+            ("Net profit" if fin["net_profit"] >= 0 else "Net loss", fin["net_profit"])
+        )
+
+    filename = f"financial_statement_{start}_to_{end}"
+
+    # ---------- Excel (CSV) ----------
+
+    if request.GET.get("format", "csv").lower() != "pdf":
+
+        response = HttpResponse(content_type="text/csv; charset=utf-8")
+        response["Content-Disposition"] = f'attachment; filename="{filename}.csv"'
+
+        response.write("\ufeff")  # lets Excel show the text correctly
+
+        writer = csv.writer(response)
+
+        writer.writerow(["RESCUE JAH VENTURES - Financial statement"])
+        writer.writerow(["Period", f"{start} to {end}"])
+        writer.writerow([])
+
+        writer.writerow(["Summary", "Amount (NGN)"])
+        for label, value in summary_rows:
+            writer.writerow([label, f"{value:.2f}"])
+
+        writer.writerow([])
+        writer.writerow(["Date", "Type", "Details", "Money in (NGN)", "Money out (NGN)"])
+
+        for row in ledger:
+            writer.writerow([
+                row["date"],
+                row["kind"],
+                row["description"],
+                f"{row['money_in']:.2f}" if row["money_in"] else "",
+                f"{row['money_out']:.2f}" if row["money_out"] else "",
+            ])
+
+        return response
+
+    # ---------- PDF ----------
+
+    buffer = BytesIO()
+
+    pdf = SimpleDocTemplate(buffer, pagesize=A4)
+
+    styles = getSampleStyleSheet()
+
+    grid = TableStyle([
+        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+        ("BACKGROUND", (0, 0), (-1, 0), colors.lightgrey),
+        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 0), (-1, -1), 8),
+    ])
+
+    content = [
+        Paragraph("RESCUE JAH VENTURES", styles["Title"]),
+        Paragraph("Financial Statement", styles["Heading2"]),
+        Paragraph(f"Period: {start} to {end}", styles["Normal"]),
+        Paragraph(f"Generated: {today_date()}", styles["Normal"]),
+        Spacer(1, 16),
+    ]
+
+    summary_table = Table(
+        [["Summary", "Amount"]] + [[label, naira(value)] for label, value in summary_rows]
+    )
+    summary_table.setStyle(grid)
+
+    content.append(summary_table)
+    content.append(Spacer(1, 16))
+    content.append(Paragraph("Statement", styles["Heading3"]))
+
+    ledger_data = [["Date", "Type", "Details", "In", "Out"]]
+
+    for row in ledger:
+        ledger_data.append([
+            str(row["date"]),
+            row["kind"],
+            Paragraph(row["description"], styles["BodyText"]),
+            naira(row["money_in"]) if row["money_in"] else "",
+            naira(row["money_out"]) if row["money_out"] else "",
+        ])
+
+    ledger_table = Table(ledger_data, repeatRows=1, colWidths=[60, 60, 190, 80, 80])
+    ledger_table.setStyle(grid)
+
+    content.append(ledger_table)
+
+    pdf.build(content)
+
+    buffer.seek(0)
+
+    response = FileResponse(buffer, content_type="application/pdf")
+
+    response["Content-Disposition"] = f'attachment; filename="{filename}.pdf"'
 
     return response
 
