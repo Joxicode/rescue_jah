@@ -1124,19 +1124,7 @@ def login_view(request):
 
                 login(request, user)
 
-                response = redirect("dashboard")
-
-                # remembered so the Forgot Password page can fill in the username
-                response.set_cookie(
-                    "rj_last_user",
-                    user.username,
-                    max_age=60 * 60 * 24 * 180,
-                    secure=True,
-                    httponly=True,
-                    samesite="Lax",
-                )
-
-                return response
+                return redirect("dashboard")
 
             messages.error(request, "Your account does not have a valid role.")
 
