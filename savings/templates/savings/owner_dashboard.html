@@ -43,6 +43,7 @@ a{text-decoration:none}
 .st .ic{width:34px;height:34px;border-radius:11px;background:var(--gl);color:var(--gd);display:grid;place-items:center;margin-bottom:12px}
 .st small{color:var(--mu);font-weight:600}.st b{display:block;font-size:20px;font-weight:800;margin-top:2px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .st.hero{background:var(--gd);border-color:var(--gd);color:#fff}.st.hero small{color:#a7f3d0}.st.hero .ic{background:rgba(255,255,255,.15);color:#fff}
+.st.loss{background:#fef2f2;border-color:#fca5a5}
 .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
 .chips{display:flex;gap:6px;overflow-x:auto;max-width:100%}
 .chip{white-space:nowrap;border:1px solid var(--ln);background:#fff;border-radius:20px;padding:7px 13px;font-weight:700;font-size:12px;color:#475569;cursor:pointer}
@@ -78,13 +79,15 @@ a{text-decoration:none}
 .panel{background:#fff;border:1px solid var(--ln);border-radius:var(--r);padding:18px;margin-bottom:14px}
 .panel h3{font-size:16px;margin:0 0 10px}
 .form label{display:block;font-weight:700;margin:12px 0 6px}
-.form select,.form textarea{width:100%;border:1px solid var(--ln);border-radius:12px;padding:11px;font:inherit}
+.form select,.form textarea,.form input.srch{width:100%;border:1px solid var(--ln);border-radius:12px;padding:11px;font:inherit}
 .form textarea{min-height:140px;resize:vertical}
 .sub{font-weight:800;margin:18px 0 8px}
 .tw{overflow-x:auto}
 table.t{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
+table.t.slim{min-width:0}
 .t th{text-align:left;color:var(--mu);font-size:12px;padding:8px;border-bottom:1px solid var(--ln);white-space:nowrap}
 .t td{padding:10px 8px;border-bottom:1px solid var(--ln);vertical-align:middle}
+.t td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .t img{width:44px;height:44px;object-fit:cover;border-radius:8px}
 details.cl{background:#fff;border:1px solid var(--ln);border-radius:var(--r);margin-bottom:10px}
 details.cl summary{display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer;list-style:none}
@@ -111,6 +114,7 @@ details.cl .in{padding:0 14px 14px}
   <button type="button" class="nb" data-s="savings" data-t="Savings" onclick="show('savings',this)"><i class="fa-solid fa-piggy-bank"></i>Savings<span class="bd" id="bdSav" style="display:none">0</span></button>
   <button type="button" class="nb" data-s="withdrawals" data-t="Withdrawals" onclick="show('withdrawals',this)"><i class="fa-solid fa-money-bill-transfer"></i>Withdrawals{% if pending_withdrawals_count or approved_withdrawals_count %}<span class="bd">{{ pending_withdrawals_count|add:approved_withdrawals_count }}</span>{% endif %}</button>
   <button type="button" class="nb" data-s="loans" data-t="Loans" onclick="show('loans',this)"><i class="fa-solid fa-building-columns"></i>Loans{% if pending_loans_count or approved_loans_count %}<span class="bd">{{ pending_loans_count|add:approved_loans_count }}</span>{% endif %}</button>
+  <button type="button" class="nb" data-s="finance" data-t="Finance" onclick="show('finance',this)"><i class="fa-solid fa-scale-balanced"></i>Finance</button>
   <button type="button" class="nb" data-s="clients" data-t="Clients" onclick="show('clients',this)"><i class="fa-solid fa-users"></i>Clients</button>
   <button type="button" class="nb" data-s="admins" data-t="Admins" onclick="show('admins',this)"><i class="fa-solid fa-user-shield"></i>Admins{% if pending_admins %}<span class="bd">{{ pending_admins|length }}</span>{% endif %}</button>
   <button type="button" class="nb" data-s="notify" data-t="Notifications" onclick="show('notify',this)"><i class="fa-solid fa-bullhorn"></i>Notifications</button>
@@ -133,24 +137,25 @@ details.cl .in{padding:0 14px 14px}
     <div class="st"><div class="ic"><i class="fa-solid fa-money-bill-transfer"></i></div><small>Withdrawals</small><b>₦{{ total_withdrawals|default:0|floatformat:'2g' }}</b></div>
     <div class="st"><div class="ic"><i class="fa-solid fa-building-columns"></i></div><small>Loans</small><b>₦{{ total_loans|default:0|floatformat:'2g' }}</b></div>
     <div class="st"><div class="ic"><i class="fa-solid fa-percent"></i></div><small>Commission</small><b>₦{{ total_commission|default:0|floatformat:'2g' }}</b></div>
+    <div class="st"><div class="ic"><i class="fa-solid fa-lock-open"></i></div><small>Unlock fees</small><b>₦{{ total_unlock_fees|default:0|floatformat:'2g' }}</b></div>
     <div class="st"><div class="ic"><i class="fa-solid fa-users"></i></div><small>Clients</small><b>{{ total_clients }}</b></div>
     <div class="st"><div class="ic"><i class="fa-solid fa-user-shield"></i></div><small>Admins</small><b>{{ total_admins }}</b></div>
   </div>
 </section>
 
 <section class="sec" id="savings">
-  <div class="hd"><p>Check your bank alerts before approving. Flagged receipts need extra care.</p></div>
+  <div class="hd"><p>Check your bank alerts before approving. Flagged receipts need extra care. The reference is read from the receipt automatically.</p></div>
   <div class="bar"><div class="chips" data-group="savings"><button type="button" class="chip" data-mode="pending" onclick="setMode('savings','pending',this)">Needs review</button><button type="button" class="chip" data-mode="flagged" onclick="setMode('savings','flagged',this)">Flagged</button><button type="button" class="chip" data-mode="all" onclick="setMode('savings','all',this)">All</button></div><input class="srch" data-group="savings" type="search" placeholder="Search by name"></div>
   {% for s in savings_queue %}
   <article class="q {% if s.receipt_flagged and s.status == 'pending' %}flag{% endif %}" data-group="savings" data-status="{{ s.status }}" data-flagged="{% if s.receipt_flagged %}1{% else %}0{% endif %}" data-search="{{ s.user.username|lower }} {{ s.bank_reference|default:'' }}">
     <header class="qh"><span class="av">{{ s.user.username|slice:":1"|upper }}</span><div class="who"><b>{{ s.user.username }}</b><small>{{ s.created_at|date:"M d, Y g:i A" }}</small></div><div class="amt">₦{{ s.amount|floatformat:'2g' }}{% if s.status == "approved" %}<span class="pill approved">Approved</span>{% elif s.status == "paid" %}<span class="pill paid">Paid</span>{% elif s.status == "disbursed" %}<span class="pill disbursed">Disbursed</span>{% elif s.status == "rejected" %}<span class="pill rejected">Rejected</span>{% else %}<span class="pill pending">{{ s.status|title }}</span>{% endif %}</div></header>
     <div class="qb">
       <div class="kv">
-        <span>Plan</span><b>{% if s.plan_type %}{{ s.plan_type|title }}{% else %}Saving{% endif %} · {{ s.duration_display|default:"-" }}</b>
+        <span>Plan</span><b>{% if s.plan_type %}{{ s.plan_type|title }}{% else %}Saving{% endif %} · {% if s.lock_months %}{{ s.lock_months }} mo lock{% else %}No lock{% endif %}</b>
         <span>Commission</span><b>₦{{ s.commission|default:0|floatformat:'2g' }}</b>
-        <span>Unlock date</span><b>{% if s.status == "approved" and s.unlock_date %}{{ s.unlock_date|date:"M d, Y" }}{% elif s.status == "pending" %}Starts when approved{% elif s.status == "approved" %}Not locked{% else %}-{% endif %}</b>
+        <span>Unlock date</span><b>{% if s.status == "approved" and s.unlock_date %}{{ s.unlock_date|date:"M d, Y" }}{% elif s.status == "pending" and s.lock_months %}Starts when approved{% elif s.status == "approved" %}Not locked{% else %}-{% endif %}</b>
         <span>Phone</span><b>{{ s.user.phone_number|default:"No phone" }}</b>
-        <span>Session ID / Txn No.</span><b>{{ s.bank_reference|default:"Not provided" }}{% if s.bank_reference %}<button type="button" class="cp" onclick="copyText('{{ s.bank_reference }}',this)">Copy</button>{% endif %}</b>
+        <span>Reference (read from receipt)</span><b>{{ s.bank_reference|default:"Not read" }}{% if s.bank_reference %}<button type="button" class="cp" onclick="copyText('{{ s.bank_reference }}',this)">Copy</button>{% endif %}</b>
       </div>
       <div class="rc">{% if s.screenshot %}<a href="{{ s.screenshot.url }}" target="_blank"><img src="{{ s.screenshot.url }}" alt="Receipt"></a>{% else %}<div class="nr">No receipt</div>{% endif %}</div>
     </div>
@@ -226,6 +231,65 @@ details.cl .in{padding:0 14px 14px}
   {% endfor %}
   <div class="empty" id="loanEmpty" style="display:none"><i class="fa-solid fa-building-columns"></i>Nothing matches this filter.</div>
 </section>
+
+<section class="sec" id="finance">
+  <div class="hd"><p>Money in, money out, income and profit for the period you pick.</p></div>
+  <form method="get" class="bar">
+    <input class="srch" type="date" name="from" value="{{ fin_from }}" style="flex:0 1 160px" aria-label="From">
+    <input class="srch" type="date" name="to" value="{{ fin_to }}" style="flex:0 1 160px" aria-label="To">
+    <button type="submit" class="b g">Apply</button>
+    <a class="b o" href="{% url 'download_financial_statement' %}?format=pdf&amp;from={{ fin_from }}&amp;to={{ fin_to }}"><i class="fa-solid fa-file-pdf"></i> PDF</a>
+    <a class="b o" href="{% url 'download_financial_statement' %}?format=csv&amp;from={{ fin_from }}&amp;to={{ fin_to }}"><i class="fa-solid fa-file-excel"></i> Excel (CSV)</a>
+  </form>
+
+  <div class="stats">
+    <div class="st hero"><div class="ic"><i class="fa-solid fa-arrow-down"></i></div><small>Money in</small><b>₦{{ fin.money_in|default:0|floatformat:'2g' }}</b></div>
+    <div class="st"><div class="ic"><i class="fa-solid fa-arrow-up"></i></div><small>Money out</small><b>₦{{ fin.money_out|default:0|floatformat:'2g' }}</b></div>
+    <div class="st"><div class="ic"><i class="fa-solid fa-wallet"></i></div><small>Cash position (in − out)</small><b>₦{{ fin.net_cash|default:0|floatformat:'2g' }}</b></div>
+    <div class="st"><div class="ic"><i class="fa-solid fa-percent"></i></div><small>Commission income</small><b>₦{{ fin.commission|default:0|floatformat:'2g' }}</b></div>
+    <div class="st"><div class="ic"><i class="fa-solid fa-lock-open"></i></div><small>Unlock fee income</small><b>₦{{ fin.unlock_fees|default:0|floatformat:'2g' }}</b></div>
+    <div class="st"><div class="ic"><i class="fa-solid fa-receipt"></i></div><small>Expenses</small><b>₦{{ fin.expenses|default:0|floatformat:'2g' }}</b></div>
+    <div class="st {% if fin.net_profit < 0 %}loss{% endif %}"><div class="ic"><i class="fa-solid fa-chart-line"></i></div><small>{% if fin.net_profit < 0 %}Net loss{% else %}Net profit{% endif %}</small><b>₦{{ fin.net_profit|default:0|floatformat:'2g' }}</b></div>
+  </div>
+
+  <div class="sub">Breakdown</div>
+  <div class="panel tw"><table class="t slim">
+    <tr><td>Savings received (approved)</td><td class="num">₦{{ fin.savings_in|default:0|floatformat:'2g' }}</td></tr>
+    <tr><td>Withdrawals paid</td><td class="num">₦{{ fin.withdrawals_out|default:0|floatformat:'2g' }}</td></tr>
+    <tr><td>Loans paid out</td><td class="num">₦{{ fin.loans_out|default:0|floatformat:'2g' }}</td></tr>
+    <tr><td>Expenses</td><td class="num">₦{{ fin.expenses|default:0|floatformat:'2g' }}</td></tr>
+    <tr><td><b>Income (commission + unlock fees)</b></td><td class="num"><b>₦{{ fin.income|default:0|floatformat:'2g' }}</b></td></tr>
+    <tr><td><b>Net {% if fin.net_profit < 0 %}loss{% else %}profit{% endif %} (income − expenses)</b></td><td class="num"><b>₦{{ fin.net_profit|default:0|floatformat:'2g' }}</b></td></tr>
+  </table></div>
+
+  <div class="sub">Record an expense</div>
+  <div class="panel form" style="max-width:640px">
+    <form method="POST" action="{% url 'owner_add_expense' %}">{% csrf_token %}
+      <label for="exCat">Category</label>
+      <select name="category" id="exCat" required><option value="">Select</option><option>Salaries</option><option>Rent</option><option>Marketing</option><option>Software and hosting</option><option>Bank charges</option><option>Other</option></select>
+      <label for="exDesc">Description</label>
+      <input class="srch" type="text" name="description" id="exDesc" maxlength="255" required>
+      <label for="exAmt">Amount (₦)</label>
+      <input class="srch" type="number" name="amount" id="exAmt" min="1" step="0.01" required>
+      <label for="exDate">Date</label>
+      <input class="srch" type="date" name="date" id="exDate" required>
+      <button type="submit" class="b g" style="margin-top:14px"><i class="fa-solid fa-plus"></i> Save expense</button>
+    </form>
+  </div>
+
+  <div class="sub">Statement</div>
+  <div class="tw"><table class="t">
+    <thead><tr><th>Date</th><th>Type</th><th>Details</th><th>Money in</th><th>Money out</th></tr></thead>
+    <tbody>
+    {% for e in ledger %}
+      <tr><td>{{ e.date|date:"M d, Y" }}</td><td>{{ e.kind }}</td><td>{{ e.description }}</td>
+          <td class="num">{% if e.money_in %}₦{{ e.money_in|floatformat:'2g' }}{% endif %}</td>
+          <td class="num">{% if e.money_out %}₦{{ e.money_out|floatformat:'2g' }}{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="5" class="note">No records for this period.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+
 <section class="sec" id="clients">
   <div class="hd"><p>{{ total_clients }} clients · {{ active_clients_today }} active today</p></div>
   <div class="bar"><input class="srch" data-live=".cc" type="search" placeholder="Search name, email or phone"></div>
@@ -361,6 +425,7 @@ document.addEventListener("DOMContentLoaded",function(){
 document.addEventListener("DOMContentLoaded",function(){
   var n=document.querySelectorAll('.q[data-group="savings"][data-status="pending"]').length,b=document.getElementById("bdSav");
   if(b&&n>0){b.textContent=n;b.style.display=""}
+  var d=document.getElementById("exDate");if(d&&!d.value){d.value=new Date().toISOString().slice(0,10)}
 });</script>
 </body>
 </html>
