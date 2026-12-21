@@ -1409,6 +1409,24 @@ def dashboard(request):
         "locked_total": locked_total,
         "available_total": available_total,
         "unlock_fee_percent": format(UNLOCK_FEE_PERCENT, "f"),
+        "locked_savings": [
+            {
+                "plan": plan_of(t),
+                "amount": t.amount,
+                "until_text": f"{t.unlock_date:%b %d, %Y}",
+            }
+            for t in (
+                Transaction.objects
+                .filter(
+                    user=user,
+                    txn_type="saving",
+                    status="approved",
+                    unlock_date__gt=today,
+                )
+                .select_related("card")
+                .order_by("unlock_date", "id")
+            )
+        ],
 
         "total_withdrawn": total_withdrawn,
         "total_borrowed": total_borrowed,
@@ -2038,9 +2056,12 @@ def withdraw_view(request):
         messages.error(request, "Enter your phone number.")
         return redirect("dashboard")
 
+    unlock_early = request.POST.get("unlock_early") == "yes"
+
     error = None
     today = today_date()
     plan_name = withdrawal_type.title()
+    fee = Decimal("0.00")
 
     with transaction.atomic():
 
@@ -2052,6 +2073,8 @@ def withdraw_view(request):
 
         wallet = person.wallet_balance or Decimal("0.00")
 
+        to_unlock = []
+
         if amount > position["balance"]:
             error = f"Insufficient {plan_name} savings balance."
 
@@ -2059,21 +2082,99 @@ def withdraw_view(request):
 
             unlock = position["next_unlock"]
 
-            if position["available"] > 0:
-                error = (
-                    f"Only ₦{position['available']:,.2f} of your {plan_name} savings "
-                    f"can be withdrawn now. The rest unlocks from {unlock:%b %d, %Y}."
+            if not unlock_early:
+
+                hint = (
+                    f" Use the Unlock & withdraw button to withdraw early "
+                    f"with a {format(UNLOCK_FEE_PERCENT, 'f')}% unlock fee."
                 )
+
+                if position["available"] > 0:
+                    error = (
+                        f"Only ₦{position['available']:,.2f} of your {plan_name} savings "
+                        f"can be withdrawn now. The rest unlocks from {unlock:%b %d, %Y}."
+                        + hint
+                    )
+                else:
+                    error = (
+                        f"Your {plan_name} savings are locked until {unlock:%b %d, %Y}."
+                        + hint
+                    )
+
             else:
-                error = (
-                    f"Your {plan_name} savings are locked until {unlock:%b %d, %Y}. "
-                    f"You cannot withdraw before then."
+
+                # unlock the saving(s) closest to their unlock date, just enough
+                # to cover the amount. The fee is charged on what is unlocked.
+                shortfall = amount - position["available"]
+
+                locked_rows = list(
+                    Transaction.objects
+                    .select_for_update(of=("self",))
+                    .filter(
+                        user=person,
+                        txn_type="saving",
+                        plan_type=withdrawal_type,
+                        status="approved",
+                        unlock_date__gt=today,
+                    )
+                    .order_by("unlock_date", "id")
                 )
+
+                covered = Decimal("0.00")
+
+                for row in locked_rows:
+
+                    if covered >= shortfall:
+                        break
+
+                    to_unlock.append(row)
+                    covered += row.amount
+
+                fee = (covered * UNLOCK_FEE_PERCENT / Decimal("100")).quantize(Decimal("0.01"))
+
+                still_locked = max(position["locked"] - covered, Decimal("0.00"))
+
+                if covered < shortfall:
+                    error = "Your locked savings are not enough to cover this amount."
+
+                elif amount + fee > position["balance"] - still_locked:
+                    error = (
+                        f"Not enough savings to cover ₦{amount:,.2f} plus the "
+                        f"unlock fee of ₦{fee:,.2f}."
+                    )
+
+                elif amount + fee > wallet:
+                    error = "Insufficient available wallet balance to cover the amount and the unlock fee."
 
         elif amount > wallet:
             error = "Insufficient available wallet balance."
 
-        else:
+        if error is None:
+
+            if to_unlock:
+
+                for row in to_unlock:
+                    row.unlock_date = today
+                    row.save(update_fields=["unlock_date"])
+
+                Transaction.objects.create(
+                    user=person,
+                    txn_type="unlock_fee",
+                    amount=fee,
+                    plan_type=withdrawal_type,
+                    reference=(
+                        f"UF-{timezone.now().strftime('%Y%m%d%H%M%S')}"
+                        f"-{person.id}-{uuid.uuid4().hex[:6]}"
+                    ),
+                    status="approved",
+                    is_verified=True,
+                    notes=(
+                        "Unlock fee for withdrawal. Saving(s) #"
+                        + ", #".join(str(r.pk) for r in to_unlock)
+                    ),
+                )
+
+                wallet -= fee
 
             WithdrawalRequest.objects.create(
                 user=person,
@@ -2108,8 +2209,17 @@ def withdraw_view(request):
     notify_staff(
         "💸 New Withdrawal Request",
         f"{user.username} requested a withdrawal of ₦{amount:,.2f} "
-        f"from {withdrawal_type} savings.",
+        f"from {withdrawal_type} savings."
+        + (f" Locked savings were unlocked early. Fee collected: ₦{fee:,.2f}." if fee else ""),
     )
+
+    if fee:
+        messages.success(
+            request,
+            f"Withdrawal request submitted. Locked savings were unlocked and a "
+            f"fee of ₦{fee:,.2f} was deducted.",
+        )
+        return redirect("dashboard")
 
     messages.success(request, "Withdrawal request submitted successfully.")
 
