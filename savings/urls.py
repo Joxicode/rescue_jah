@@ -6,6 +6,7 @@ from . import pwa
 from django.contrib.auth import views as auth_views
 urlpatterns = [
     path("forgot-password/", account_recovery.forgot_password, name="forgot_password"),
+    path("forgot-password/lookup/", account_recovery.lookup_username, name="forgot_lookup"),
     path("reset-password/", account_recovery.reset_with_code, name="reset_with_code"),
     path("receipt/<int:pk>/replace/", views.replace_receipt, name="replace_receipt"),
 
