@@ -98,6 +98,25 @@ input.code{
     font-weight:700;
 }
 
+.who{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    background:var(--rj-light);
+    border:1px solid #86efac;
+    border-radius:16px;
+    padding:12px 14px;
+    margin-bottom:15px;
+}
+.who .av{
+    width:42px;height:42px;border-radius:50%;
+    background:var(--rj-dark);color:#fff;
+    display:grid;place-items:center;
+    font-weight:700;font-size:18px;flex:none;
+}
+.who small{display:block;color:var(--muted);font-size:12px;}
+.who b{color:var(--rj-dark);font-size:17px;word-break:break-all;}
+
 button{
     width:100%;
     padding:14px;
@@ -160,9 +179,21 @@ button{
 
 <form method="POST">
     {% csrf_token %}
+
+    {% if reset_username %}
+    <!-- shown automatically from the Forgot Password step; the server ignores
+         anything sent from the browser for this and uses its own copy -->
+    <div class="who">
+        <span class="av">{{ reset_username|slice:":1"|upper }}</span>
+        <div><small>Resetting password for</small><b>{{ reset_username }}</b></div>
+    </div>
+    {% else %}
+    <!-- only when this page is opened directly ("I already have a code") -->
     <input type="text" name="username" placeholder="Username" required autocomplete="username">
+    {% endif %}
+
     <input class="code" type="text" name="code" placeholder="000000" required
-           inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code">
+           inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" autofocus>
     <input type="password" name="password1" placeholder="New password" required autocomplete="new-password">
     <input type="password" name="password2" placeholder="Repeat new password" required autocomplete="new-password">
     <button type="submit">Change Password</button>
