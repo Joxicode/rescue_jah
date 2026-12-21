@@ -33,7 +33,7 @@ path("logout/", views.logout_view, name="logout"),
     # =====================================================
     # 🔐 AUTH SYSTEM
     # =====================================================
-    
+
 path(
     "search-support/",
     views.search_support,
@@ -48,6 +48,13 @@ path(
     path("card/<int:card_id>/start/", views.start_saving, name="start_saving"),
 
     path("payment/process/", views.payment_process, name="payment_process"),
+
+
+    # =====================================================
+    # 🔒 LOCK / UNLOCK A SAVING (client)
+    # =====================================================
+    path("saving/<int:pk>/lock/", views.lock_saving, name="lock_saving"),
+    path("saving/<int:pk>/unlock/", views.unlock_saving, name="unlock_saving"),
 
 
     # =====================================================
@@ -123,6 +130,7 @@ path("secure-admin/user/<int:user_id>/delete/", views.admin_delete_user, name="a
     path("owner/pay-client/<int:user_id>/", views.owner_pay_client, name="owner_pay_client"),
     path("owner/pay-admin/<int:user_id>/", views.owner_pay_admin, name="owner_pay_admin"),
     path("owner/send-notification/", views.owner_send_notification, name="owner_send_notification"),
+    path("owner/expense/add/", views.owner_add_expense, name="owner_add_expense"),
 path(
     "admin-pending/",
     views.admin_pending,
@@ -158,6 +166,7 @@ path("saving/<int:id>/approve/", views.approve_saving, name="approve_saving"),
     # 📊 REPORTS
     # =====================================================
     path("generate-monthly-report/", views.generate_monthly_report, name="generate_monthly_report"),
+    path("financial-statement/download/", views.download_financial_statement, name="download_financial_statement"),
 
 
 
