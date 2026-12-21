@@ -32,6 +32,11 @@ NOTE_TITLE = "🔑 Password reset code"
 MAX_ATTEMPTS = 5
 MAX_REQUESTS_PER_HOUR = 3
 
+# The username typed on the Forgot Password page is kept in the session so the
+# reset page can show it by itself. The reset page only asks for the code and
+# the new password.
+SESSION_KEY = "reset_username"
+
 
 def normalize_phone(phone):
     """
@@ -52,12 +57,25 @@ def normalize_phone(phone):
     return digits
 
 
+def reset_page(request):
+    """The reset page, showing the username that was typed on the previous page."""
+    return render(
+        request,
+        "savings/reset_with_code.html",
+        {"reset_username": request.session.get(SESSION_KEY, "")},
+    )
+
+
 def forgot_password(request):
 
     if request.method == "POST":
 
         username = request.POST.get("username", "").strip()
         phone = normalize_phone(request.POST.get("phone"))
+
+        # Remembered whether or not the account exists, so the next page
+        # looks the same either way and cannot be used to find usernames.
+        request.session[SESSION_KEY] = username
 
         user = User.objects.filter(
             username__iexact=username,
@@ -132,7 +150,13 @@ def reset_with_code(request):
 
     if request.method == "POST":
 
-        username = request.POST.get("username", "").strip()
+        # The username comes from the Forgot Password step. The typed one is
+        # only used when someone opens this page directly ("I already have a code").
+        username = (
+            request.session.get(SESSION_KEY)
+            or request.POST.get("username", "")
+        ).strip()
+
         code = request.POST.get("code", "").strip()
 
         user = User.objects.filter(
@@ -161,10 +185,7 @@ def reset_with_code(request):
                 for error in errors:
                     messages.error(request, error)
 
-            return render(
-                request,
-                "savings/reset_with_code.html"
-            )
+            return reset_page(request)
 
         now = timezone.now()
 
@@ -224,10 +245,7 @@ def reset_with_code(request):
                 "Please check your code and try again."
             )
 
-            return render(
-                request,
-                "savings/reset_with_code.html"
-            )
+            return reset_page(request)
 
         # Recheck the OTP under a database lock before changing
         # the password, preventing reuse of a consumed local record.
@@ -257,6 +275,8 @@ def reset_with_code(request):
             locked_otp.used = True
             locked_otp.save(update_fields=["used"])
 
+        request.session.pop(SESSION_KEY, None)
+
         messages.success(
             request,
             "Your password has been changed successfully. "
@@ -265,4 +285,4 @@ def reset_with_code(request):
 
         return redirect("login")
 
-    return render(request, "savings/reset_with_code.html")
+    return reset_page(request)
