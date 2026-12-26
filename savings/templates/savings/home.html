@@ -9,223 +9,124 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@500;700&display=swap" rel="stylesheet">
 
 <style>
-.rj-home {
-    --forest: #053a2c;
-    --green: #087c46;
-    --gold: #facc15;
-    --mint: #d1fae5;
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    overflow: hidden;
-    min-height: calc(100vh - var(--rj-header-height, 99px) - var(--rj-footer-height, 64px));
-    min-height: calc(100dvh - var(--rj-header-height, 99px) - var(--rj-footer-height, 64px));
-    font-family: "Figtree", system-ui, sans-serif;
-    color: #fff;
-    background:
-        radial-gradient(circle at 90% 85%, rgba(22,163,74,.4), transparent 45%),
-        linear-gradient(135deg, var(--forest), #065f46 70%, var(--green));
-}
+.rj-home { display: flex; flex-direction: column; width: 100%; overflow: hidden;
+  height: calc(100vh - var(--rj-header-height, 99px) - var(--rj-footer-height, 64px));
+  height: calc(100dvh - var(--rj-header-height, 99px) - var(--rj-footer-height, 64px));
+  font-family: "Figtree", system-ui, sans-serif;
+  background: radial-gradient(circle at 8% 10%, rgba(250,204,21,.14), transparent 34%),
+    linear-gradient(135deg, #053a2c, #065f46 70%, #087c46); }
 .rj-home *, .rj-home *::before, .rj-home *::after { box-sizing: border-box; }
-.rj-home a:focus-visible, .rj-home button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
-
-/* All slides share one grid cell, so the height never jumps */
-.rj-slides { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1; }
-.rj-slide {
-    grid-area: 1 / 1;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
-    gap: clamp(28px, 5vw, 72px);
-    width: 100%;
-    max-width: 1180px;
-    margin: 0 auto;
-    padding: 40px 28px 24px;
-    visibility: hidden;
-}
+.rj-home a:focus-visible, .rj-home button:focus-visible { outline: 3px solid #facc15; outline-offset: 3px; }
+.rj-slides { flex: 1; min-height: 0; display: grid; grid-template: minmax(0,1fr) / minmax(0,1fr); }
+.rj-slide { grid-area: 1 / 1; min-height: 0; display: flex; flex-direction: column; align-items: center;
+  gap: clamp(10px, 2.5vh, 24px); width: 100%; max-width: 900px; margin: 0 auto;
+  padding: clamp(12px, 3vh, 32px) 18px 0; visibility: hidden; }
 .rj-slide.is-active { visibility: visible; }
-
-.rj-home .rj-title {
-    margin: 0 0 18px;
-    color: #fff;
-    font-family: "Bricolage Grotesque", "Figtree", sans-serif;
-    font-size: clamp(2rem, 4.6vw, 3.6rem);
-    font-weight: 800;
-    line-height: 1.1;
-    text-wrap: balance;
-}
-.rj-text { max-width: 46ch; margin: 0 0 26px; color: var(--mint); font-size: 1.1rem; line-height: 1.6; }
-
-.rj-steps { list-style: none; counter-reset: step; margin: 0 0 18px; padding: 0; }
-.rj-steps li { counter-increment: step; display: flex; gap: 14px; margin-bottom: 14px; text-align: left; }
-.rj-steps li::before {
-    content: counter(step);
-    flex: 0 0 36px;
-    height: 36px;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: var(--gold);
-    color: var(--forest);
-    font-weight: 700;
-}
-.rj-steps strong { display: block; font-size: 1.05rem; }
-.rj-steps span { color: var(--mint); }
-
-.rj-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.rj-home .rj-btn {
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 52px;
-    padding: 12px 30px;
-    border: 2px solid var(--gold);
-    border-radius: 99px;
-    background: var(--gold);
-    color: var(--forest);
-    font-weight: 700;
-    text-decoration: none;
-}
-.rj-home .rj-btn.ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.55); }
-.rj-home .rj-btn:hover { background: #fff; border-color: #fff; color: var(--forest); }
-
-/* Image frame: the arch shape gives the page its own look */
-.rj-photo {
-    height: clamp(300px, 42vw, 500px);
-    overflow: hidden;
-    border-radius: 999px 999px 24px 24px;
-    border: 6px solid rgba(255,255,255,.12);
-    box-shadow: 0 28px 56px rgba(0,0,0,.35);
-}
+.rj-home .rj-title { margin: 0; color: #fff; text-align: center; text-wrap: balance; line-height: 1.12;
+  font-family: "Bricolage Grotesque", sans-serif; font-weight: 800;
+  font-size: clamp(1.5rem, min(7vw, 6vh), 3rem); }
+.rj-photo { flex: 1; min-height: 0; width: 100%; overflow: hidden; border-radius: 22px;
+  border: 1px solid rgba(255,255,255,.18); box-shadow: 0 18px 40px rgba(0,0,0,.3); }
 .rj-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
-
-/* Motion */
-.rj-slide.is-active .rj-copy > * { animation: rjRise .7s ease both; }
-.rj-slide.is-active .rj-copy > :nth-child(2) { animation-delay: .15s; }
-.rj-slide.is-active .rj-copy > :nth-child(3) { animation-delay: .3s; }
-.rj-slide.is-active .rj-photo { animation: rjEnter .9s cubic-bezier(.2,.8,.2,1) both, rjFloat 5s ease-in-out .9s infinite alternate; }
-.rj-slide.is-active .rj-photo img { animation: rjZoom 7s ease-out both; }
+.rj-actions { display: flex; justify-content: center; gap: 12px; width: 100%; }
+.rj-home .rj-btn { flex: 1; max-width: 220px; display: flex; justify-content: center; align-items: center;
+  min-height: 48px; border: 2px solid #facc15; border-radius: 12px; background: #facc15; color: #053a2c;
+  font-weight: 700; text-decoration: none; }
+.rj-home .rj-btn.ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.55); }
+.rj-slide.is-active .rj-title { animation: rjRise .7s ease both; }
+.rj-slide.is-active .rj-photo { animation: rjEnter .9s ease both; }
+.rj-slide.is-active .rj-photo img { animation: rjZoom 7s ease-in-out both; }
 .rj-slide:nth-child(2).is-active .rj-photo img { animation-name: rjPan; }
-
-@keyframes rjRise { from { opacity: 0; transform: translateY(24px); } }
+@keyframes rjRise { from { opacity: 0; transform: translateY(20px); } }
 @keyframes rjEnter { from { opacity: 0; transform: translateX(60px) scale(.94); } }
-@keyframes rjFloat { to { transform: translateY(-10px); } }
-@keyframes rjZoom { from { transform: scale(1); } to { transform: scale(1.14); } }
+@keyframes rjZoom { to { transform: scale(1.14); } }
 @keyframes rjPan { from { transform: scale(1.14) translateX(-4%); } to { transform: scale(1.14) translateX(4%); } }
-
-/* Controls */
-.rj-controls { display: flex; justify-content: center; align-items: center; gap: 4px; padding: 0 0 18px; }
-.rj-dot { width: 40px; height: 32px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.rj-controls { display: flex; justify-content: center; padding: 6px 0; }
+.rj-dot { width: 36px; height: 28px; padding: 0; border: 0; background: transparent; cursor: pointer; }
 .rj-dot::after { content: ""; display: block; height: 6px; border-radius: 9px; background: rgba(255,255,255,.35); }
-.rj-dot[aria-current="true"]::after { background: var(--gold); }
-.rj-pause { margin-left: 10px; border: 0; background: transparent; color: var(--mint); font: inherit; cursor: pointer; }
-
-@media (max-width: 900px) {
-    .rj-slide { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 24px; padding: 24px 18px 16px; text-align: center; }
-    .rj-photo { order: -1; width: 100%; max-width: 440px; height: 260px; margin: 0 auto; }
-    .rj-text { margin-left: auto; margin-right: auto; }
-    .rj-steps { max-width: 360px; margin-left: auto; margin-right: auto; }
-    .rj-actions { justify-content: center; }
-    .rj-home .rj-btn { flex: 1 1 140px; max-width: 320px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .rj-home *, .rj-home .rj-photo, .rj-home .rj-photo img { animation: none !important; }
-}
+.rj-dot[aria-current="true"]::after { background: #facc15; }
+@media (prefers-reduced-motion: reduce) { .rj-home * { animation: none !important; } }
+#rescueSplash { position: fixed; inset: 0; z-index: 99999; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #022c22, #064e3b 60%, #0a7a52); animation: rjOut .5s ease 1.6s forwards; }
+#rescueSplash img { width: 120px; height: 120px; object-fit: contain; border-radius: 20px; border: 2px solid #facc15; }
+@keyframes rjOut { to { opacity: 0; visibility: hidden; } }
 </style>
+
+<div id="rescueSplash">
+    <img src="{% static 'images/rescue-jah-logo.jpg' %}" alt="RescueJah Ventures logo">
+</div>
 
 <div class="rj-home" id="rjHome">
     <div class="rj-slides">
-
         <section class="rj-slide is-active">
-            <div class="rj-copy">
-                <h1 class="rj-title">Welcome to RescueJah Ventures</h1>
-                <p class="rj-text">We are here to help you save with purpose, so you have money set aside for school, business, family and life’s surprises.</p>
-                <div class="rj-actions">
-                    <a class="rj-btn" href="{% url 'signup' %}">Register</a>
-                    <a class="rj-btn ghost" href="{% url 'login' %}">Login</a>
-                </div>
-            </div>
+            <h1 class="rj-title">Welcome to RescueJah Ventures</h1>
             <div class="rj-photo">
-                <img src="{% static 'images/savings1.jpg' %}" alt="Saving with RescueJah Ventures">
+                <img src="{% static 'images/savings1.jpg' %}" alt="Welcome to RescueJah Ventures">
+            </div>
+            <div class="rj-actions">
+                <a class="rj-btn" href="{% url 'signup' %}">Register</a>
+                <a class="rj-btn ghost" href="{% url 'login' %}">Login</a>
             </div>
         </section>
 
         <section class="rj-slide">
-            <div class="rj-copy">
-                <h2 class="rj-title">Get started in three steps</h2>
-                <ol class="rj-steps">
-                    <li><div><strong>Register</strong><span>Create your account with your details.</span></div></li>
-                    <li><div><strong>Login</strong><span>Open your personal dashboard.</span></div></li>
-                    <li><div><strong>Start saving</strong><span>Add money and follow your progress.</span></div></li>
-                </ol>
-                <div class="rj-actions">
-                    <a class="rj-btn" href="{% url 'signup' %}">Register</a>
-                    <a class="rj-btn ghost" href="{% url 'login' %}">Login</a>
-                </div>
-            </div>
+            <h2 class="rj-title">Save Today for a Better Tomorrow</h2>
             <div class="rj-photo">
-                <img src="{% static 'images/savings2.jpg' %}" alt="Getting started with your savings">
+                <img src="{% static 'images/savings2.jpg' %}" alt="Save Today for a Better Tomorrow">
+            </div>
+            <div class="rj-actions">
+                <a class="rj-btn" href="{% url 'signup' %}">Register</a>
+                <a class="rj-btn ghost" href="{% url 'login' %}">Login</a>
             </div>
         </section>
 
         <section class="rj-slide">
-            <div class="rj-copy">
-                <h2 class="rj-title">Your goals begin with today’s saving</h2>
-                <p class="rj-text">Small amounts saved often add up. Take your first step now and give your future something to stand on.</p>
-                <div class="rj-actions">
-                    <a class="rj-btn" href="{% url 'signup' %}">Start saving today</a>
-                </div>
-            </div>
+            <h2 class="rj-title">Start Your Savings Journey Now</h2>
             <div class="rj-photo">
-                <img src="{% static 'images/savings3.jpg' %}" alt="Reaching your savings goals">
+                <img src="{% static 'images/savings3.jpg' %}" alt="Start Your Savings Journey Now">
+            </div>
+            <div class="rj-actions">
+                <a class="rj-btn" href="{% url 'signup' %}">Register</a>
+                <a class="rj-btn ghost" href="{% url 'login' %}">Login</a>
             </div>
         </section>
 
     </div>
-
     <div class="rj-controls">
         <button type="button" class="rj-dot" aria-label="Slide 1" aria-current="true"></button>
-        <button type="button" class="rj-dot" aria-label="Slide 2"></button>
-        <button type="button" class="rj-dot" aria-label="Slide 3"></button>
-        <button type="button" class="rj-pause">Pause</button>
+        <button type="button" class="rj-dot" aria-label="Slide 2" aria-current="false"></button>
+        <button type="button" class="rj-dot" aria-label="Slide 3" aria-current="false"></button>
     </div>
 </div>
 
 <script>
-(function () {
+document.addEventListener("DOMContentLoaded", function () {
     const root = document.getElementById("rjHome");
     const slides = root.querySelectorAll(".rj-slide");
     const dots = root.querySelectorAll(".rj-dot");
-    const pause = root.querySelector(".rj-pause");
-    let current = 0;
-    let timer = null;
-    let paused = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let current = 0, timer;
+
+    /* Fit exactly between the real header and footer */
+    function fit() {
+        const footer = document.querySelector("footer");
+        const top = root.getBoundingClientRect().top + window.scrollY;
+        const height = window.innerHeight - top - (footer ? footer.offsetHeight : 0);
+        root.style.height = Math.max(height, 360) + "px";
+    }
 
     function show(index) {
-        current = (index + slides.length) % slides.length;
+        current = index % slides.length;
         slides.forEach((s, i) => s.classList.toggle("is-active", i === current));
         dots.forEach((d, i) => d.setAttribute("aria-current", i === current));
-    }
-
-    function restart() {
         clearInterval(timer);
-        pause.textContent = paused ? "Play" : "Pause";
-        if (!paused) timer = setInterval(() => show(current + 1), 7000);
+        timer = setInterval(() => show(current + 1), 6000);
     }
 
-    dots.forEach((d, i) => d.addEventListener("click", () => { show(i); restart(); }));
-    pause.addEventListener("click", () => { paused = !paused; restart(); });
-
-    /* Swipe on phones */
-    let startX = 0;
-    root.addEventListener("touchstart", e => { startX = e.touches[0].clientX; }, { passive: true });
-    root.addEventListener("touchend", e => {
-        const move = e.changedTouches[0].clientX - startX;
-        if (Math.abs(move) > 50) { show(current + (move < 0 ? 1 : -1)); restart(); }
-    }, { passive: true });
-
-    restart();
-})();
+    dots.forEach((d, i) => d.addEventListener("click", () => show(i)));
+    window.addEventListener("resize", fit);
+    window.addEventListener("load", fit);
+    fit();
+    show(0);
+});
 </script>
 {% endblock %}
