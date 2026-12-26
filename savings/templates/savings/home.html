@@ -1,816 +1,231 @@
 {% extends "savings/base.html" %}
 {% load static %}
 
-{% block title %}Home | Rescue Jah Venture{% endblock %}
+{% block title %}Home | RescueJah Ventures{% endblock %}
 
 {% block content %}
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@500;700&display=swap" rel="stylesheet">
 
 <style>
-/* ==========================================
-   RESCUE JAH VENTURES: HOMEPAGE
-   ========================================== */
-
-.home-page {
-    --rj-forest: #053a2c;
-    --rj-primary: #064e3b;
-    --rj-green: #16a34a;
-    --rj-gold: #facc15;
-    --rj-gold-dark: #eab308;
-
-    position: relative;
-    isolation: isolate;
-
+.rj-home {
+    --forest: #053a2c;
+    --green: #087c46;
+    --gold: #facc15;
+    --mint: #d1fae5;
     display: flex;
     flex-direction: column;
-
     width: 100%;
-    margin: 0;
-    padding: 0;
-
-    /* Fills exactly the space between the header and the footer
-       (base.html provides both heights), so there is no white gap
-       and no extra scrolling. */
+    overflow: hidden;
     min-height: calc(100vh - var(--rj-header-height, 99px) - var(--rj-footer-height, 64px));
-    min-height: calc(100svh - var(--rj-header-height, 99px) - var(--rj-footer-height, 64px));
     min-height: calc(100dvh - var(--rj-header-height, 99px) - var(--rj-footer-height, 64px));
-
-    overflow: hidden;
-
-    font-family: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: var(--rj-forest);
-}
-
-.home-page *,
-.home-page *::before,
-.home-page *::after {
-    box-sizing: border-box;
-}
-
-.home-page a:focus-visible,
-.home-page button:focus-visible {
-    outline: 3px solid var(--rj-gold);
-    outline-offset: 3px;
-}
-
-/* ==========================================
-   SPLASH SCREEN
-   Fades out by CSS, so it never gets stuck
-   ========================================== */
-
-#rescueSplash {
-    position: fixed;
-    inset: 0;
-    z-index: 99999;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    background: linear-gradient(135deg, #022c22, #064e3b 60%, #0a7a52);
-
-    animation: rjSplashOut .5s ease 1.6s forwards;
-}
-
-.splash-logo {
-    display: block;
-
-    width: 125px;
-    height: 125px;
-    max-width: 40vw;
-    max-height: 40vw;
-
-    object-fit: contain;
-
-    border: 2px solid rgba(250, 204, 21, .85);
-    border-radius: 20px;
-
-    box-shadow: 0 0 40px rgba(250, 204, 21, .18);
-
-    animation: rjLogoIntro .9s ease both;
-}
-
-@keyframes rjLogoIntro {
-    from { opacity: 0; transform: scale(.9); }
-    to   { opacity: 1; transform: scale(1); }
-}
-
-@keyframes rjSplashOut {
-    to { opacity: 0; visibility: hidden; pointer-events: none; }
-}
-
-/* ==========================================
-   HERO SECTION
-   ========================================== */
-
-.home-page .hero-section {
-    position: relative;
-    isolation: isolate;
-
-    display: flex;
-    flex: 1 0 auto;
-    flex-direction: column;
-
-    width: 100%;
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-
-    overflow: hidden;
-
+    font-family: "Figtree", system-ui, sans-serif;
+    color: #fff;
     background:
-        radial-gradient(
-            circle at 8% 10%,
-            rgba(250, 204, 21, .14),
-            transparent 34%
-        ),
-        radial-gradient(
-            circle at 95% 90%,
-            rgba(22, 163, 74, .35),
-            transparent 40%
-        ),
-        linear-gradient(135deg, #053a2c, #065f46 70%, #087c46);
+        radial-gradient(circle at 90% 85%, rgba(22,163,74,.4), transparent 45%),
+        linear-gradient(135deg, var(--forest), #065f46 70%, var(--green));
 }
+.rj-home *, .rj-home *::before, .rj-home *::after { box-sizing: border-box; }
+.rj-home a:focus-visible, .rj-home button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 
-/* Decorative background logo */
-
-.home-page .logo-bg {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    overflow: hidden;
-    pointer-events: none;
-}
-
-.home-page .logo-bg img {
-    width: min(520px, 65vw);
-    max-width: 80%;
-    height: auto;
-
-    object-fit: contain;
-    opacity: .035;
-}
-
-/* ==========================================
-   CAROUSEL LAYOUT
-   All slides sit on top of each other and
-   always take part in the layout. The section
-   is as tall as the tallest slide, so its
-   height never changes when the slide changes
-   (this was what made the page and footer jump).
-   ========================================== */
-
-.home-page .hero-carousel {
-    position: relative;
-    z-index: 1;
-
-    display: flex;
-    flex: 1 0 auto;
-    flex-direction: column;
-
-    width: 100%;
-    min-width: 0;
-    margin: 0;
-}
-
-.home-page .carousel-inner {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 1fr;
-    flex: 1 0 auto;
-
-    width: 100%;
-    min-width: 0;
-}
-
-/* Bootstrap adds a clearfix pseudo-element that would become a grid cell */
-.home-page .carousel-inner::after {
-    display: none;
-}
-
-.home-page .carousel-item {
+/* All slides share one grid cell, so the height never jumps */
+.rj-slides { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1; }
+.rj-slide {
     grid-area: 1 / 1;
-
-    display: flex !important;
-    flex-direction: column;
-
-    float: none;
-    min-width: 0;
-    margin: 0;
-
-    /* hidden slides cannot be focused or tapped */
-    visibility: hidden;
-}
-
-.home-page .carousel-item.active,
-.home-page .carousel-item-next,
-.home-page .carousel-item-prev {
-    visibility: visible;
-}
-
-/* ==========================================
-   HERO CONTENT
-   Desktop: text and buttons on the left,
-   image on the right.
-   Mobile: title, image, buttons stacked.
-   ========================================== */
-
-.home-page .hero-wrapper {
     display: grid;
-    flex: 1 0 auto;
-
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-    grid-template-areas:
-        "title   image"
-        "buttons image";
-    grid-template-rows: auto auto;
-    align-content: center;
-    column-gap: clamp(32px, 6vw, 80px);
-    row-gap: 28px;
-
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(28px, 5vw, 72px);
     width: 100%;
     max-width: 1180px;
-
     margin: 0 auto;
-    padding: clamp(32px, 6vh, 64px) 28px 84px;
-
-    text-align: left;
+    padding: 40px 28px 24px;
+    visibility: hidden;
 }
+.rj-slide.is-active { visibility: visible; }
 
-.home-page .hero-title {
-    grid-area: title;
-    align-self: end;
-
-    width: 100%;
-    max-width: 14ch;
-    margin: 0;
-
-    color: #ffffff;
-
-    font-family: "Bricolage Grotesque", "Figtree", system-ui, sans-serif;
-    font-size: clamp(2.2rem, 5vw, 4.1rem);
+.rj-home .rj-title {
+    margin: 0 0 18px;
+    color: #fff;
+    font-family: "Bricolage Grotesque", "Figtree", sans-serif;
+    font-size: clamp(2rem, 4.6vw, 3.6rem);
     font-weight: 800;
-    line-height: 1.08;
-    letter-spacing: -.025em;
-
+    line-height: 1.1;
     text-wrap: balance;
 }
+.rj-text { max-width: 46ch; margin: 0 0 26px; color: var(--mint); font-size: 1.1rem; line-height: 1.6; }
 
-/* ==========================================
-   HERO IMAGES
-   ========================================== */
-
-.home-page .hero-image {
-    position: relative;
-    grid-area: image;
-    align-self: center;
-
-    width: 100%;
-    margin: 0;
-    overflow: hidden;
-
-    border: 1px solid rgba(255, 255, 255, .18);
-    border-radius: 24px;
-
-    background: rgba(255, 255, 255, .08);
-
-    box-shadow:
-        0 30px 60px rgba(0, 0, 0, .3),
-        0 0 0 8px rgba(255, 255, 255, .05);
+.rj-steps { list-style: none; counter-reset: step; margin: 0 0 18px; padding: 0; }
+.rj-steps li { counter-increment: step; display: flex; gap: 14px; margin-bottom: 14px; text-align: left; }
+.rj-steps li::before {
+    content: counter(step);
+    flex: 0 0 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--gold);
+    color: var(--forest);
+    font-weight: 700;
 }
+.rj-steps strong { display: block; font-size: 1.05rem; }
+.rj-steps span { color: var(--mint); }
 
-/* Soft shade at the bottom keeps the image calm next to the text */
-
-.home-page .hero-image::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 0 0;
-    height: 35%;
-    background: linear-gradient(to top, rgba(3, 42, 32, .45), transparent);
-    pointer-events: none;
-}
-
-.home-page .hero-image img {
-    display: block;
-
-    width: 100%;
-    height: clamp(300px, 40vw, 470px);
-
-    object-fit: cover;
-    object-position: center;
-}
-
-/* ==========================================
-   REGISTER AND LOGIN BUTTONS
-   ========================================== */
-
-.home-page .hero-buttons {
-    grid-area: buttons;
-    align-self: start;
-
-    display: flex;
-    flex-wrap: wrap;
-
-    align-items: center;
-    justify-content: flex-start;
-
-    gap: 12px;
-
-    width: 100%;
-    margin: 0;
-}
-
-.home-page .btn-register,
-.home-page .btn-login {
+.rj-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.rj-home .rj-btn {
     display: inline-flex;
-
-    align-items: center;
     justify-content: center;
-    gap: 10px;
-
+    align-items: center;
     min-height: 52px;
-    padding: 12px 28px;
-
-    border-radius: 12px;
-
-    font-size: 1rem;
+    padding: 12px 30px;
+    border: 2px solid var(--gold);
+    border-radius: 99px;
+    background: var(--gold);
+    color: var(--forest);
     font-weight: 700;
     text-decoration: none;
-
-    transition:
-        background .2s ease,
-        color .2s ease,
-        border-color .2s ease;
 }
+.rj-home .rj-btn.ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.55); }
+.rj-home .rj-btn:hover { background: #fff; border-color: #fff; color: var(--forest); }
 
-.home-page .btn-register {
-    color: var(--rj-forest);
-
-    background: var(--rj-gold);
-    border: 1.5px solid var(--rj-gold);
+/* Image frame: the arch shape gives the page its own look */
+.rj-photo {
+    height: clamp(300px, 42vw, 500px);
+    overflow: hidden;
+    border-radius: 999px 999px 24px 24px;
+    border: 6px solid rgba(255,255,255,.12);
+    box-shadow: 0 28px 56px rgba(0,0,0,.35);
 }
+.rj-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
-.home-page .btn-register:hover {
-    color: var(--rj-forest);
-    background: var(--rj-gold-dark);
-    border-color: var(--rj-gold-dark);
-}
+/* Motion */
+.rj-slide.is-active .rj-copy > * { animation: rjRise .7s ease both; }
+.rj-slide.is-active .rj-copy > :nth-child(2) { animation-delay: .15s; }
+.rj-slide.is-active .rj-copy > :nth-child(3) { animation-delay: .3s; }
+.rj-slide.is-active .rj-photo { animation: rjEnter .9s cubic-bezier(.2,.8,.2,1) both, rjFloat 5s ease-in-out .9s infinite alternate; }
+.rj-slide.is-active .rj-photo img { animation: rjZoom 7s ease-out both; }
+.rj-slide:nth-child(2).is-active .rj-photo img { animation-name: rjPan; }
 
-.home-page .btn-login {
-    color: #ffffff;
+@keyframes rjRise { from { opacity: 0; transform: translateY(24px); } }
+@keyframes rjEnter { from { opacity: 0; transform: translateX(60px) scale(.94); } }
+@keyframes rjFloat { to { transform: translateY(-10px); } }
+@keyframes rjZoom { from { transform: scale(1); } to { transform: scale(1.14); } }
+@keyframes rjPan { from { transform: scale(1.14) translateX(-4%); } to { transform: scale(1.14) translateX(4%); } }
 
-    border: 1.5px solid rgba(255, 255, 255, .5);
-    background: transparent;
-}
-
-.home-page .btn-login:hover {
-    color: var(--rj-forest);
-    background: #ffffff;
-    border-color: #ffffff;
-}
-
-/* ==========================================
-   CAROUSEL INDICATORS
-   ========================================== */
-
-.home-page .carousel-indicators {
-    position: absolute;
-
-    right: 0;
-    bottom: 22px;
-    left: 0;
-
-    z-index: 5;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    gap: 8px;
-
-    margin: 0;
-    padding: 8px 0;
-}
-
-.home-page .carousel-indicators [data-bs-target] {
-    flex: 0 0 auto;
-
-    width: 10px;
-    height: 10px;
-
-    margin: 0;
-    padding: 0;
-
-    border: 0;
-    border-radius: 99px;
-
-    background: rgba(255, 255, 255, .5);
-
-    opacity: 1;
-    text-indent: 0;
-
-    transition:
-        width .25s ease,
-        background .25s ease;
-}
-
-.home-page .carousel-indicators [data-bs-target]:hover {
-    background: rgba(255, 255, 255, .85);
-}
-
-.home-page .carousel-indicators .active {
-    width: 30px;
-    background: var(--rj-gold);
-}
-
-/* ==========================================
-   TABLET RESPONSIVENESS
-   ========================================== */
+/* Controls */
+.rj-controls { display: flex; justify-content: center; align-items: center; gap: 4px; padding: 0 0 18px; }
+.rj-dot { width: 40px; height: 32px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.rj-dot::after { content: ""; display: block; height: 6px; border-radius: 9px; background: rgba(255,255,255,.35); }
+.rj-dot[aria-current="true"]::after { background: var(--gold); }
+.rj-pause { margin-left: 10px; border: 0; background: transparent; color: var(--mint); font: inherit; cursor: pointer; }
 
 @media (max-width: 900px) {
-    .home-page .hero-wrapper {
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-areas:
-            "title"
-            "image"
-            "buttons";
-        row-gap: 24px;
-        justify-items: center;
-
-        padding: 32px 20px 76px;
-
-        text-align: center;
-    }
-
-    .home-page .hero-title {
-        align-self: auto;
-        max-width: 16ch;
-        font-size: clamp(2rem, 7vw, 2.9rem);
-    }
-
-    .home-page .hero-image {
-        align-self: auto;
-        max-width: 620px;
-        border-radius: 20px;
-    }
-
-    .home-page .hero-image img {
-        height: clamp(210px, 50vw, 340px);
-    }
-
-    .home-page .hero-buttons {
-        align-self: auto;
-        justify-content: center;
-    }
+    .rj-slide { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 24px; padding: 24px 18px 16px; text-align: center; }
+    .rj-photo { order: -1; width: 100%; max-width: 440px; height: 260px; margin: 0 auto; }
+    .rj-text { margin-left: auto; margin-right: auto; }
+    .rj-steps { max-width: 360px; margin-left: auto; margin-right: auto; }
+    .rj-actions { justify-content: center; }
+    .rj-home .rj-btn { flex: 1 1 140px; max-width: 320px; }
 }
-
-/* ==========================================
-   SMALL MOBILE RESPONSIVENESS
-   ========================================== */
-
-@media (max-width: 480px) {
-    .splash-logo {
-        width: 105px;
-        height: 105px;
-    }
-
-    .home-page .hero-wrapper {
-        padding: 24px 16px 70px;
-        row-gap: 20px;
-    }
-
-    .home-page .hero-title {
-        font-size: clamp(1.8rem, 8.5vw, 2.2rem);
-    }
-
-    .home-page .hero-image {
-        border-radius: 16px;
-        box-shadow: 0 18px 36px rgba(0, 0, 0, .28);
-    }
-
-    .home-page .hero-image img {
-        height: 230px;
-    }
-
-    .home-page .hero-buttons {
-        flex-direction: column;
-        gap: 10px;
-    }
-
-    .home-page .btn-register,
-    .home-page .btn-login {
-        width: 100%;
-        max-width: 320px;
-        min-height: 50px;
-    }
-
-    .home-page .carousel-indicators {
-        bottom: 14px;
-    }
-}
-
-/* ==========================================
-   SHORT SCREEN ADJUSTMENTS
-   ========================================== */
-
-@media (max-height: 650px) and (min-width: 901px) {
-    .home-page .hero-wrapper {
-        padding-top: 20px;
-        padding-bottom: 64px;
-    }
-
-    .home-page .hero-image img {
-        height: clamp(220px, 52vh, 330px);
-    }
-}
-
-/* ==========================================
-   REDUCED MOTION ACCESSIBILITY
-   ========================================== */
 
 @media (prefers-reduced-motion: reduce) {
-    #rescueSplash {
-        display: none;
-    }
-
-    .splash-logo,
-    .home-page * {
-        animation: none !important;
-        transition: none !important;
-    }
+    .rj-home *, .rj-home .rj-photo, .rj-home .rj-photo img { animation: none !important; }
 }
 </style>
 
-<!-- ==========================================
-     SPLASH SCREEN
-     ========================================== -->
+<div class="rj-home" id="rjHome">
+    <div class="rj-slides">
 
-<div id="rescueSplash" aria-label="Rescue Jah Ventures">
-    <img
-        src="{% static 'images/rescue-jah-logo.jpg' %}"
-        class="splash-logo"
-        alt="Rescue Jah Ventures Logo"
-    >
+        <section class="rj-slide is-active">
+            <div class="rj-copy">
+                <h1 class="rj-title">Welcome to RescueJah Ventures</h1>
+                <p class="rj-text">We are here to help you save with purpose, so you have money set aside for school, business, family and life’s surprises.</p>
+                <div class="rj-actions">
+                    <a class="rj-btn" href="{% url 'signup' %}">Register</a>
+                    <a class="rj-btn ghost" href="{% url 'login' %}">Login</a>
+                </div>
+            </div>
+            <div class="rj-photo">
+                <img src="{% static 'images/savings1.jpg' %}" alt="Saving with RescueJah Ventures">
+            </div>
+        </section>
+
+        <section class="rj-slide">
+            <div class="rj-copy">
+                <h2 class="rj-title">Get started in three steps</h2>
+                <ol class="rj-steps">
+                    <li><div><strong>Register</strong><span>Create your account with your details.</span></div></li>
+                    <li><div><strong>Login</strong><span>Open your personal dashboard.</span></div></li>
+                    <li><div><strong>Start saving</strong><span>Add money and follow your progress.</span></div></li>
+                </ol>
+                <div class="rj-actions">
+                    <a class="rj-btn" href="{% url 'signup' %}">Register</a>
+                    <a class="rj-btn ghost" href="{% url 'login' %}">Login</a>
+                </div>
+            </div>
+            <div class="rj-photo">
+                <img src="{% static 'images/savings2.jpg' %}" alt="Getting started with your savings">
+            </div>
+        </section>
+
+        <section class="rj-slide">
+            <div class="rj-copy">
+                <h2 class="rj-title">Your goals begin with today’s saving</h2>
+                <p class="rj-text">Small amounts saved often add up. Take your first step now and give your future something to stand on.</p>
+                <div class="rj-actions">
+                    <a class="rj-btn" href="{% url 'signup' %}">Start saving today</a>
+                </div>
+            </div>
+            <div class="rj-photo">
+                <img src="{% static 'images/savings3.jpg' %}" alt="Reaching your savings goals">
+            </div>
+        </section>
+
+    </div>
+
+    <div class="rj-controls">
+        <button type="button" class="rj-dot" aria-label="Slide 1" aria-current="true"></button>
+        <button type="button" class="rj-dot" aria-label="Slide 2"></button>
+        <button type="button" class="rj-dot" aria-label="Slide 3"></button>
+        <button type="button" class="rj-pause">Pause</button>
+    </div>
 </div>
 
 <script>
-/* Skip the splash instantly on repeat visits (no flash) */
-try {
-    if (sessionStorage.getItem("rescueJahSplashShown")) {
-        document.getElementById("rescueSplash").style.display = "none";
-    } else {
-        sessionStorage.setItem("rescueJahSplashShown", "true");
-    }
-} catch (error) {}
-</script>
+(function () {
+    const root = document.getElementById("rjHome");
+    const slides = root.querySelectorAll(".rj-slide");
+    const dots = root.querySelectorAll(".rj-dot");
+    const pause = root.querySelector(".rj-pause");
+    let current = 0;
+    let timer = null;
+    let paused = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-<!-- ==========================================
-     HOMEPAGE
-     (a div, because base.html already has the page's <main>)
-     ========================================== -->
-
-<div class="home-page">
-
-    <section class="hero-section">
-
-        <!-- Background Logo -->
-
-        <div class="logo-bg" aria-hidden="true">
-            <img
-                src="{% static 'images/rescue-jah-logo.jpg' %}"
-                alt=""
-            >
-        </div>
-
-        <!-- Hero Carousel -->
-
-        <div
-            id="heroCarousel"
-            class="carousel slide carousel-fade hero-carousel"
-            data-bs-ride="carousel"
-            data-bs-interval="6000"
-            data-bs-pause="hover"
-        >
-
-            <div class="carousel-inner">
-
-                <!-- SLIDE 1 -->
-
-                <div class="carousel-item active">
-
-                    <div class="hero-wrapper">
-
-                        <h1 class="hero-title">
-                            Smart Savings For Everyone
-                        </h1>
-
-                        <div class="hero-image">
-                            <img
-                                src="{% static 'images/savings1.jpg' %}"
-                                alt="Smart savings with Rescue Jah Ventures"
-                                fetchpriority="high"
-                            >
-                        </div>
-
-                        <div class="hero-buttons">
-
-                            <a
-                                href="{% url 'signup' %}"
-                                class="btn-register"
-                            >
-                                <i
-                                    class="fas fa-user-plus"
-                                    aria-hidden="true"
-                                ></i>
-                                Register
-                            </a>
-
-                            <a
-                                href="{% url 'login' %}"
-                                class="btn-login"
-                            >
-                                <i
-                                    class="fas fa-right-to-bracket"
-                                    aria-hidden="true"
-                                ></i>
-                                Login
-                            </a>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <!-- SLIDE 2 -->
-
-                <div class="carousel-item">
-
-                    <div class="hero-wrapper">
-
-                        <h2 class="hero-title">
-                            Fast &amp; Reliable Loan Support
-                        </h2>
-
-                        <div class="hero-image">
-                            <img
-                                src="{% static 'images/savings2.jpg' %}"
-                                alt="Loan support from Rescue Jah Ventures"
-                            >
-                        </div>
-
-                        <div class="hero-buttons">
-
-                            <a
-                                href="{% url 'signup' %}"
-                                class="btn-register"
-                            >
-                                <i
-                                    class="fas fa-user-plus"
-                                    aria-hidden="true"
-                                ></i>
-                                Register
-                            </a>
-
-                            <a
-                                href="{% url 'login' %}"
-                                class="btn-login"
-                            >
-                                <i
-                                    class="fas fa-right-to-bracket"
-                                    aria-hidden="true"
-                                ></i>
-                                Login
-                            </a>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <!-- SLIDE 3 -->
-
-                <div class="carousel-item">
-
-                    <div class="hero-wrapper">
-
-                        <h2 class="hero-title">
-                            Grow Your Financial Future
-                        </h2>
-
-                        <div class="hero-image">
-                            <img
-                                src="{% static 'images/savings3.jpg' %}"
-                                alt="Build your financial future"
-                            >
-                        </div>
-
-                        <div class="hero-buttons">
-
-                            <a
-                                href="{% url 'signup' %}"
-                                class="btn-register"
-                            >
-                                <i
-                                    class="fas fa-user-plus"
-                                    aria-hidden="true"
-                                ></i>
-                                Register
-                            </a>
-
-                            <a
-                                href="{% url 'login' %}"
-                                class="btn-login"
-                            >
-                                <i
-                                    class="fas fa-right-to-bracket"
-                                    aria-hidden="true"
-                                ></i>
-                                Login
-                            </a>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-            <!-- CAROUSEL INDICATORS -->
-
-            <div class="carousel-indicators">
-
-                <button
-                    type="button"
-                    data-bs-target="#heroCarousel"
-                    data-bs-slide-to="0"
-                    class="active"
-                    aria-current="true"
-                    aria-label="Slide 1"
-                ></button>
-
-                <button
-                    type="button"
-                    data-bs-target="#heroCarousel"
-                    data-bs-slide-to="1"
-                    aria-label="Slide 2"
-                ></button>
-
-                <button
-                    type="button"
-                    data-bs-target="#heroCarousel"
-                    data-bs-slide-to="2"
-                    aria-label="Slide 3"
-                ></button>
-
-            </div>
-
-        </div>
-
-    </section>
-
-</div>
-
-<!-- ==========================================
-     JAVASCRIPT
-     ========================================== -->
-
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-
-    /* Bootstrap Carousel */
-
-    const carouselElement =
-        document.getElementById("heroCarousel");
-
-    if (
-        carouselElement &&
-        window.bootstrap &&
-        window.bootstrap.Carousel
-    ) {
-
-        window.bootstrap.Carousel.getOrCreateInstance(
-            carouselElement,
-            {
-                interval: 6000,
-                wrap: true,
-                touch: true,
-                pause: "hover"
-            }
-        );
+    function show(index) {
+        current = (index + slides.length) % slides.length;
+        slides.forEach((s, i) => s.classList.toggle("is-active", i === current));
+        dots.forEach((d, i) => d.setAttribute("aria-current", i === current));
     }
 
-});
-</script>
+    function restart() {
+        clearInterval(timer);
+        pause.textContent = paused ? "Play" : "Pause";
+        if (!paused) timer = setInterval(() => show(current + 1), 7000);
+    }
 
+    dots.forEach((d, i) => d.addEventListener("click", () => { show(i); restart(); }));
+    pause.addEventListener("click", () => { paused = !paused; restart(); });
+
+    /* Swipe on phones */
+    let startX = 0;
+    root.addEventListener("touchstart", e => { startX = e.touches[0].clientX; }, { passive: true });
+    root.addEventListener("touchend", e => {
+        const move = e.changedTouches[0].clientX - startX;
+        if (Math.abs(move) > 50) { show(current + (move < 0 ? 1 : -1)); restart(); }
+    }, { passive: true });
+
+    restart();
+})();
+</script>
 {% endblock %}
